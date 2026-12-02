@@ -1,1 +1,462 @@
-A production-ready Golang backend boilerplate using the Gin framework for building scalable and maintainable RESTful APIs.
+# QMS Backend
+
+A production-oriented Go REST API backend built with Gin. It follows a layered architecture with API models, entity models, handlers, services, repositories, database access, Redis cache, Casbin authorization, and Google Wire dependency injection.
+
+## Features
+
+- Gin-based HTTP server
+- Home, role, and user REST endpoints
+- Create, update, fetch, and list user operations
+- MySQL database access through `sqlx`
+- Redis connectivity
+- Casbin authorization support
+- Request ID context utilities
+- Structured JSON error and success responses
+- Request validation
+- Google Wire-generated dependency injection
+- Viper-based YAML configuration
+
+## Technology Stack
+
+- **Language:** Go 1.23+
+- **Web framework:** Gin
+- **Database:** MySQL
+- **Database library:** `jmoiron/sqlx`
+- **Cache:** Redis
+- **Authorization:** Casbin
+- **Dependency injection:** Google Wire
+- **Configuration:** Viper
+- **Logging:** Zerolog
+- **Validation:** Go Playground Validator
+
+## Project Structure
+
+```text
+.
+├── apimodel/                 # Public HTTP request and response models
+│   ├── core/                 # Core service API models
+│   ├── filterRequest.go
+│   └── response.go
+├── entity/                   # Domain entities and constants
+├── internal/
+│   ├── auth/                 # Authentication implementation
+│   ├── converter/            # API/entity/model conversions
+│   └── middleware/           # CORS and access middleware
+├── model/                    # Database model definitions
+├── pkg/
+│   ├── casbin/               # Casbin initialization
+│   ├── context/              # Request context helpers
+│   ├── db/cache/             # Redis configuration and client
+│   ├── db/sqlx/              # MySQL connection setup
+│   ├── errors/               # Application error types
+│   ├── filter/               # SQL filter and sorting helpers
+│   ├── log/                  # Application logging
+│   ├── server/               # HTTP server configuration
+│   ├── utils/                # HTTP response helpers
+│   └── validation/           # JSON decoding and validation
+├── services/core/
+│   ├── app/                  # Application entry point and configuration
+│   ├── repo/                 # Database repository implementations
+│   ├── service/              # Business service implementations
+│   └── web/                 # Gin handlers and route registration
+├── Makefile                  # Common development commands
+├── go.mod                    # Go dependencies
+└── go.sum                    # Dependency checksums
+```
+
+## Prerequisites
+
+Install the following tools:
+
+- Go 1.23 or newer
+- MySQL 8 or compatible MySQL server
+- Redis
+- Google Wire CLI
+
+Install the Wire CLI if it is not already available:
+
+```bash
+go install github.com/google/wire/cmd/wire@latest
+```
+
+Verify the installation:
+
+```bash
+go version
+wire help
+mysql --version
+redis-cli --version
+```
+
+## Database Setup
+
+Create a MySQL database for the application. The default configuration uses:
+
+- Database: `qmsdb`
+- Host: `localhost`
+- Port: `3306`
+- User: `root`
+- Password: `password`
+
+Create the database:
+
+```sql
+CREATE DATABASE qmsdb CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
+```
+
+The application expects a MySQL `users` table with at least the following columns:
+
+```sql
+CREATE TABLE users (
+    id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
+    uuid VARCHAR(255) NOT NULL,
+    email VARCHAR(255) NOT NULL,
+    password VARCHAR(255) NOT NULL,
+    is_password_set VARCHAR(20) NOT NULL,
+    first_name VARCHAR(255) NULL,
+    last_name VARCHAR(255) NULL,
+    status VARCHAR(50) NOT NULL,
+    last_login_at DATETIME NULL,
+    session_token VARCHAR(255) NULL,
+    registered_from_url VARCHAR(1024) NULL,
+    created_at DATETIME NULL,
+    updated_at DATETIME NULL,
+    deleted_at DATETIME NULL,
+    PRIMARY KEY (id),
+    UNIQUE KEY users_email_unique (email)
+);
+```
+
+> Use migrations for production environments instead of manually creating the schema.
+
+## Redis Setup
+
+Start Redis locally:
+
+```bash
+redis-server
+```
+
+The default local Redis address is `localhost:6379`.
+
+## Configuration
+
+Copy the configuration template to create the local configuration:
+
+```bash
+cp services/core/app/config.yaml.template services/core/app/config.yaml
+```
+
+Update `services/core/app/config.yaml` as needed:
+
+```yaml
+server:
+  port: :9025
+  readTimeout: 2s
+  writeTimeout: 2s
+  idleTimeout: 2s
+
+db:
+  driver: "mysql"
+  host: "localhost"
+  user: "root"
+  pass: "password"
+  name: "qmsdb"
+
+cache:
+  host: "localhost"
+  port: 6379
+  user: "default"
+  pass: ""
+  DB: 0
+```
+
+`config.yaml` is intentionally excluded by `.gitignore`. Commit only `config.yaml.template` or an equivalent example containing safe placeholder values.
+
+Viper loads the `config` YAML file from the current working directory. Run the application from `services/core/app`, or use the provided Make target.
+
+## Installation
+
+Clone the repository and download dependencies:
+
+```bash
+cd qms-backend
+go mod download
+go mod tidy
+```
+
+## Running the Application
+
+### Recommended: Make target
+
+```bash
+make run-core
+```
+
+This command:
+
+1. Runs Wire generation in `services/core/app`.
+2. Starts the Go application from `services/core/app`.
+
+### Manual start
+
+```bash
+cd services/core/app
+wire
+go run .
+```
+
+The server starts on `http://localhost:9025` by default.
+
+## API Endpoints
+
+All core routes use the `/qms-core` prefix.
+
+| Method | Endpoint | Description |
+|---|---|---|
+| `GET` | `/qms-core/home` | Health-style home response |
+| `GET` | `/qms-core/roles` | Fetch all roles |
+| `POST` | `/qms-core/user/` | Create a user |
+| `PATCH` | `/qms-core/user/:id` | Partially update a user |
+| `GET` | `/qms-core/user/:id` | Fetch a user by ID |
+| `GET` | `/qms-core/user/` | List users with optional pagination, filters, and sorting |
+
+A trailing slash is required for user collection routes.
+
+## Create User
+
+**Request:**
+
+```http
+POST /qms-core/user/
+Content-Type: application/json
+```
+
+**Body:**
+
+```json
+{
+  "uUID": "550e8400-e29b-41d4-a716-446655440000",
+  "email": "jane.doe@example.com",
+  "password": "StrongPassword123!",
+  "isPasswordSet": "true",
+  "firstName": "Jane",
+  "lastName": "Doe",
+  "status": "active",
+  "lastLoginAt": "2026-12-02T10:30:00Z",
+  "sessionToken": "dummy-session-token",
+  "registeredFromUrl": "https://example.com/register"
+}
+```
+
+Required fields:
+
+- `uUID`
+- `email`
+- `password`
+- `isPasswordSet`
+- `status`
+
+Optional fields:
+
+- `firstName`
+- `lastName`
+- `lastLoginAt`
+- `sessionToken`
+- `registeredFromUrl`
+
+**Example:**
+
+```bash
+curl --request POST 'http://localhost:9025/qms-core/user/' \
+  --header 'Content-Type: application/json' \
+  --data '{
+    "uUID": "550e8400-e29b-41d4-a716-446655440000",
+    "email": "jane.doe@example.com",
+    "password": "StrongPassword123!",
+    "isPasswordSet": "true",
+    "firstName": "Jane",
+    "lastName": "Doe",
+    "status": "active",
+    "lastLoginAt": "2026-12-02T10:30:00Z",
+    "sessionToken": "dummy-session-token",
+    "registeredFromUrl": "https://example.com/register"
+  }'
+```
+
+## Partial Update User
+
+```http
+PATCH /qms-core/user/:id
+Content-Type: application/json
+```
+
+```json
+{
+  "email": "updated@example.com",
+  "firstName": "Janet",
+  "status": "inactive"
+}
+```
+
+All fields are optional. The repository builds the SQL update from only the fields supplied.
+
+## Get User
+
+```bash
+curl 'http://localhost:9025/qms-core/user/1'
+```
+
+## List Users
+
+```http
+GET /qms-core/user/?page=1&filtersJSON=<json>&sortOptionJSON=<json>
+```
+
+The implementation reads these query parameters:
+
+- `page`
+- `filtersJSON`
+- `sortOptionJSON`
+
+Use URL-encoded JSON values for `filtersJSON` and `sortOptionJSON`.
+
+## Development
+
+Format source files:
+
+```bash
+gofmt -w ./
+```
+
+Run tests:
+
+```bash
+go test ./...
+```
+
+Generate dependency injection code:
+
+```bash
+cd services/core/app
+wire
+```
+
+Build the core service:
+
+```bash
+go build ./services/core/app
+```
+
+## Make Commands
+
+| Command | Description |
+|---|---|
+| `make run-core` | Generate Wire code and start the core service |
+| `make migrate` | Run the migration script, if available |
+| `make migrateup` | Apply SQL migrations |
+| `make migratedown` | Roll back SQL migrations |
+
+## Architecture
+
+Request processing follows this flow:
+
+```text
+HTTP Request
+    ↓
+Gin Handler / Web Layer
+    ↓
+API Model Validation
+    ↓
+API-to-Entity Converter
+    ↓
+Service Layer
+    ↓
+Repository Layer
+    ↓
+MySQL / Redis / Casbin
+    ↓
+HTTP Success or Error Response
+```
+
+This separation keeps transport models, domain entities, database models, and business logic separate.
+
+## Error Handling
+
+The application provides centralized success and error response helpers in `pkg/utils`. Validation failures are returned through the validation response helper, while repository and service errors are returned through application error responses.
+
+Log entries include request context where available.
+
+## Git Ignore Rules
+
+The repository ignores:
+
+- Local `config.yaml` and environment files
+- Build outputs and test artifacts
+- Logs and databases
+- Secrets and certificates
+- VS Code and other editor settings
+- Temporary and OS-generated files
+
+Keep secrets out of source control.
+
+## Security Recommendations
+
+- Do not commit `config.yaml` or database credentials.
+- Store production secrets in environment variables or a secret manager.
+- Hash passwords before inserting them into the database.
+- Add HTTPS termination using a reverse proxy or load balancer.
+- Enable authentication and Casbin access middleware for protected routes.
+- Configure CORS for trusted frontend origins rather than broad defaults.
+- Add database migrations and automated tests before production deployment.
+
+## Troubleshooting
+
+### Configuration file not found
+
+Run the service from `services/core/app`, or ensure `config.yaml` exists in that directory:
+
+```bash
+cp services/core/app/config.yaml.template services/core/app/config.yaml
+```
+
+### Cannot connect to MySQL
+
+Check:
+
+- MySQL is running.
+- Host and port are correct.
+- Database name exists.
+- Credentials allow remote or local connections.
+- The `users` table is available.
+
+### Cannot connect to Redis
+
+Check:
+
+- Redis is running.
+- `cache.host` and `cache.port` match the Redis instance.
+- Redis credentials are configured if authentication is enabled.
+
+### Wire generation fails
+
+Install the CLI and regenerate dependency code:
+
+```bash
+go install github.com/google/wire/cmd/wire@latest
+cd services/core/app
+wire
+```
+
+### Port already in use
+
+Change `server.port` in `services/core/app/config.yaml`, for example:
+
+```yaml
+server:
+  port: :9026
+```
+
+## License
+
+See [LICENSE](LICENSE).
