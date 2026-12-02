@@ -1,0 +1,57 @@
+//go:build wireinject
+// +build wireinject
+
+package main
+
+import (
+	"github.com/scalent.io/qms-backend/internal/auth"
+	"github.com/scalent.io/qms-backend/internal/middleware"
+	"github.com/scalent.io/qms-backend/pkg/casbin"
+	"github.com/scalent.io/qms-backend/pkg/db/cache"
+	"github.com/scalent.io/qms-backend/pkg/db/sqlx"
+	"github.com/scalent.io/qms-backend/services/core/repo"
+	"github.com/scalent.io/qms-backend/services/core/service"
+	"github.com/scalent.io/qms-backend/services/core/web"
+
+	"github.com/google/wire"
+)
+
+var CoreModuleSet = wire.NewSet(
+	wire.FieldsOf(new(*CoreConfig), "server", "db"),
+	NewCacheConfig,
+	cache.NewRedisInstance,
+	casbin.InitCasbin,
+	sqlx.NewDBConn,
+
+	wire.Struct(new(web.CoreHandlerRegistryOptions), "*"),
+	web.NewCoreHandlerRegistry,
+
+	auth.NewAuthImpl,
+
+	middleware.NewMiddlewareImpl,
+	wire.Bind(new(middleware.Middleware), new(*middleware.MiddlewareImpl)),
+
+	repo.NewHomeRepoImpl,
+	wire.Bind(new(service.HomeRepo), new(*repo.HomeRepoImpl)),
+
+	service.NewHomeServiceImpl,
+	wire.Bind(new(service.HomeService), new(*service.HomeServiceImpl)),
+
+	repo.NewUserRepoImpl,
+	wire.Bind(new(service.UserRepo), new(*repo.UserRepoImpl)),
+
+	service.NewUserServiceImpl,
+	wire.Bind(new(service.UserService), new(*service.UserServiceImpl)),
+
+	repo.NewRolesRepoImpl,
+	wire.Bind(new(service.RolesRepo), new(*repo.RolesRepoImpl)),
+
+	service.NewRolesServiceImpl,
+	wire.Bind(new(service.RolesService), new(*service.RolesServiceImpl)),
+
+	//-----==-----==DO NOT ADD CODE BELOW THIS LINE------
+)
+
+func initServer(config *CoreConfig) (*web.CoreHandlerRegistry, error) {
+	panic(wire.Build(CoreModuleSet))
+}

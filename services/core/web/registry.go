@@ -1,0 +1,61 @@
+package web
+
+import (
+	"github.com/scalent.io/qms-backend/internal/middleware"
+	"github.com/scalent.io/qms-backend/pkg/log"
+	"github.com/scalent.io/qms-backend/pkg/server"
+	coreService "github.com/scalent.io/qms-backend/services/core/service"
+
+	"github.com/gin-gonic/gin"
+)
+
+type CoreHandlerRegistryOptions struct {
+	Config      *server.Config
+	Middleware  middleware.Middleware
+	HomeService coreService.HomeService
+	UserService coreService.UserService
+	RolesService coreService.RolesService
+}
+
+type CoreHandlerRegistry struct {
+	Options CoreHandlerRegistryOptions
+}
+
+func NewCoreHandlerRegistry(options CoreHandlerRegistryOptions) *CoreHandlerRegistry {
+	return &CoreHandlerRegistry{
+		Options: options,
+	}
+}
+
+func (h *CoreHandlerRegistry) StartServer() error {
+
+	router, err := h.registerRoutes()
+	if err != nil {
+		log.Print(err)
+	}
+
+	log.Info("Server Started Successfully", "")
+	router.Run(h.Options.Config.Port)
+	return nil
+}
+
+func (h CoreHandlerRegistry) registerRoutes() (*gin.Engine, error) {
+
+	router := gin.Default()
+	router.Use(h.Options.Middleware.Cors())
+
+	coreRouter := router.Group("/qms-core")
+	coreRouter.GET("/home", h.HomeHandler)
+
+	//coreRouter.Use(h.Options.Middleware.Access())
+	coreRouter.GET("/roles", h.RolesHandler)
+
+	userRouter := coreRouter.Group("/user")
+	userRouter.POST("/", h.CreateUserHandler)
+	userRouter.PATCH("/:id", h.PartialUpdateUserHandler)
+	userRouter.GET("/:id", h.GetUserbyIDHandler)
+	userRouter.GET("/", h.ListUserHandler)
+
+	//-----==-----==DO NOT ADD CODE BELOW THIS LINE------
+	return router, nil
+}
