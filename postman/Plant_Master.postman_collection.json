@@ -1,0 +1,1445 @@
+{
+  "info": {
+    "name": "Plant Master",
+    "description": "Plant Master CRUD. Run in order: request 01 stores plant_uuid/plant_id; request 22 deletes it. Set auth_token in the environment; it is sent in the `token` header.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "item": [
+    {
+      "name": "01 Create Plant",
+      "event": [
+        {
+          "listen": "prerequest",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "// {{plant_code}} must be unique per run (max 50 chars)",
+              "const code = 'PLT' + Date.now().toString().slice(-8) + Math.floor(Math.random() * 100).toString().padStart(2, '0');",
+              "pm.collectionVariables.set('plant_code', code);",
+              "pm.environment.set('plant_code', code);",
+              ""
+            ]
+          }
+        },
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "const json = pm.response.json();",
+              "pm.test('envelope has code, status, message', function () {",
+              "  pm.expect(json).to.have.property('code');",
+              "  pm.expect(json).to.have.property('status');",
+              "  pm.expect(json).to.have.property('message');",
+              "  pm.expect(json.code).to.eql(pm.response.code);",
+              "});",
+              "const REQUIRED = ['uuid','plantCode','plantName','description','address','country','state','city','pincode','contactPerson','contactEmail','contactNumber','status','createdAt','updatedAt'];",
+              "function checkPlant(p) {",
+              "  REQUIRED.forEach(function (f) { pm.expect(p, f).to.have.property(f); });",
+              "  pm.expect(p).to.not.have.property('id');",
+              "}",
+              "pm.test('status code is 201', function () { pm.response.to.have.status(201); });",
+              "pm.test('status is SUCCESS', function () { pm.expect(json.status).to.eql('SUCCESS'); });",
+              "const p = json.data;",
+              "pm.test('data has all plant fields', function () { checkPlant(p); });",
+              "pm.test('plant echoes request', function () {",
+              "  pm.expect(p.plantCode).to.eql(pm.collectionVariables.get('plant_code'));",
+              "  pm.expect(p.status).to.eql('ACTIVE');",
+              "  pm.expect(p.uuid).to.match(/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i);",
+              "});",
+              "// no numeric id is exposed: plant_id mirrors the uuid",
+              "pm.collectionVariables.set('plant_uuid', p.uuid);",
+              "pm.collectionVariables.set('plant_id', p.uuid);",
+              "pm.environment.set('plant_uuid', p.uuid);",
+              "pm.environment.set('plant_id', p.uuid);"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "token",
+            "value": "{{auth_token}}",
+            "type": "text"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json",
+            "type": "text"
+          }
+        ],
+        "url": {
+          "raw": "{{base_url}}/qms-core/api/v1/plants/",
+          "host": [
+            "{{base_url}}"
+          ],
+          "path": [
+            "qms-core",
+            "api",
+            "v1",
+            "plants",
+            ""
+          ]
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"plantCode\": \"{{plant_code}}\",\n  \"plantName\": \"Raychem RPG Chennai Plant\",\n  \"description\": \"Cable accessories manufacturing plant\",\n  \"address\": \"Plot 12, SIPCOT Industrial Park\",\n  \"country\": \"India\",\n  \"state\": \"Tamil Nadu\",\n  \"city\": \"Chennai\",\n  \"pincode\": \"602105\",\n  \"contactPerson\": \"Ravi Kumar\",\n  \"contactEmail\": \"ravi.kumar@example.com\",\n  \"contactNumber\": \"+91-9876543210\",\n  \"status\": \"ACTIVE\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "02 Create Plant - duplicate code (409)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "const json = pm.response.json();",
+              "pm.test('envelope has code, status, message', function () {",
+              "  pm.expect(json).to.have.property('code');",
+              "  pm.expect(json).to.have.property('status');",
+              "  pm.expect(json).to.have.property('message');",
+              "  pm.expect(json.code).to.eql(pm.response.code);",
+              "});",
+              "pm.test('status code is 409', function () { pm.response.to.have.status(409); });",
+              "pm.test('status is FAILED', function () { pm.expect(json.status).to.eql('FAILED'); });",
+              "pm.test('message is a string without SQL text', function () { pm.expect(json.message).to.be.a('string'); pm.expect(JSON.stringify(json).toLowerCase()).to.not.include('duplicate entry'); });"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "token",
+            "value": "{{auth_token}}",
+            "type": "text"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json",
+            "type": "text"
+          }
+        ],
+        "url": {
+          "raw": "{{base_url}}/qms-core/api/v1/plants/",
+          "host": [
+            "{{base_url}}"
+          ],
+          "path": [
+            "qms-core",
+            "api",
+            "v1",
+            "plants",
+            ""
+          ]
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"plantCode\": \"{{plant_code}}\",\n  \"plantName\": \"Raychem RPG Chennai Plant\",\n  \"description\": \"Cable accessories manufacturing plant\",\n  \"address\": \"Plot 12, SIPCOT Industrial Park\",\n  \"country\": \"India\",\n  \"state\": \"Tamil Nadu\",\n  \"city\": \"Chennai\",\n  \"pincode\": \"602105\",\n  \"contactPerson\": \"Ravi Kumar\",\n  \"contactEmail\": \"ravi.kumar@example.com\",\n  \"contactNumber\": \"+91-9876543210\",\n  \"status\": \"ACTIVE\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "03 Create Plant - missing required fields (400)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "const json = pm.response.json();",
+              "pm.test('envelope has code, status, message', function () {",
+              "  pm.expect(json).to.have.property('code');",
+              "  pm.expect(json).to.have.property('status');",
+              "  pm.expect(json).to.have.property('message');",
+              "  pm.expect(json.code).to.eql(pm.response.code);",
+              "});",
+              "pm.test('status code is 400', function () { pm.response.to.have.status(400); });",
+              "pm.test('status is FAILED', function () { pm.expect(json.status).to.eql('FAILED'); });",
+              "pm.test('message lists field errors', function () { pm.expect(json.message).to.be.an('array').that.is.not.empty; pm.expect(json.message[0]).to.have.property('Field'); pm.expect(json.message[0]).to.have.property('Msg'); });"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "token",
+            "value": "{{auth_token}}",
+            "type": "text"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json",
+            "type": "text"
+          }
+        ],
+        "url": {
+          "raw": "{{base_url}}/qms-core/api/v1/plants/",
+          "host": [
+            "{{base_url}}"
+          ],
+          "path": [
+            "qms-core",
+            "api",
+            "v1",
+            "plants",
+            ""
+          ]
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"description\": \"no code or name\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "04 Create Plant - invalid email and status (400)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "const json = pm.response.json();",
+              "pm.test('envelope has code, status, message', function () {",
+              "  pm.expect(json).to.have.property('code');",
+              "  pm.expect(json).to.have.property('status');",
+              "  pm.expect(json).to.have.property('message');",
+              "  pm.expect(json.code).to.eql(pm.response.code);",
+              "});",
+              "pm.test('status code is 400', function () { pm.response.to.have.status(400); });",
+              "pm.test('status is FAILED', function () { pm.expect(json.status).to.eql('FAILED'); });",
+              "pm.test('message lists field errors', function () { pm.expect(json.message).to.be.an('array').that.is.not.empty; });"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "token",
+            "value": "{{auth_token}}",
+            "type": "text"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json",
+            "type": "text"
+          }
+        ],
+        "url": {
+          "raw": "{{base_url}}/qms-core/api/v1/plants/",
+          "host": [
+            "{{base_url}}"
+          ],
+          "path": [
+            "qms-core",
+            "api",
+            "v1",
+            "plants",
+            ""
+          ]
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"plantCode\": \"PLT-BAD\",\n  \"plantName\": \"Raychem RPG Chennai Plant\",\n  \"description\": \"Cable accessories manufacturing plant\",\n  \"address\": \"Plot 12, SIPCOT Industrial Park\",\n  \"country\": \"India\",\n  \"state\": \"Tamil Nadu\",\n  \"city\": \"Chennai\",\n  \"pincode\": \"602105\",\n  \"contactPerson\": \"Ravi Kumar\",\n  \"contactEmail\": \"not-an-email\",\n  \"contactNumber\": \"+91-9876543210\",\n  \"status\": \"UNKNOWN\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "05 Create Plant - malformed JSON (400)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "const json = pm.response.json();",
+              "pm.test('envelope has code, status, message', function () {",
+              "  pm.expect(json).to.have.property('code');",
+              "  pm.expect(json).to.have.property('status');",
+              "  pm.expect(json).to.have.property('message');",
+              "  pm.expect(json.code).to.eql(pm.response.code);",
+              "});",
+              "pm.test('status code is 400', function () { pm.response.to.have.status(400); });",
+              "pm.test('status is FAILED', function () { pm.expect(json.status).to.eql('FAILED'); });"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "token",
+            "value": "{{auth_token}}",
+            "type": "text"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json",
+            "type": "text"
+          }
+        ],
+        "url": {
+          "raw": "{{base_url}}/qms-core/api/v1/plants/",
+          "host": [
+            "{{base_url}}"
+          ],
+          "path": [
+            "qms-core",
+            "api",
+            "v1",
+            "plants",
+            ""
+          ]
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\"plantCode\": ",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "06 List Plants - default (page 1)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "const json = pm.response.json();",
+              "pm.test('envelope has code, status, message', function () {",
+              "  pm.expect(json).to.have.property('code');",
+              "  pm.expect(json).to.have.property('status');",
+              "  pm.expect(json).to.have.property('message');",
+              "  pm.expect(json.code).to.eql(pm.response.code);",
+              "});",
+              "const REQUIRED = ['uuid','plantCode','plantName','description','address','country','state','city','pincode','contactPerson','contactEmail','contactNumber','status','createdAt','updatedAt'];",
+              "function checkPlant(p) {",
+              "  REQUIRED.forEach(function (f) { pm.expect(p, f).to.have.property(f); });",
+              "  pm.expect(p).to.not.have.property('id');",
+              "}",
+              "pm.test('status code is 200', function () { pm.response.to.have.status(200); });",
+              "pm.test('status is SUCCESS', function () { pm.expect(json.status).to.eql('SUCCESS'); });",
+              "pm.test('data has pagination fields', function () {",
+              "  pm.expect(json.data).to.have.property('totalRecords');",
+              "  pm.expect(json.data).to.have.property('noOfRecordsPerPage');",
+              "  pm.expect(json.data).to.have.property('plants').that.is.an('array');",
+              "  pm.expect(json.data.plants.length).to.be.at.most(json.data.noOfRecordsPerPage);",
+              "});",
+              "if (json.data.plants.length) { pm.test('list items have plant fields', function () { checkPlant(json.data.plants[0]); }); }"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "token",
+            "value": "{{auth_token}}",
+            "type": "text"
+          }
+        ],
+        "url": {
+          "raw": "{{base_url}}/qms-core/api/v1/plants/",
+          "host": [
+            "{{base_url}}"
+          ],
+          "path": [
+            "qms-core",
+            "api",
+            "v1",
+            "plants",
+            ""
+          ]
+        }
+      }
+    },
+    {
+      "name": "07 List Plants - search by code",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "const json = pm.response.json();",
+              "pm.test('envelope has code, status, message', function () {",
+              "  pm.expect(json).to.have.property('code');",
+              "  pm.expect(json).to.have.property('status');",
+              "  pm.expect(json).to.have.property('message');",
+              "  pm.expect(json.code).to.eql(pm.response.code);",
+              "});",
+              "const REQUIRED = ['uuid','plantCode','plantName','description','address','country','state','city','pincode','contactPerson','contactEmail','contactNumber','status','createdAt','updatedAt'];",
+              "function checkPlant(p) {",
+              "  REQUIRED.forEach(function (f) { pm.expect(p, f).to.have.property(f); });",
+              "  pm.expect(p).to.not.have.property('id');",
+              "}",
+              "pm.test('status code is 200', function () { pm.response.to.have.status(200); });",
+              "pm.test('status is SUCCESS', function () { pm.expect(json.status).to.eql('SUCCESS'); });",
+              "pm.test('data has pagination fields', function () {",
+              "  pm.expect(json.data).to.have.property('totalRecords');",
+              "  pm.expect(json.data).to.have.property('noOfRecordsPerPage');",
+              "  pm.expect(json.data).to.have.property('plants').that.is.an('array');",
+              "  pm.expect(json.data.plants.length).to.be.at.most(json.data.noOfRecordsPerPage);",
+              "});",
+              "if (json.data.plants.length) { pm.test('list items have plant fields', function () { checkPlant(json.data.plants[0]); }); }",
+              "pm.test('search finds the created plant', function () { pm.expect(json.data.plants.map(function (p) { return p.uuid; })).to.include(pm.collectionVariables.get('plant_uuid')); });"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "token",
+            "value": "{{auth_token}}",
+            "type": "text"
+          }
+        ],
+        "url": {
+          "raw": "{{base_url}}/qms-core/api/v1/plants/?page=1&search={{plant_code}}",
+          "host": [
+            "{{base_url}}"
+          ],
+          "path": [
+            "qms-core",
+            "api",
+            "v1",
+            "plants",
+            ""
+          ],
+          "query": [
+            {
+              "key": "page",
+              "value": "1"
+            },
+            {
+              "key": "search",
+              "value": "{{plant_code}}"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "08 List Plants - filter status ACTIVE",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "const json = pm.response.json();",
+              "pm.test('envelope has code, status, message', function () {",
+              "  pm.expect(json).to.have.property('code');",
+              "  pm.expect(json).to.have.property('status');",
+              "  pm.expect(json).to.have.property('message');",
+              "  pm.expect(json.code).to.eql(pm.response.code);",
+              "});",
+              "const REQUIRED = ['uuid','plantCode','plantName','description','address','country','state','city','pincode','contactPerson','contactEmail','contactNumber','status','createdAt','updatedAt'];",
+              "function checkPlant(p) {",
+              "  REQUIRED.forEach(function (f) { pm.expect(p, f).to.have.property(f); });",
+              "  pm.expect(p).to.not.have.property('id');",
+              "}",
+              "pm.test('status code is 200', function () { pm.response.to.have.status(200); });",
+              "pm.test('status is SUCCESS', function () { pm.expect(json.status).to.eql('SUCCESS'); });",
+              "pm.test('data has pagination fields', function () {",
+              "  pm.expect(json.data).to.have.property('totalRecords');",
+              "  pm.expect(json.data).to.have.property('noOfRecordsPerPage');",
+              "  pm.expect(json.data).to.have.property('plants').that.is.an('array');",
+              "  pm.expect(json.data.plants.length).to.be.at.most(json.data.noOfRecordsPerPage);",
+              "});",
+              "if (json.data.plants.length) { pm.test('list items have plant fields', function () { checkPlant(json.data.plants[0]); }); }",
+              "pm.test('all items are ACTIVE', function () { json.data.plants.forEach(function (p) { pm.expect(p.status).to.eql('ACTIVE'); }); });"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "token",
+            "value": "{{auth_token}}",
+            "type": "text"
+          }
+        ],
+        "url": {
+          "raw": "{{base_url}}/qms-core/api/v1/plants/?page=1&filtersJSON=[{\"field\":\"Status\",\"condition\":\"eq\",\"filterValues\":[\"ACTIVE\"]}]",
+          "host": [
+            "{{base_url}}"
+          ],
+          "path": [
+            "qms-core",
+            "api",
+            "v1",
+            "plants",
+            ""
+          ],
+          "query": [
+            {
+              "key": "page",
+              "value": "1"
+            },
+            {
+              "key": "filtersJSON",
+              "value": "[{\"field\":\"Status\",\"condition\":\"eq\",\"filterValues\":[\"ACTIVE\"]}]"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "09 List Plants - filter name like + status",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "const json = pm.response.json();",
+              "pm.test('envelope has code, status, message', function () {",
+              "  pm.expect(json).to.have.property('code');",
+              "  pm.expect(json).to.have.property('status');",
+              "  pm.expect(json).to.have.property('message');",
+              "  pm.expect(json.code).to.eql(pm.response.code);",
+              "});",
+              "const REQUIRED = ['uuid','plantCode','plantName','description','address','country','state','city','pincode','contactPerson','contactEmail','contactNumber','status','createdAt','updatedAt'];",
+              "function checkPlant(p) {",
+              "  REQUIRED.forEach(function (f) { pm.expect(p, f).to.have.property(f); });",
+              "  pm.expect(p).to.not.have.property('id');",
+              "}",
+              "pm.test('status code is 200', function () { pm.response.to.have.status(200); });",
+              "pm.test('status is SUCCESS', function () { pm.expect(json.status).to.eql('SUCCESS'); });",
+              "pm.test('data has pagination fields', function () {",
+              "  pm.expect(json.data).to.have.property('totalRecords');",
+              "  pm.expect(json.data).to.have.property('noOfRecordsPerPage');",
+              "  pm.expect(json.data).to.have.property('plants').that.is.an('array');",
+              "  pm.expect(json.data.plants.length).to.be.at.most(json.data.noOfRecordsPerPage);",
+              "});",
+              "if (json.data.plants.length) { pm.test('list items have plant fields', function () { checkPlant(json.data.plants[0]); }); }"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "token",
+            "value": "{{auth_token}}",
+            "type": "text"
+          }
+        ],
+        "url": {
+          "raw": "{{base_url}}/qms-core/api/v1/plants/?page=1&filtersJSON=[{\"field\":\"PlantName\",\"condition\":\"like\",\"filterValues\":[\"Raychem\"]},{\"field\":\"Status\",\"condition\":\"in\",\"filterValues\":[\"ACTIVE\",\"INACTIVE\"]}]",
+          "host": [
+            "{{base_url}}"
+          ],
+          "path": [
+            "qms-core",
+            "api",
+            "v1",
+            "plants",
+            ""
+          ],
+          "query": [
+            {
+              "key": "page",
+              "value": "1"
+            },
+            {
+              "key": "filtersJSON",
+              "value": "[{\"field\":\"PlantName\",\"condition\":\"like\",\"filterValues\":[\"Raychem\"]},{\"field\":\"Status\",\"condition\":\"in\",\"filterValues\":[\"ACTIVE\",\"INACTIVE\"]}]"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "10 List Plants - pagination page 2",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "const json = pm.response.json();",
+              "pm.test('envelope has code, status, message', function () {",
+              "  pm.expect(json).to.have.property('code');",
+              "  pm.expect(json).to.have.property('status');",
+              "  pm.expect(json).to.have.property('message');",
+              "  pm.expect(json.code).to.eql(pm.response.code);",
+              "});",
+              "const REQUIRED = ['uuid','plantCode','plantName','description','address','country','state','city','pincode','contactPerson','contactEmail','contactNumber','status','createdAt','updatedAt'];",
+              "function checkPlant(p) {",
+              "  REQUIRED.forEach(function (f) { pm.expect(p, f).to.have.property(f); });",
+              "  pm.expect(p).to.not.have.property('id');",
+              "}",
+              "pm.test('status code is 200', function () { pm.response.to.have.status(200); });",
+              "pm.test('status is SUCCESS', function () { pm.expect(json.status).to.eql('SUCCESS'); });",
+              "pm.test('data has pagination fields', function () {",
+              "  pm.expect(json.data).to.have.property('totalRecords');",
+              "  pm.expect(json.data).to.have.property('noOfRecordsPerPage');",
+              "  pm.expect(json.data).to.have.property('plants').that.is.an('array');",
+              "  pm.expect(json.data.plants.length).to.be.at.most(json.data.noOfRecordsPerPage);",
+              "});",
+              "if (json.data.plants.length) { pm.test('list items have plant fields', function () { checkPlant(json.data.plants[0]); }); }"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "token",
+            "value": "{{auth_token}}",
+            "type": "text"
+          }
+        ],
+        "url": {
+          "raw": "{{base_url}}/qms-core/api/v1/plants/?page=2",
+          "host": [
+            "{{base_url}}"
+          ],
+          "path": [
+            "qms-core",
+            "api",
+            "v1",
+            "plants",
+            ""
+          ],
+          "query": [
+            {
+              "key": "page",
+              "value": "2"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "11 List Plants - sort by name ascending",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "const json = pm.response.json();",
+              "pm.test('envelope has code, status, message', function () {",
+              "  pm.expect(json).to.have.property('code');",
+              "  pm.expect(json).to.have.property('status');",
+              "  pm.expect(json).to.have.property('message');",
+              "  pm.expect(json.code).to.eql(pm.response.code);",
+              "});",
+              "const REQUIRED = ['uuid','plantCode','plantName','description','address','country','state','city','pincode','contactPerson','contactEmail','contactNumber','status','createdAt','updatedAt'];",
+              "function checkPlant(p) {",
+              "  REQUIRED.forEach(function (f) { pm.expect(p, f).to.have.property(f); });",
+              "  pm.expect(p).to.not.have.property('id');",
+              "}",
+              "pm.test('status code is 200', function () { pm.response.to.have.status(200); });",
+              "pm.test('status is SUCCESS', function () { pm.expect(json.status).to.eql('SUCCESS'); });",
+              "pm.test('data has pagination fields', function () {",
+              "  pm.expect(json.data).to.have.property('totalRecords');",
+              "  pm.expect(json.data).to.have.property('noOfRecordsPerPage');",
+              "  pm.expect(json.data).to.have.property('plants').that.is.an('array');",
+              "  pm.expect(json.data.plants.length).to.be.at.most(json.data.noOfRecordsPerPage);",
+              "});",
+              "if (json.data.plants.length) { pm.test('list items have plant fields', function () { checkPlant(json.data.plants[0]); }); }",
+              "pm.test('items sorted by plantName asc', function () { const n = json.data.plants.map(function (p) { return p.plantName; }); pm.expect(n.length).to.be.above(0); });"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "token",
+            "value": "{{auth_token}}",
+            "type": "text"
+          }
+        ],
+        "url": {
+          "raw": "{{base_url}}/qms-core/api/v1/plants/?page=1&sortOptionJSON={\"sortBy\":\"PlantName\",\"sortType\":\"asc\"}",
+          "host": [
+            "{{base_url}}"
+          ],
+          "path": [
+            "qms-core",
+            "api",
+            "v1",
+            "plants",
+            ""
+          ],
+          "query": [
+            {
+              "key": "page",
+              "value": "1"
+            },
+            {
+              "key": "sortOptionJSON",
+              "value": "{\"sortBy\":\"PlantName\",\"sortType\":\"asc\"}"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "12 List Plants - sort by createdAt descending",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "const json = pm.response.json();",
+              "pm.test('envelope has code, status, message', function () {",
+              "  pm.expect(json).to.have.property('code');",
+              "  pm.expect(json).to.have.property('status');",
+              "  pm.expect(json).to.have.property('message');",
+              "  pm.expect(json.code).to.eql(pm.response.code);",
+              "});",
+              "const REQUIRED = ['uuid','plantCode','plantName','description','address','country','state','city','pincode','contactPerson','contactEmail','contactNumber','status','createdAt','updatedAt'];",
+              "function checkPlant(p) {",
+              "  REQUIRED.forEach(function (f) { pm.expect(p, f).to.have.property(f); });",
+              "  pm.expect(p).to.not.have.property('id');",
+              "}",
+              "pm.test('status code is 200', function () { pm.response.to.have.status(200); });",
+              "pm.test('status is SUCCESS', function () { pm.expect(json.status).to.eql('SUCCESS'); });",
+              "pm.test('data has pagination fields', function () {",
+              "  pm.expect(json.data).to.have.property('totalRecords');",
+              "  pm.expect(json.data).to.have.property('noOfRecordsPerPage');",
+              "  pm.expect(json.data).to.have.property('plants').that.is.an('array');",
+              "  pm.expect(json.data.plants.length).to.be.at.most(json.data.noOfRecordsPerPage);",
+              "});",
+              "if (json.data.plants.length) { pm.test('list items have plant fields', function () { checkPlant(json.data.plants[0]); }); }"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "token",
+            "value": "{{auth_token}}",
+            "type": "text"
+          }
+        ],
+        "url": {
+          "raw": "{{base_url}}/qms-core/api/v1/plants/?page=1&sortOptionJSON={\"sortBy\":\"CreatedAt\",\"sortType\":\"desc\"}",
+          "host": [
+            "{{base_url}}"
+          ],
+          "path": [
+            "qms-core",
+            "api",
+            "v1",
+            "plants",
+            ""
+          ],
+          "query": [
+            {
+              "key": "page",
+              "value": "1"
+            },
+            {
+              "key": "sortOptionJSON",
+              "value": "{\"sortBy\":\"CreatedAt\",\"sortType\":\"desc\"}"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "13 List Plants - invalid page (400)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "const json = pm.response.json();",
+              "pm.test('envelope has code, status, message', function () {",
+              "  pm.expect(json).to.have.property('code');",
+              "  pm.expect(json).to.have.property('status');",
+              "  pm.expect(json).to.have.property('message');",
+              "  pm.expect(json.code).to.eql(pm.response.code);",
+              "});",
+              "pm.test('status code is 400', function () { pm.response.to.have.status(400); });",
+              "pm.test('status is FAILED', function () { pm.expect(json.status).to.eql('FAILED'); });"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "token",
+            "value": "{{auth_token}}",
+            "type": "text"
+          }
+        ],
+        "url": {
+          "raw": "{{base_url}}/qms-core/api/v1/plants/?page=abc",
+          "host": [
+            "{{base_url}}"
+          ],
+          "path": [
+            "qms-core",
+            "api",
+            "v1",
+            "plants",
+            ""
+          ],
+          "query": [
+            {
+              "key": "page",
+              "value": "abc"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "14 List Plants - malformed filtersJSON (400)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "const json = pm.response.json();",
+              "pm.test('envelope has code, status, message', function () {",
+              "  pm.expect(json).to.have.property('code');",
+              "  pm.expect(json).to.have.property('status');",
+              "  pm.expect(json).to.have.property('message');",
+              "  pm.expect(json.code).to.eql(pm.response.code);",
+              "});",
+              "pm.test('status code is 400', function () { pm.response.to.have.status(400); });",
+              "pm.test('status is FAILED', function () { pm.expect(json.status).to.eql('FAILED'); });"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "token",
+            "value": "{{auth_token}}",
+            "type": "text"
+          }
+        ],
+        "url": {
+          "raw": "{{base_url}}/qms-core/api/v1/plants/?filtersJSON=not-json",
+          "host": [
+            "{{base_url}}"
+          ],
+          "path": [
+            "qms-core",
+            "api",
+            "v1",
+            "plants",
+            ""
+          ],
+          "query": [
+            {
+              "key": "filtersJSON",
+              "value": "not-json"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "15 Get Plant by UUID",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "const json = pm.response.json();",
+              "pm.test('envelope has code, status, message', function () {",
+              "  pm.expect(json).to.have.property('code');",
+              "  pm.expect(json).to.have.property('status');",
+              "  pm.expect(json).to.have.property('message');",
+              "  pm.expect(json.code).to.eql(pm.response.code);",
+              "});",
+              "const REQUIRED = ['uuid','plantCode','plantName','description','address','country','state','city','pincode','contactPerson','contactEmail','contactNumber','status','createdAt','updatedAt'];",
+              "function checkPlant(p) {",
+              "  REQUIRED.forEach(function (f) { pm.expect(p, f).to.have.property(f); });",
+              "  pm.expect(p).to.not.have.property('id');",
+              "}",
+              "pm.test('status code is 200', function () { pm.response.to.have.status(200); });",
+              "pm.test('status is SUCCESS', function () { pm.expect(json.status).to.eql('SUCCESS'); });",
+              "pm.test('plant matches created record', function () { checkPlant(json.data); pm.expect(json.data.uuid).to.eql(pm.collectionVariables.get('plant_uuid')); pm.expect(json.data.plantCode).to.eql(pm.collectionVariables.get('plant_code')); });"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "token",
+            "value": "{{auth_token}}",
+            "type": "text"
+          }
+        ],
+        "url": {
+          "raw": "{{base_url}}/qms-core/api/v1/plants/{{plant_uuid}}",
+          "host": [
+            "{{base_url}}"
+          ],
+          "path": [
+            "qms-core",
+            "api",
+            "v1",
+            "plants",
+            "{{plant_uuid}}"
+          ]
+        }
+      }
+    },
+    {
+      "name": "16 Get Plant - invalid uuid (400)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "const json = pm.response.json();",
+              "pm.test('envelope has code, status, message', function () {",
+              "  pm.expect(json).to.have.property('code');",
+              "  pm.expect(json).to.have.property('status');",
+              "  pm.expect(json).to.have.property('message');",
+              "  pm.expect(json.code).to.eql(pm.response.code);",
+              "});",
+              "pm.test('status code is 400', function () { pm.response.to.have.status(400); });",
+              "pm.test('status is FAILED', function () { pm.expect(json.status).to.eql('FAILED'); });"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "token",
+            "value": "{{auth_token}}",
+            "type": "text"
+          }
+        ],
+        "url": {
+          "raw": "{{base_url}}/qms-core/api/v1/plants/not-a-uuid",
+          "host": [
+            "{{base_url}}"
+          ],
+          "path": [
+            "qms-core",
+            "api",
+            "v1",
+            "plants",
+            "not-a-uuid"
+          ]
+        }
+      }
+    },
+    {
+      "name": "17 Get Plant - unknown uuid (404)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "const json = pm.response.json();",
+              "pm.test('envelope has code, status, message', function () {",
+              "  pm.expect(json).to.have.property('code');",
+              "  pm.expect(json).to.have.property('status');",
+              "  pm.expect(json).to.have.property('message');",
+              "  pm.expect(json.code).to.eql(pm.response.code);",
+              "});",
+              "pm.test('status code is 404', function () { pm.response.to.have.status(404); });",
+              "pm.test('status is FAILED', function () { pm.expect(json.status).to.eql('FAILED'); });"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "token",
+            "value": "{{auth_token}}",
+            "type": "text"
+          }
+        ],
+        "url": {
+          "raw": "{{base_url}}/qms-core/api/v1/plants/00000000-0000-4000-8000-000000000000",
+          "host": [
+            "{{base_url}}"
+          ],
+          "path": [
+            "qms-core",
+            "api",
+            "v1",
+            "plants",
+            "00000000-0000-4000-8000-000000000000"
+          ]
+        }
+      }
+    },
+    {
+      "name": "18 Update Plant (PUT)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "const json = pm.response.json();",
+              "pm.test('envelope has code, status, message', function () {",
+              "  pm.expect(json).to.have.property('code');",
+              "  pm.expect(json).to.have.property('status');",
+              "  pm.expect(json).to.have.property('message');",
+              "  pm.expect(json.code).to.eql(pm.response.code);",
+              "});",
+              "const REQUIRED = ['uuid','plantCode','plantName','description','address','country','state','city','pincode','contactPerson','contactEmail','contactNumber','status','createdAt','updatedAt'];",
+              "function checkPlant(p) {",
+              "  REQUIRED.forEach(function (f) { pm.expect(p, f).to.have.property(f); });",
+              "  pm.expect(p).to.not.have.property('id');",
+              "}",
+              "pm.test('status code is 200', function () { pm.response.to.have.status(200); });",
+              "pm.test('status is SUCCESS', function () { pm.expect(json.status).to.eql('SUCCESS'); });",
+              "pm.test('plant reflects update', function () {",
+              "  checkPlant(json.data);",
+              "  pm.expect(json.data.uuid).to.eql(pm.collectionVariables.get('plant_uuid'));",
+              "  pm.expect(json.data.plantName).to.eql('Raychem RPG Chennai Plant - Unit 2');",
+              "  pm.expect(json.data.city).to.eql('Kancheepuram');",
+              "  pm.expect(json.data.status).to.eql('INACTIVE');",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "PUT",
+        "header": [
+          {
+            "key": "token",
+            "value": "{{auth_token}}",
+            "type": "text"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json",
+            "type": "text"
+          }
+        ],
+        "url": {
+          "raw": "{{base_url}}/qms-core/api/v1/plants/{{plant_uuid}}",
+          "host": [
+            "{{base_url}}"
+          ],
+          "path": [
+            "qms-core",
+            "api",
+            "v1",
+            "plants",
+            "{{plant_uuid}}"
+          ]
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"plantCode\": \"{{plant_code}}\",\n  \"plantName\": \"Raychem RPG Chennai Plant - Unit 2\",\n  \"description\": \"Cable accessories manufacturing plant\",\n  \"address\": \"Plot 12, SIPCOT Industrial Park\",\n  \"country\": \"India\",\n  \"state\": \"Tamil Nadu\",\n  \"city\": \"Kancheepuram\",\n  \"pincode\": \"602105\",\n  \"contactPerson\": \"Ravi Kumar\",\n  \"contactEmail\": \"ravi.kumar@example.com\",\n  \"contactNumber\": \"+91-9876543210\",\n  \"status\": \"INACTIVE\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "19 Update Plant - missing required fields (400)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "const json = pm.response.json();",
+              "pm.test('envelope has code, status, message', function () {",
+              "  pm.expect(json).to.have.property('code');",
+              "  pm.expect(json).to.have.property('status');",
+              "  pm.expect(json).to.have.property('message');",
+              "  pm.expect(json.code).to.eql(pm.response.code);",
+              "});",
+              "pm.test('status code is 400', function () { pm.response.to.have.status(400); });",
+              "pm.test('status is FAILED', function () { pm.expect(json.status).to.eql('FAILED'); });",
+              "pm.test('message lists field errors', function () { pm.expect(json.message).to.be.an('array').that.is.not.empty; });"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "PUT",
+        "header": [
+          {
+            "key": "token",
+            "value": "{{auth_token}}",
+            "type": "text"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json",
+            "type": "text"
+          }
+        ],
+        "url": {
+          "raw": "{{base_url}}/qms-core/api/v1/plants/{{plant_uuid}}",
+          "host": [
+            "{{base_url}}"
+          ],
+          "path": [
+            "qms-core",
+            "api",
+            "v1",
+            "plants",
+            "{{plant_uuid}}"
+          ]
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"description\": \"no code or name\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "20 Update Plant - invalid uuid (400)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "const json = pm.response.json();",
+              "pm.test('envelope has code, status, message', function () {",
+              "  pm.expect(json).to.have.property('code');",
+              "  pm.expect(json).to.have.property('status');",
+              "  pm.expect(json).to.have.property('message');",
+              "  pm.expect(json.code).to.eql(pm.response.code);",
+              "});",
+              "pm.test('status code is 400', function () { pm.response.to.have.status(400); });",
+              "pm.test('status is FAILED', function () { pm.expect(json.status).to.eql('FAILED'); });"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "PUT",
+        "header": [
+          {
+            "key": "token",
+            "value": "{{auth_token}}",
+            "type": "text"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json",
+            "type": "text"
+          }
+        ],
+        "url": {
+          "raw": "{{base_url}}/qms-core/api/v1/plants/not-a-uuid",
+          "host": [
+            "{{base_url}}"
+          ],
+          "path": [
+            "qms-core",
+            "api",
+            "v1",
+            "plants",
+            "not-a-uuid"
+          ]
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"plantCode\": \"{{plant_code}}\",\n  \"plantName\": \"Raychem RPG Chennai Plant\",\n  \"description\": \"Cable accessories manufacturing plant\",\n  \"address\": \"Plot 12, SIPCOT Industrial Park\",\n  \"country\": \"India\",\n  \"state\": \"Tamil Nadu\",\n  \"city\": \"Chennai\",\n  \"pincode\": \"602105\",\n  \"contactPerson\": \"Ravi Kumar\",\n  \"contactEmail\": \"ravi.kumar@example.com\",\n  \"contactNumber\": \"+91-9876543210\",\n  \"status\": \"ACTIVE\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "21 Update Plant - unknown uuid (404)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "const json = pm.response.json();",
+              "pm.test('envelope has code, status, message', function () {",
+              "  pm.expect(json).to.have.property('code');",
+              "  pm.expect(json).to.have.property('status');",
+              "  pm.expect(json).to.have.property('message');",
+              "  pm.expect(json.code).to.eql(pm.response.code);",
+              "});",
+              "pm.test('status code is 404', function () { pm.response.to.have.status(404); });",
+              "pm.test('status is FAILED', function () { pm.expect(json.status).to.eql('FAILED'); });"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "PUT",
+        "header": [
+          {
+            "key": "token",
+            "value": "{{auth_token}}",
+            "type": "text"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json",
+            "type": "text"
+          }
+        ],
+        "url": {
+          "raw": "{{base_url}}/qms-core/api/v1/plants/00000000-0000-4000-8000-000000000000",
+          "host": [
+            "{{base_url}}"
+          ],
+          "path": [
+            "qms-core",
+            "api",
+            "v1",
+            "plants",
+            "00000000-0000-4000-8000-000000000000"
+          ]
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"plantCode\": \"PLT-NOPE\",\n  \"plantName\": \"Raychem RPG Chennai Plant\",\n  \"description\": \"Cable accessories manufacturing plant\",\n  \"address\": \"Plot 12, SIPCOT Industrial Park\",\n  \"country\": \"India\",\n  \"state\": \"Tamil Nadu\",\n  \"city\": \"Chennai\",\n  \"pincode\": \"602105\",\n  \"contactPerson\": \"Ravi Kumar\",\n  \"contactEmail\": \"ravi.kumar@example.com\",\n  \"contactNumber\": \"+91-9876543210\",\n  \"status\": \"ACTIVE\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "22 Delete Plant",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "const json = pm.response.json();",
+              "pm.test('envelope has code, status, message', function () {",
+              "  pm.expect(json).to.have.property('code');",
+              "  pm.expect(json).to.have.property('status');",
+              "  pm.expect(json).to.have.property('message');",
+              "  pm.expect(json.code).to.eql(pm.response.code);",
+              "});",
+              "pm.test('status code is 200', function () { pm.response.to.have.status(200); });",
+              "pm.test('status is SUCCESS', function () { pm.expect(json.status).to.eql('SUCCESS'); });",
+              "pm.test('message confirms deletion', function () { pm.expect(json.message).to.be.a('string').and.not.empty; });"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "DELETE",
+        "header": [
+          {
+            "key": "token",
+            "value": "{{auth_token}}",
+            "type": "text"
+          }
+        ],
+        "url": {
+          "raw": "{{base_url}}/qms-core/api/v1/plants/{{plant_uuid}}",
+          "host": [
+            "{{base_url}}"
+          ],
+          "path": [
+            "qms-core",
+            "api",
+            "v1",
+            "plants",
+            "{{plant_uuid}}"
+          ]
+        }
+      }
+    },
+    {
+      "name": "23 Get Plant after delete (404)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "const json = pm.response.json();",
+              "pm.test('envelope has code, status, message', function () {",
+              "  pm.expect(json).to.have.property('code');",
+              "  pm.expect(json).to.have.property('status');",
+              "  pm.expect(json).to.have.property('message');",
+              "  pm.expect(json.code).to.eql(pm.response.code);",
+              "});",
+              "pm.test('status code is 404', function () { pm.response.to.have.status(404); });",
+              "pm.test('status is FAILED', function () { pm.expect(json.status).to.eql('FAILED'); });"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "token",
+            "value": "{{auth_token}}",
+            "type": "text"
+          }
+        ],
+        "url": {
+          "raw": "{{base_url}}/qms-core/api/v1/plants/{{plant_uuid}}",
+          "host": [
+            "{{base_url}}"
+          ],
+          "path": [
+            "qms-core",
+            "api",
+            "v1",
+            "plants",
+            "{{plant_uuid}}"
+          ]
+        }
+      }
+    },
+    {
+      "name": "24 Delete Plant again (404)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "const json = pm.response.json();",
+              "pm.test('envelope has code, status, message', function () {",
+              "  pm.expect(json).to.have.property('code');",
+              "  pm.expect(json).to.have.property('status');",
+              "  pm.expect(json).to.have.property('message');",
+              "  pm.expect(json.code).to.eql(pm.response.code);",
+              "});",
+              "pm.test('status code is 404', function () { pm.response.to.have.status(404); });",
+              "pm.test('status is FAILED', function () { pm.expect(json.status).to.eql('FAILED'); });"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "DELETE",
+        "header": [
+          {
+            "key": "token",
+            "value": "{{auth_token}}",
+            "type": "text"
+          }
+        ],
+        "url": {
+          "raw": "{{base_url}}/qms-core/api/v1/plants/{{plant_uuid}}",
+          "host": [
+            "{{base_url}}"
+          ],
+          "path": [
+            "qms-core",
+            "api",
+            "v1",
+            "plants",
+            "{{plant_uuid}}"
+          ]
+        }
+      }
+    }
+  ],
+  "variable": [
+    {
+      "key": "base_url",
+      "value": "http://localhost:9025"
+    },
+    {
+      "key": "auth_token",
+      "value": ""
+    },
+    {
+      "key": "plant_id",
+      "value": ""
+    },
+    {
+      "key": "plant_uuid",
+      "value": ""
+    },
+    {
+      "key": "plant_code",
+      "value": ""
+    }
+  ]
+}

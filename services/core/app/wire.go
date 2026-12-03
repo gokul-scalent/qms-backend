@@ -49,6 +49,12 @@ var CoreModuleSet = wire.NewSet(
 	service.NewRolesServiceImpl,
 	wire.Bind(new(service.RolesService), new(*service.RolesServiceImpl)),
 
+	repo.NewPlantRepoImpl,
+	wire.Bind(new(service.PlantRepo), new(*repo.PlantRepoImpl)),
+
+	service.NewPlantServiceImpl,
+	wire.Bind(new(service.PlantService), new(*service.PlantServiceImpl)),
+
 	//-----==-----==DO NOT ADD CODE BELOW THIS LINE------
 )
 

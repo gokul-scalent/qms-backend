@@ -221,7 +221,13 @@ All core routes use the `/qms-core` prefix.
 | `GET` | `/qms-core/user/:id` | Fetch a user by ID |
 | `GET` | `/qms-core/user/` | List users with optional pagination, filters, and sorting |
 
-A trailing slash is required for user collection routes.
+| `POST` | `/qms-core/api/v1/plants/` | Create a plant |
+| `GET` | `/qms-core/api/v1/plants/` | List plants with search, filters, sorting and pagination |
+| `GET` | `/qms-core/api/v1/plants/:uuid` | Fetch a plant by UUID |
+| `PUT` | `/qms-core/api/v1/plants/:uuid` | Replace a plant's editable fields |
+| `DELETE` | `/qms-core/api/v1/plants/:uuid` | Soft-delete a plant |
+
+A trailing slash is required for user and plant collection routes.
 
 ## Create User
 
@@ -320,6 +326,138 @@ The implementation reads these query parameters:
 - `sortOptionJSON`
 
 Use URL-encoded JSON values for `filtersJSON` and `sortOptionJSON`.
+
+## Plant Master
+
+Plants are identified publicly by `uuid`. The numeric `id` is never exposed.
+
+**Access level:** currently public. `Access()` is disabled in `registry.go`, so no session or Casbin check runs on these routes. No Casbin policy rows were added for the plant routes (deliberately skipped). If `Access()` is enabled later, add rows to `casbin_policy` for `/qms-core/api/v1/plants/` and `/qms-core/api/v1/plants/{uuid}`, otherwise every plant request returns 401.
+
+All responses use the standard envelope `{"code", "status", "message", "data"}`. Error responses carry no SQL or driver text.
+
+### Request body (POST and PUT)
+
+Bodies larger than 64 KB are rejected. String values are trimmed.
+
+| Field | Required | Rules |
+|---|---|---|
+| `plantCode` | yes | non-blank, max 50 characters, unique among non-deleted plants |
+| `plantName` | yes | non-blank, max 150 characters |
+| `description` | no | no length limit in the API (TEXT column) |
+| `address` | no | max 255 |
+| `country` | no | max 100 |
+| `state` | no | max 100 |
+| `city` | no | max 100 |
+| `pincode` | no | max 20 |
+| `contactPerson` | no | max 150 |
+| `contactEmail` | no | valid email, max 150 |
+| `contactNumber` | no | max 30 |
+| `status` | no | `ACTIVE` or `INACTIVE`; defaults to `ACTIVE` when omitted |
+
+`PUT` replaces all editable fields: omitted optional fields are not preserved, and an omitted `status` resets to `ACTIVE`.
+
+### Create
+
+```bash
+curl --request POST 'http://localhost:9025/qms-core/api/v1/plants/' \
+  --header 'Content-Type: application/json' \
+  --data '{
+    "plantCode": "PLT-001",
+    "plantName": "Raychem Plant 1",
+    "city": "Pune",
+    "contactEmail": "plant1@example.com",
+    "status": "ACTIVE"
+  }'
+```
+
+Response `201`:
+
+```json
+{
+  "code": 201,
+  "status": "SUCCESS",
+  "message": "plant created successfully",
+  "data": {
+    "uuid": "0b1f6c1e-6a52-4a0e-9d64-2f1d8f6d1a11",
+    "plantCode": "PLT-001",
+    "plantName": "Raychem Plant 1",
+    "description": "",
+    "address": "",
+    "country": "",
+    "state": "",
+    "city": "Pune",
+    "pincode": "",
+    "contactPerson": "",
+    "contactEmail": "plant1@example.com",
+    "contactNumber": "",
+    "status": "ACTIVE",
+    "createdAt": "2026-01-01T10:00:00Z",
+    "updatedAt": "2026-01-01T10:00:00Z"
+  }
+}
+```
+
+### Get, update, delete
+
+`:uuid` must be a valid UUID, otherwise the response is 400.
+
+- `GET /qms-core/api/v1/plants/:uuid` returns 200 with the same `data` object, message `plant fetched successfully`.
+- `PUT /qms-core/api/v1/plants/:uuid` returns 200 with the updated plant, message `plant updated successfully`.
+- `DELETE /qms-core/api/v1/plants/:uuid` sets `deleted_at` (soft delete) and returns 200 with message `plant deleted successfully` and no `data`. The `plantCode` can be reused afterwards.
+
+### List
+
+```http
+GET /qms-core/api/v1/plants/?page=1&search=pune&filtersJSON=<json>&sortOptionJSON=<json>
+```
+
+| Parameter | Rules |
+|---|---|
+| `page` | integer 1 to 100000; defaults to 1. Page size is fixed at 10. |
+| `search` | max 100 characters; matched with `LIKE` against `plantCode` and `plantName`, with `%` and `_` escaped |
+| `filtersJSON` | URL-encoded JSON array, max 4096 characters and max 10 filters |
+| `sortOptionJSON` | URL-encoded JSON object, max 4096 characters |
+
+Filter and sort fields are whitelisted: `PlantCode`, `PlantName`, `Status`, `CreatedAt`. Filters or sort options that name other fields, or use a condition not allowed for the field type, are ignored. Allowed conditions: `eq`, `like`, `in`, `notin` for `PlantCode`, `PlantName` and `Status`; `btw`, `gt`, `lt`, `eq` for `CreatedAt`. `sortType` is `ASC` or `DESC`. Without a sort option the order is `id ASC`.
+
+```json
+filtersJSON:    [{"field":"Status","condition":"eq","filterValues":["ACTIVE"]}]
+sortOptionJSON: {"sortBy":"PlantName","sortType":"ASC"}
+```
+
+Response `200`:
+
+```json
+{
+  "code": 200,
+  "status": "SUCCESS",
+  "message": "plants fetched successfully",
+  "data": {
+    "totalRecords": 1,
+    "noOfRecordsPerPage": 10,
+    "plants": [ { "uuid": "0b1f6c1e-6a52-4a0e-9d64-2f1d8f6d1a11", "plantCode": "PLT-001", "...": "..." } ]
+  }
+}
+```
+
+### Error codes
+
+| Code | When |
+|---|---|
+| 400 | invalid JSON, missing or blank `plantCode`/`plantName`, over-length value, bad `contactEmail`, `status` not `ACTIVE`/`INACTIVE`, body over 64 KB, invalid `:uuid`, invalid `page`, `search` over 100 characters, malformed or oversized `filtersJSON`/`sortOptionJSON`, more than 10 filters. Field-level failures return `message` as an array of `{Field, Msg}`. |
+| 404 | no non-deleted plant with that UUID (get, update, delete) |
+| 409 | `plantCode` already used by a non-deleted plant (create, update) |
+| 500 | unexpected failure; the message is generic |
+
+## Database Migrations
+
+Versioned `golang-migrate` scripts live in `deployments/migrations/up` and `deployments/migrations/down`, one pair per change, named `NNNNNN_<name>.up.sql` and `.down.sql`.
+
+| Version | Purpose |
+|---|---|
+| `000001_create_plants_table` | Creates the `plants` table, with a unique index on `plant_code` that applies only to non-deleted rows |
+
+The development database's `schema_migrations` table is at version 9 from history that is not in this repository. For that reason `000001_create_plants_table` was applied manually with the `mysql` client, and golang-migrate does not track it. Do not run `make migrateup` against that database to apply it again. Run migrations only against a database you have confirmed is local or development, and never run `migratedown` on a shared database.
 
 ## Development
 

@@ -4,10 +4,10 @@ migrate:
 	bash deployments/scripts/migration.sh
 
 migrateup:
-	migrate -path deployments/migrations/up -database "mysql://root:password@tcp(localhost:3306)/qms_db" up
+	migrate -path deployments/migrations/up -database "mysql://root:password@tcp(localhost:3306)/qmsdb" up
 
 migratedown:
-	migrate -path deployments/migrations/down -database "mysql://root:password@tcp(localhost:3306)/qms_db" down
+	migrate -path deployments/migrations/down -database "mysql://root:password@tcp(localhost:3306)/qmsdb" down
 
 # ----------------------------------------------------------RUN SERVICES SCRIPT-------------------------------------------------------------------
 

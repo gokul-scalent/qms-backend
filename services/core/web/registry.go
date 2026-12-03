@@ -15,6 +15,7 @@ type CoreHandlerRegistryOptions struct {
 	HomeService coreService.HomeService
 	UserService coreService.UserService
 	RolesService coreService.RolesService
+	PlantService coreService.PlantService
 }
 
 type CoreHandlerRegistry struct {
@@ -55,6 +56,13 @@ func (h CoreHandlerRegistry) registerRoutes() (*gin.Engine, error) {
 	userRouter.PATCH("/:id", h.PartialUpdateUserHandler)
 	userRouter.GET("/:id", h.GetUserbyIDHandler)
 	userRouter.GET("/", h.ListUserHandler)
+
+	plantRouter := coreRouter.Group("/api/v1/plants")
+	plantRouter.POST("/", h.CreatePlantHandler)
+	plantRouter.GET("/", h.ListPlantHandler)
+	plantRouter.GET("/:uuid", h.GetPlantByUUIDHandler)
+	plantRouter.PUT("/:uuid", h.UpdatePlantHandler)
+	plantRouter.DELETE("/:uuid", h.DeletePlantHandler)
 
 	//-----==-----==DO NOT ADD CODE BELOW THIS LINE------
 	return router, nil
