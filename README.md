@@ -227,6 +227,12 @@ All core routes use the `/qms-core` prefix.
 | `PUT` | `/qms-core/api/v1/plants/:uuid` | Replace a plant's editable fields |
 | `DELETE` | `/qms-core/api/v1/plants/:uuid` | Soft-delete a plant |
 
+| `POST` | `/qms-core/api/v1/business-units/` | Create a business unit |
+| `GET` | `/qms-core/api/v1/business-units/` | List business units with search, filters, sorting and pagination |
+| `GET` | `/qms-core/api/v1/business-units/:uuid` | Fetch a business unit by UUID |
+| `PUT` | `/qms-core/api/v1/business-units/:uuid` | Replace a business unit's editable fields |
+| `DELETE` | `/qms-core/api/v1/business-units/:uuid` | Soft-delete a business unit |
+
 A trailing slash is required for user and plant collection routes.
 
 ## Create User

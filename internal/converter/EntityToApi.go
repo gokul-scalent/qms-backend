@@ -66,4 +66,21 @@ func PlantEntityToPlantAPIModelResponse(e entity.Plant) coreAPIModel.PlantRespon
 	}
 }
 
+// BUEntityToBUResponse maps a BusinessUnit entity to its API representation,
+// including the joined plant identifiers.
+func BUEntityToBUResponse(e entity.BusinessUnit) coreAPIModel.BUResponse {
+	return coreAPIModel.BUResponse{
+		UUID:        e.UUID,
+		PlantUUID:   e.PlantUUID,
+		PlantCode:   e.PlantCode,
+		PlantName:   e.PlantName,
+		Code:        e.Code,
+		Name:        e.Name,
+		Description: e.Description,
+		Status:      e.Status,
+		CreatedAt:   e.CreatedAt,
+		UpdatedAt:   e.UpdatedAt,
+	}
+}
+
 //-----==-----==DO NOT ADD CODE BELOW THIS LINE------
