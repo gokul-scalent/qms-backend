@@ -98,4 +98,29 @@ func PlantAPIToPlantEntity(request *coreAPIModel.PlantRequest) entity.Plant {
 	}
 }
 
+func BusinessUnitAPIToBusinessUnitEntity(request *coreAPIModel.BusinessUnit) entity.BusinessUnit {
+	e := entity.BusinessUnit{
+
+		Plant:       entity.Plant{ID: request.PlantID},
+		BuCode:      request.BuCode,
+		BuName:      request.BuName,
+		Description: request.Description,
+		Status:      request.Status,
+	}
+
+	return e
+}
+func UpdateBusinessUnitAPIRequestToBusinessUnitEntity(request *coreAPIModel.UpdateBusinessUnitRequest) entity.BusinessUnit {
+	e := entity.BusinessUnit{
+
+		Plant:       entity.Plant{ID: request.PlantID},
+		BuCode:      request.BuCode,
+		BuName:      request.BuName,
+		Description: request.Description,
+		Status:      request.Status,
+	}
+
+	return e
+}
+
 //-----==-----==DO NOT ADD CODE BELOW THIS LINE------

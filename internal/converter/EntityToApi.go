@@ -66,4 +66,17 @@ func PlantEntityToPlantAPIModelResponse(e entity.Plant) coreAPIModel.PlantRespon
 	}
 }
 
+func BusinessUnitEntityToBusinessUnitAPIModelResponse(e entity.BusinessUnit) coreAPIModel.BusinessUnitResponse {
+	list := coreAPIModel.BusinessUnitResponse{
+
+		ID:          e.ID,
+		PlantID:     e.Plant.ID,
+		BuCode:      e.BuCode,
+		BuName:      e.BuName,
+		Description: e.Description,
+		Status:      e.Status,
+	}
+	return list
+}
+
 //-----==-----==DO NOT ADD CODE BELOW THIS LINE------

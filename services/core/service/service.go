@@ -39,4 +39,16 @@ type PlantService interface {
 	DeletePlant(ctx context.Context, uuid string) errors.Response
 }
 
+type BusinessUnitService interface {
+	CreateBusinessUnit(ctx context.Context, businessUnit entity.BusinessUnit) (int, errors.Response)
+
+	PartialUpdateBusinessUnit(ctx context.Context, businessUnit entity.BusinessUnit) errors.Response
+
+	DeleteBusinessUnit(ctx context.Context, businessUnitID int) errors.Response
+
+	GetBusinessUnitbyID(ctx context.Context, businessUnitID int) (entity.BusinessUnit, errors.Response)
+
+	ListBusinessUnit(ctx context.Context, filter *filters.ListFilter) (int, []entity.BusinessUnit, errors.Response)
+}
+
 //-----==-----==DO NOT ADD CODE BELOW THIS LINE------

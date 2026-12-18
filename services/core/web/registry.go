@@ -10,12 +10,13 @@ import (
 )
 
 type CoreHandlerRegistryOptions struct {
-	Config      *server.Config
-	Middleware  middleware.Middleware
-	HomeService coreService.HomeService
-	UserService coreService.UserService
-	RolesService coreService.RolesService
-	PlantService coreService.PlantService
+	Config              *server.Config
+	Middleware          middleware.Middleware
+	HomeService         coreService.HomeService
+	UserService         coreService.UserService
+	RolesService        coreService.RolesService
+	PlantService        coreService.PlantService
+	BusinessUnitService coreService.BusinessUnitService
 }
 
 type CoreHandlerRegistry struct {
@@ -63,6 +64,18 @@ func (h CoreHandlerRegistry) registerRoutes() (*gin.Engine, error) {
 	plantRouter.GET("/:uuid", h.GetPlantByUUIDHandler)
 	plantRouter.PUT("/:uuid", h.UpdatePlantHandler)
 	plantRouter.DELETE("/:uuid", h.DeletePlantHandler)
+
+	businessUnitRouter := coreRouter.Group("/business-unit")
+
+	businessUnitRouter.POST("/", h.CreateBusinessUnitHandler)
+
+	businessUnitRouter.PATCH("/:id", h.PartialUpdateBusinessUnitHandler)
+
+	businessUnitRouter.DELETE("/:id", h.DeleteBusinessUnitHandler)
+
+	businessUnitRouter.GET("/:id", h.GetBusinessUnitbyIDHandler)
+
+	businessUnitRouter.GET("/", h.ListBusinessUnitHandler)
 
 	//-----==-----==DO NOT ADD CODE BELOW THIS LINE------
 	return router, nil

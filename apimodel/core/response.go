@@ -52,4 +52,19 @@ type PlantListResponse struct {
 	Plants             []PlantResponse `json:"plants"`
 }
 
+type BusinessUnitResponse struct {
+	ID          int64  `json:"ID"`
+	PlantID     int64  `json:"plantID"`
+	BuCode      string `json:"buCode"`
+	BuName      string `json:"buName"`
+	Description string `json:"description"`
+	Status      string `json:"status"`
+}
+
+type BusinessUnitListResponse struct {
+	TotalRecords       int `json:"totalRecords"`
+	NoOfRecordsPerPage int `json:"noOfRecordsPerPage"`
+	BusinessUnit       []BusinessUnitResponse
+}
+
 //-----==-----==DO NOT ADD CODE BELOW THIS LINE------

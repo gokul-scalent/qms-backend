@@ -49,4 +49,20 @@ type PlantRequest struct {
 	Status        string `json:"status" binding:"omitempty,oneof=ACTIVE INACTIVE"`
 }
 
+type BusinessUnit struct {
+	PlantID     int64  `json:"plantID" binding:"required"`
+	BuCode      string `json:"buCode" binding:"omitempty"`
+	BuName      string `json:"buName" binding:"required"`
+	Description string `json:"description" binding:"omitempty"`
+	Status      string `json:"status" binding:"required"`
+}
+
+type UpdateBusinessUnitRequest struct {
+	PlantID     int64  `json:"plantID" binding:"omitempty"`
+	BuCode      string `json:"buCode" binding:"omitempty"`
+	BuName      string `json:"buName" binding:"omitempty"`
+	Description string `json:"description" binding:"omitempty"`
+	Status      string `json:"status" binding:"omitempty"`
+}
+
 //-----==-----==DO NOT ADD CODE BELOW THIS LINE------

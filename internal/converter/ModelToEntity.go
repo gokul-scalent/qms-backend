@@ -51,4 +51,20 @@ func PlantModelToPlantEntity(m model.Plant) entity.Plant {
 	}
 }
 
+func BusinessUnitModelToBusinessUnitEntity(m model.BusinessUnit) entity.BusinessUnit {
+	e := entity.BusinessUnit{
+
+		ID:          m.ID,
+		Plant:       entity.Plant{ID: m.PlantID},
+		BuCode:      m.BuCode,
+		BuName:      m.BuName,
+		Description: m.Description.String,
+		Status:      m.Status,
+		CreatedAt:   m.CreatedAt,
+		UpdatedAt:   m.UpdatedAt.Time,
+		DeletedAt:   m.DeletedAt.Time,
+	}
+	return e
+}
+
 //-----==-----==DO NOT ADD CODE BELOW THIS LINE------
