@@ -30,14 +30,17 @@ type RolesRepo interface {
 // PlantRepo is the persistence contract for the plants table. The public
 // identifier is the uuid string; the numeric id stays internal.
 type PlantRepo interface {
-	// CreatePlant inserts the plant (entity.UUID must be set) and returns its uuid.
-	CreatePlant(ctx context.Context, plant entity.Plant) (string, errors.Response)
-	GetPlantByUUID(ctx context.Context, uuid string) (entity.Plant, errors.Response)
+	// CreatePlant inserts the plant and returns its new id.
+	CreatePlant(ctx context.Context, plant entity.Plant) (int64, errors.Response)
+	GetPlantByID(ctx context.Context, id int64) (entity.Plant, errors.Response)
+	// PlantLocationExists reports whether the country, state and city exist and belong
+	// together (the state is in the country and the city is in the state).
+	PlantLocationExists(ctx context.Context, countryID, stateID, cityID int64) (bool, errors.Response)
 	// ListPlants returns the total matching count and one page of plants.
 	// filter carries Page, Filters, SortOption and SearchString.
 	ListPlants(ctx context.Context, filter *filters.ListFilter) (int, []entity.Plant, errors.Response)
-	UpdatePlant(ctx context.Context, uuid string, plant entity.Plant) errors.Response
-	DeletePlant(ctx context.Context, uuid string) errors.Response
+	UpdatePlant(ctx context.Context, id int64, plant entity.Plant) errors.Response
+	DeletePlant(ctx context.Context, id int64) errors.Response
 }
 
 type BusinessUnitRepo interface {

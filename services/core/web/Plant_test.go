@@ -17,16 +17,16 @@ import (
 
 const (
 	testPlantBase = "/qms-core/api/v1/plants"
-	testPlantUUID = "3f2b8c1e-5d4a-4e7b-9a10-1c2d3e4f5a6b"
+	testPlantID   = "7"
 )
 
 // fakePlantService is a hand-written fake of service.PlantService.
 type fakePlantService struct {
 	createFn func(ctx context.Context, p entity.Plant) (entity.Plant, errors.Response)
-	getFn    func(ctx context.Context, id string) (entity.Plant, errors.Response)
+	getFn    func(ctx context.Context, id int64) (entity.Plant, errors.Response)
 	listFn   func(ctx context.Context, f *filters.ListFilter) (int, []entity.Plant, errors.Response)
-	updateFn func(ctx context.Context, id string, p entity.Plant) (entity.Plant, errors.Response)
-	deleteFn func(ctx context.Context, id string) errors.Response
+	updateFn func(ctx context.Context, id int64, p entity.Plant) (entity.Plant, errors.Response)
+	deleteFn func(ctx context.Context, id int64) errors.Response
 	calls    int
 }
 
@@ -35,7 +35,7 @@ func (f *fakePlantService) CreatePlant(ctx context.Context, p entity.Plant) (ent
 	return f.createFn(ctx, p)
 }
 
-func (f *fakePlantService) GetPlantByUUID(ctx context.Context, id string) (entity.Plant, errors.Response) {
+func (f *fakePlantService) GetPlantByID(ctx context.Context, id int64) (entity.Plant, errors.Response) {
 	f.calls++
 	return f.getFn(ctx, id)
 }
@@ -45,12 +45,12 @@ func (f *fakePlantService) ListPlants(ctx context.Context, fl *filters.ListFilte
 	return f.listFn(ctx, fl)
 }
 
-func (f *fakePlantService) UpdatePlant(ctx context.Context, id string, p entity.Plant) (entity.Plant, errors.Response) {
+func (f *fakePlantService) UpdatePlant(ctx context.Context, id int64, p entity.Plant) (entity.Plant, errors.Response) {
 	f.calls++
 	return f.updateFn(ctx, id, p)
 }
 
-func (f *fakePlantService) DeletePlant(ctx context.Context, id string) errors.Response {
+func (f *fakePlantService) DeletePlant(ctx context.Context, id int64) errors.Response {
 	f.calls++
 	return f.deleteFn(ctx, id)
 }
@@ -58,10 +58,15 @@ func (f *fakePlantService) DeletePlant(ctx context.Context, id string) errors.Re
 func samplePlant() entity.Plant {
 	return entity.Plant{
 		ID:           7,
-		UUID:         testPlantUUID,
-		PlantCode:    "PLT-001",
 		PlantName:    "Pune Plant",
-		ContactEmail: "qa@example.com",
+		AddressLine1: "Plot 1",
+		CountryID:    1,
+		CountryName:  "India",
+		StateID:      2,
+		StateName:    "Maharashtra",
+		CityID:       3,
+		CityName:     "Pune",
+		Pincode:      "411001",
 		Status:       "ACTIVE",
 	}
 }
@@ -70,12 +75,12 @@ func samplePlant() entity.Plant {
 func okPlantService() *fakePlantService {
 	return &fakePlantService{
 		createFn: func(context.Context, entity.Plant) (entity.Plant, errors.Response) { return samplePlant(), nil },
-		getFn:    func(context.Context, string) (entity.Plant, errors.Response) { return samplePlant(), nil },
+		getFn:    func(context.Context, int64) (entity.Plant, errors.Response) { return samplePlant(), nil },
 		listFn: func(context.Context, *filters.ListFilter) (int, []entity.Plant, errors.Response) {
 			return 1, []entity.Plant{samplePlant()}, nil
 		},
-		updateFn: func(context.Context, string, entity.Plant) (entity.Plant, errors.Response) { return samplePlant(), nil },
-		deleteFn: func(context.Context, string) errors.Response { return nil },
+		updateFn: func(context.Context, int64, entity.Plant) (entity.Plant, errors.Response) { return samplePlant(), nil },
+		deleteFn: func(context.Context, int64) errors.Response { return nil },
 	}
 }
 
@@ -86,9 +91,9 @@ func newPlantRouter(svc *fakePlantService) *gin.Engine {
 	g := router.Group("/qms-core").Group("/api/v1/plants")
 	g.POST("/", h.CreatePlantHandler)
 	g.GET("/", h.ListPlantHandler)
-	g.GET("/:uuid", h.GetPlantByUUIDHandler)
-	g.PUT("/:uuid", h.UpdatePlantHandler)
-	g.DELETE("/:uuid", h.DeletePlantHandler)
+	g.GET("/:id", h.GetPlantByIDHandler)
+	g.PUT("/:id", h.UpdatePlantHandler)
+	g.DELETE("/:id", h.DeletePlantHandler)
 	return router
 }
 
@@ -122,7 +127,7 @@ func decodeEnvelope(t *testing.T, rec *httptest.ResponseRecorder) map[string]any
 func assertNoInternals(t *testing.T, body string) {
 	t.Helper()
 	lower := strings.ToLower(body)
-	for _, bad := range []string{"select ", "insert ", "update plants", "sql", "mysql", "driver", "error 1062", "duplicate entry", "goroutine", ".go:"} {
+	for _, bad := range []string{"select ", "insert ", "update plants", "sql", "mysql", "driver", "error 1452", "foreign key", "goroutine", ".go:"} {
 		if strings.Contains(lower, bad) {
 			t.Fatalf("response leaks internals (%q): %s", bad, body)
 		}
@@ -131,29 +136,33 @@ func assertNoInternals(t *testing.T, body string) {
 
 func TestPlantHandlers_Create(t *testing.T) {
 	long := func(n int) string { return strings.Repeat("a", n) }
+	const loc = `"countryId":1,"stateId":2,"cityId":3`
 	tests := []struct {
 		name       string
 		body       string
 		wantStatus int
 		wantCalls  int
 	}{
-		{"valid", `{"plantCode":"PLT-001","plantName":"Pune Plant","contactEmail":"qa@example.com","status":"ACTIVE"}`, http.StatusCreated, 1},
-		{"valid minimal", `{"plantCode":"PLT-001","plantName":"Pune Plant"}`, http.StatusCreated, 1},
-		{"invalid json", `{"plantCode":`, http.StatusBadRequest, 0},
+		{"valid", `{"plantName":"Pune Plant","addressLine1":"Plot 1","addressLine2":"MIDC",` + loc + `,"pincode":"411001","status":"ACTIVE"}`, http.StatusCreated, 1},
+		{"valid minimal", `{"plantName":"Pune Plant",` + loc + `}`, http.StatusCreated, 1},
+		{"invalid json", `{"plantName":`, http.StatusBadRequest, 0},
 		{"empty body", ``, http.StatusBadRequest, 0},
-		{"missing plantCode", `{"plantName":"Pune Plant"}`, http.StatusBadRequest, 0},
-		{"missing plantName", `{"plantCode":"PLT-001"}`, http.StatusBadRequest, 0},
-		{"whitespace plantCode", `{"plantCode":"   ","plantName":"Pune Plant"}`, http.StatusBadRequest, 0},
-		{"whitespace plantName", `{"plantCode":"PLT-001","plantName":"   "}`, http.StatusBadRequest, 0},
-		{"bad email", `{"plantCode":"PLT-001","plantName":"Pune Plant","contactEmail":"not-an-email"}`, http.StatusBadRequest, 0},
-		{"bad status", `{"plantCode":"PLT-001","plantName":"Pune Plant","status":"DELETED"}`, http.StatusBadRequest, 0},
-		{"plantCode too long", `{"plantCode":"` + long(51) + `","plantName":"Pune Plant"}`, http.StatusBadRequest, 0},
-		{"plantCode at max", `{"plantCode":"` + long(50) + `","plantName":"Pune Plant"}`, http.StatusCreated, 1},
-		{"plantName too long", `{"plantCode":"PLT-001","plantName":"` + long(151) + `"}`, http.StatusBadRequest, 0},
-		{"address too long", `{"plantCode":"PLT-001","plantName":"Pune Plant","address":"` + long(256) + `"}`, http.StatusBadRequest, 0},
-		{"pincode too long", `{"plantCode":"PLT-001","plantName":"Pune Plant","pincode":"` + long(21) + `"}`, http.StatusBadRequest, 0},
-		{"contactNumber too long", `{"plantCode":"PLT-001","plantName":"Pune Plant","contactNumber":"` + long(31) + `"}`, http.StatusBadRequest, 0},
-		{"email too long", `{"plantCode":"PLT-001","plantName":"Pune Plant","contactEmail":"` + long(145) + `@x.com"}`, http.StatusBadRequest, 0},
+		{"missing plantName", `{` + loc + `}`, http.StatusBadRequest, 0},
+		{"whitespace plantName", `{"plantName":"   ",` + loc + `}`, http.StatusBadRequest, 0},
+		{"missing countryId", `{"plantName":"Pune Plant","stateId":2,"cityId":3}`, http.StatusBadRequest, 0},
+		{"missing stateId", `{"plantName":"Pune Plant","countryId":1,"cityId":3}`, http.StatusBadRequest, 0},
+		{"missing cityId", `{"plantName":"Pune Plant","countryId":1,"stateId":2}`, http.StatusBadRequest, 0},
+		{"zero countryId", `{"plantName":"Pune Plant","countryId":0,"stateId":2,"cityId":3}`, http.StatusBadRequest, 0},
+		{"negative cityId", `{"plantName":"Pune Plant","countryId":1,"stateId":2,"cityId":-3}`, http.StatusBadRequest, 0},
+		{"countryId is a string", `{"plantName":"Pune Plant","countryId":"1","stateId":2,"cityId":3}`, http.StatusBadRequest, 0},
+		{"bad status", `{"plantName":"Pune Plant",` + loc + `,"status":"DELETED"}`, http.StatusBadRequest, 0},
+		{"plantName too long", `{"plantName":"` + long(151) + `",` + loc + `}`, http.StatusBadRequest, 0},
+		{"plantName at max", `{"plantName":"` + long(150) + `",` + loc + `}`, http.StatusCreated, 1},
+		{"addressLine1 too long", `{"plantName":"Pune Plant","addressLine1":"` + long(256) + `",` + loc + `}`, http.StatusBadRequest, 0},
+		{"addressLine2 too long", `{"plantName":"Pune Plant","addressLine2":"` + long(256) + `",` + loc + `}`, http.StatusBadRequest, 0},
+		{"addressLine2 at max", `{"plantName":"Pune Plant","addressLine2":"` + long(255) + `",` + loc + `}`, http.StatusCreated, 1},
+		{"pincode too long", `{"plantName":"Pune Plant","pincode":"1234567",` + loc + `}`, http.StatusBadRequest, 0},
+		{"pincode at max", `{"plantName":"Pune Plant","pincode":"123456",` + loc + `}`, http.StatusCreated, 1},
 	}
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
@@ -174,11 +183,13 @@ func TestPlantHandlers_Create(t *testing.T) {
 				if !ok {
 					t.Fatalf("data missing: %s", rec.Body.String())
 				}
-				if data["uuid"] != testPlantUUID || data["plantCode"] != "PLT-001" {
+				if data["id"] != float64(7) || data["plantName"] != "Pune Plant" || data["countryName"] != "India" {
 					t.Fatalf("unexpected data: %v", data)
 				}
-				if _, leaked := data["id"]; leaked {
-					t.Fatalf("numeric id must not be exposed: %v", data)
+				for _, gone := range []string{"uuid", "plantCode", "description", "contactEmail", "address"} {
+					if _, present := data[gone]; present {
+						t.Fatalf("%q must not be in the response: %v", gone, data)
+					}
 				}
 				return
 			}
@@ -190,8 +201,26 @@ func TestPlantHandlers_Create(t *testing.T) {
 	}
 }
 
+func TestPlantHandlers_Create_PassesTrimmedEntity(t *testing.T) {
+	var got entity.Plant
+	svc := okPlantService()
+	svc.createFn = func(_ context.Context, p entity.Plant) (entity.Plant, errors.Response) {
+		got = p
+		return samplePlant(), nil
+	}
+	body := `{"plantName":"  Pune Plant ","addressLine1":" Plot 1 ","countryId":1,"stateId":2,"cityId":3,"pincode":"411001"}`
+	rec := doPlantRequest(newPlantRouter(svc), http.MethodPost, testPlantBase+"/", body)
+	if rec.Code != http.StatusCreated {
+		t.Fatalf("status = %d; body=%s", rec.Code, rec.Body.String())
+	}
+	if got.PlantName != "Pune Plant" || got.AddressLine1 != "Plot 1" || got.Pincode != "411001" ||
+		got.CountryID != 1 || got.StateID != 2 || got.CityID != 3 {
+		t.Fatalf("service received %+v", got)
+	}
+}
+
 func TestPlantHandlers_Create_ValidationFieldErrors(t *testing.T) {
-	rec := doPlantRequest(newPlantRouter(okPlantService()), http.MethodPost, testPlantBase+"/", `{"plantName":"Pune Plant"}`)
+	rec := doPlantRequest(newPlantRouter(okPlantService()), http.MethodPost, testPlantBase+"/", `{"plantName":"Pune Plant","stateId":2,"cityId":3}`)
 	env := decodeEnvelope(t, rec)
 	msgs, ok := env["message"].([]any)
 	if !ok || len(msgs) == 0 {
@@ -199,17 +228,17 @@ func TestPlantHandlers_Create_ValidationFieldErrors(t *testing.T) {
 	}
 	found := false
 	for _, m := range msgs {
-		if f, _ := m.(map[string]any)["Field"].(string); f == "plantCode" {
+		if f, _ := m.(map[string]any)["Field"].(string); f == "countryId" {
 			found = true
 		}
 	}
 	if !found {
-		t.Fatalf("expected field error for plantCode: %s", rec.Body.String())
+		t.Fatalf("expected field error for countryId: %s", rec.Body.String())
 	}
 }
 
-func TestPlantHandlers_InvalidUUID(t *testing.T) {
-	body := `{"plantCode":"PLT-001","plantName":"Pune Plant"}`
+func TestPlantHandlers_InvalidID(t *testing.T) {
+	body := `{"plantName":"Pune Plant","countryId":1,"stateId":2,"cityId":3}`
 	tests := []struct {
 		name   string
 		method string
@@ -219,7 +248,7 @@ func TestPlantHandlers_InvalidUUID(t *testing.T) {
 		{"update", http.MethodPut, body},
 		{"delete", http.MethodDelete, ""},
 	}
-	for _, id := range []string{"abc", "12", "not-a-uuid"} {
+	for _, id := range []string{"abc", "0", "-1", "1.5", "4294967296", "3f2b8c1e-5d4a-4e7b-9a10-1c2d3e4f5a6b"} {
 		for _, tt := range tests {
 			t.Run(tt.name+" "+id, func(t *testing.T) {
 				svc := okPlantService()
@@ -240,14 +269,14 @@ func TestPlantHandlers_InvalidUUID(t *testing.T) {
 }
 
 func TestPlantHandlers_ServiceErrors(t *testing.T) {
-	body := `{"plantCode":"PLT-001","plantName":"Pune Plant"}`
+	body := `{"plantName":"Pune Plant","countryId":1,"stateId":2,"cityId":3}`
 	svcErrs := []struct {
 		name string
 		err  errors.Response
 		want int
 	}{
 		{"not found", errors.ResponseNotFoundError("plant not found"), http.StatusNotFound},
-		{"conflict", errors.ResponseConflictError("plant code already exists"), http.StatusConflict},
+		{"bad location", errors.ResponseBadRequestError("country, state and city are invalid or do not belong together"), http.StatusBadRequest},
 		{"internal", errors.ResponseInternalServerError("internal server error"), http.StatusInternalServerError},
 	}
 	ops := []struct {
@@ -260,17 +289,17 @@ func TestPlantHandlers_ServiceErrors(t *testing.T) {
 		{"create", http.MethodPost, testPlantBase + "/", body, func(f *fakePlantService, e errors.Response) {
 			f.createFn = func(context.Context, entity.Plant) (entity.Plant, errors.Response) { return entity.Plant{}, e }
 		}},
-		{"get", http.MethodGet, testPlantBase + "/" + testPlantUUID, "", func(f *fakePlantService, e errors.Response) {
-			f.getFn = func(context.Context, string) (entity.Plant, errors.Response) { return entity.Plant{}, e }
+		{"get", http.MethodGet, testPlantBase + "/" + testPlantID, "", func(f *fakePlantService, e errors.Response) {
+			f.getFn = func(context.Context, int64) (entity.Plant, errors.Response) { return entity.Plant{}, e }
 		}},
 		{"list", http.MethodGet, testPlantBase + "/", "", func(f *fakePlantService, e errors.Response) {
 			f.listFn = func(context.Context, *filters.ListFilter) (int, []entity.Plant, errors.Response) { return 0, nil, e }
 		}},
-		{"update", http.MethodPut, testPlantBase + "/" + testPlantUUID, body, func(f *fakePlantService, e errors.Response) {
-			f.updateFn = func(context.Context, string, entity.Plant) (entity.Plant, errors.Response) { return entity.Plant{}, e }
+		{"update", http.MethodPut, testPlantBase + "/" + testPlantID, body, func(f *fakePlantService, e errors.Response) {
+			f.updateFn = func(context.Context, int64, entity.Plant) (entity.Plant, errors.Response) { return entity.Plant{}, e }
 		}},
-		{"delete", http.MethodDelete, testPlantBase + "/" + testPlantUUID, "", func(f *fakePlantService, e errors.Response) {
-			f.deleteFn = func(context.Context, string) errors.Response { return e }
+		{"delete", http.MethodDelete, testPlantBase + "/" + testPlantID, "", func(f *fakePlantService, e errors.Response) {
+			f.deleteFn = func(context.Context, int64) errors.Response { return e }
 		}},
 	}
 	for _, op := range ops {
@@ -296,7 +325,7 @@ func TestPlantHandlers_ServiceErrors(t *testing.T) {
 }
 
 func TestPlantHandlers_GetUpdateDeleteSuccess(t *testing.T) {
-	body := `{"plantCode":"PLT-001","plantName":"Pune Plant"}`
+	body := `{"plantName":"Pune Plant","countryId":1,"stateId":2,"cityId":3}`
 	tests := []struct {
 		name     string
 		method   string
@@ -309,26 +338,26 @@ func TestPlantHandlers_GetUpdateDeleteSuccess(t *testing.T) {
 	}
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
-			var gotID string
+			var gotID int64
 			svc := okPlantService()
-			svc.getFn = func(_ context.Context, id string) (entity.Plant, errors.Response) {
+			svc.getFn = func(_ context.Context, id int64) (entity.Plant, errors.Response) {
 				gotID = id
 				return samplePlant(), nil
 			}
-			svc.updateFn = func(_ context.Context, id string, _ entity.Plant) (entity.Plant, errors.Response) {
+			svc.updateFn = func(_ context.Context, id int64, _ entity.Plant) (entity.Plant, errors.Response) {
 				gotID = id
 				return samplePlant(), nil
 			}
-			svc.deleteFn = func(_ context.Context, id string) errors.Response {
+			svc.deleteFn = func(_ context.Context, id int64) errors.Response {
 				gotID = id
 				return nil
 			}
-			rec := doPlantRequest(newPlantRouter(svc), tt.method, testPlantBase+"/"+testPlantUUID, tt.body)
+			rec := doPlantRequest(newPlantRouter(svc), tt.method, testPlantBase+"/"+testPlantID, tt.body)
 			if rec.Code != http.StatusOK {
 				t.Fatalf("status = %d, want 200; body=%s", rec.Code, rec.Body.String())
 			}
-			if gotID != testPlantUUID {
-				t.Fatalf("service got id %q", gotID)
+			if gotID != 7 {
+				t.Fatalf("service got id %d", gotID)
 			}
 			env := decodeEnvelope(t, rec)
 			if env["status"] != "SUCCESS" {

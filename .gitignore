@@ -20,6 +20,7 @@ vendor/
 .env.*
 !.env.example
 services/core/app/config.yaml
+pkg/db/sqlx/db.go
 **/config.local.yaml
 **/config.local.yml
 

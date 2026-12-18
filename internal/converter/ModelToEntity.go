@@ -2,6 +2,7 @@ package converter
 
 import (
 	"strings"
+	"time"
 
 	"github.com/scalent.io/qms-backend/entity"
 	"github.com/scalent.io/qms-backend/model"
@@ -29,25 +30,28 @@ func UserModelToUserEntity(m model.User) entity.User {
 }
 
 // PlantModelToPlantEntity maps a plants row to a Plant entity, trimming strings
-// and mapping NULL columns to empty strings.
+// and mapping NULL columns to empty strings (a NULL updated_at stays nil).
 func PlantModelToPlantEntity(m model.Plant) entity.Plant {
+	var updatedAt *time.Time
+	if m.UpdatedAt.Valid {
+		t := m.UpdatedAt.Time
+		updatedAt = &t
+	}
 	return entity.Plant{
-		ID:            m.ID,
-		UUID:          strings.TrimSpace(m.UUID),
-		PlantCode:     strings.TrimSpace(m.PlantCode),
-		PlantName:     strings.TrimSpace(m.PlantName),
-		Description:   strings.TrimSpace(m.Description.String),
-		Address:       strings.TrimSpace(m.Address.String),
-		Country:       strings.TrimSpace(m.Country.String),
-		State:         strings.TrimSpace(m.State.String),
-		City:          strings.TrimSpace(m.City.String),
-		Pincode:       strings.TrimSpace(m.Pincode.String),
-		ContactPerson: strings.TrimSpace(m.ContactPerson.String),
-		ContactEmail:  strings.TrimSpace(m.ContactEmail.String),
-		ContactNumber: strings.TrimSpace(m.ContactNumber.String),
-		Status:        strings.TrimSpace(m.Status),
-		CreatedAt:     m.CreatedAt,
-		UpdatedAt:     m.UpdatedAt,
+		ID:           m.ID,
+		PlantName:    strings.TrimSpace(m.PlantName),
+		AddressLine1: strings.TrimSpace(m.AddressLine1.String),
+		AddressLine2: strings.TrimSpace(m.AddressLine2.String),
+		CountryID:    m.CountryID,
+		CountryName:  strings.TrimSpace(m.CountryName),
+		StateID:      m.StateID,
+		StateName:    strings.TrimSpace(m.StateName),
+		CityID:       m.CityID,
+		CityName:     strings.TrimSpace(m.CityName),
+		Pincode:      strings.TrimSpace(m.Pincode.String),
+		Status:       strings.TrimSpace(m.Status),
+		CreatedAt:    m.CreatedAt,
+		UpdatedAt:    updatedAt,
 	}
 }
 
