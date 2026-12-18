@@ -159,4 +159,23 @@ func UpdateDocumentCategoryMasterAPIRequestToDocumentCategoryMasterEntity(reques
 	return e
 }
 
+func ManufacturingLineAPIToManufacturingLineEntity(request *coreAPIModel.ManufacturingLine) entity.ManufacturingLine {
+	e := entity.ManufacturingLine{
+
+		Name:   request.Name,
+		Status: request.Status,
+	}
+
+	return e
+}
+func UpdateManufacturingLineAPIRequestToManufacturingLineEntity(request *coreAPIModel.UpdateManufacturingLineRequest) entity.ManufacturingLine {
+	e := entity.ManufacturingLine{
+
+		Name:   request.Name,
+		Status: request.Status,
+	}
+
+	return e
+}
+
 //-----==-----==DO NOT ADD CODE BELOW THIS LINE------

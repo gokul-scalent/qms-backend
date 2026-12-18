@@ -98,4 +98,14 @@ func DocumentCategoryMasterEntityToDocumentCategoryMasterAPIModelResponse(e enti
 	return list
 }
 
+func ManufacturingLineEntityToManufacturingLineAPIModelResponse(e entity.ManufacturingLine) coreAPIModel.ManufacturingLineResponse {
+	list := coreAPIModel.ManufacturingLineResponse{
+
+		ID:     e.ID,
+		Name:   e.Name,
+		Status: e.Status,
+	}
+	return list
+}
+
 //-----==-----==DO NOT ADD CODE BELOW THIS LINE------

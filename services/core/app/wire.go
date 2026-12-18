@@ -73,6 +73,12 @@ var CoreModuleSet = wire.NewSet(
 	service.NewDocumentCategoryMasterServiceImpl,
 	wire.Bind(new(service.DocumentCategoryMasterService), new(*service.DocumentCategoryMasterServiceImpl)),
 
+	repo.NewManufacturingLineRepoImpl,
+	wire.Bind(new(service.ManufacturingLineRepo), new(*repo.ManufacturingLineRepoImpl)),
+
+	service.NewManufacturingLineServiceImpl,
+	wire.Bind(new(service.ManufacturingLineService), new(*service.ManufacturingLineServiceImpl)),
+
 // -----==-----==DO NOT ADD CODE BELOW THIS LINE------
 )
 

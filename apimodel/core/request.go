@@ -83,4 +83,14 @@ type UpdateDocumentCategoryMasterRequest struct {
 	Status       string `json:"status" binding:"omitempty"`
 }
 
+type ManufacturingLine struct {
+	Name   string `json:"name" binding:"required"`
+	Status string `json:"status" binding:"required"`
+}
+
+type UpdateManufacturingLineRequest struct {
+	Name   string `json:"name" binding:"omitempty"`
+	Status string `json:"status" binding:"omitempty"`
+}
+
 //-----==-----==DO NOT ADD CODE BELOW THIS LINE------
