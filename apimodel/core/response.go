@@ -78,4 +78,17 @@ type DepartmentListResponse struct {
 	Department         []DepartmentResponse
 }
 
+type DocumentCategoryMasterResponse struct {
+	ID           int    `json:"ID"`
+	Level        string `json:"level"`
+	CategoryName string `json:"categoryName"`
+	Status       string `json:"status"`
+}
+
+type DocumentCategoryMasterListResponse struct {
+	TotalRecords           int `json:"totalRecords"`
+	NoOfRecordsPerPage     int `json:"noOfRecordsPerPage"`
+	DocumentCategoryMaster []DocumentCategoryMasterResponse
+}
+
 //-----==-----==DO NOT ADD CODE BELOW THIS LINE------

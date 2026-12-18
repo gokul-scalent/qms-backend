@@ -84,4 +84,18 @@ func DepartmentModelToDepartmentEntity(m model.Department) entity.Department {
 	return e
 }
 
+func DocumentCategoryMasterModelToDocumentCategoryMasterEntity(m model.DocumentCategoryMaster) entity.DocumentCategoryMaster {
+	e := entity.DocumentCategoryMaster{
+
+		ID:           m.ID,
+		Level:        m.Level,
+		CategoryName: m.CategoryName,
+		Status:       m.Status,
+		CreatedAt:    m.CreatedAt,
+		UpdatedAt:    m.UpdatedAt.Time,
+		DeletedAt:    m.DeletedAt.Time,
+	}
+	return e
+}
+
 //-----==-----==DO NOT ADD CODE BELOW THIS LINE------

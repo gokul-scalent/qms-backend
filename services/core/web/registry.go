@@ -10,14 +10,15 @@ import (
 )
 
 type CoreHandlerRegistryOptions struct {
-	Config              *server.Config
-	Middleware          middleware.Middleware
-	HomeService         coreService.HomeService
-	UserService         coreService.UserService
-	RolesService        coreService.RolesService
-	PlantService        coreService.PlantService
-	BusinessUnitService coreService.BusinessUnitService
-	DepartmentService   coreService.DepartmentService
+	Config                        *server.Config
+	Middleware                    middleware.Middleware
+	HomeService                   coreService.HomeService
+	UserService                   coreService.UserService
+	RolesService                  coreService.RolesService
+	PlantService                  coreService.PlantService
+	BusinessUnitService           coreService.BusinessUnitService
+	DepartmentService             coreService.DepartmentService
+	DocumentCategoryMasterService coreService.DocumentCategoryMasterService
 }
 
 type CoreHandlerRegistry struct {
@@ -67,28 +68,25 @@ func (h CoreHandlerRegistry) registerRoutes() (*gin.Engine, error) {
 	plantRouter.DELETE("/:id", h.DeletePlantHandler)
 
 	businessUnitRouter := coreRouter.Group("/business-unit")
-
 	businessUnitRouter.POST("/", h.CreateBusinessUnitHandler)
-
 	businessUnitRouter.PATCH("/:id", h.PartialUpdateBusinessUnitHandler)
-
 	businessUnitRouter.DELETE("/:id", h.DeleteBusinessUnitHandler)
-
 	businessUnitRouter.GET("/:id", h.GetBusinessUnitbyIDHandler)
-
 	businessUnitRouter.GET("/", h.ListBusinessUnitHandler)
 
 	departmentRouter := coreRouter.Group("/department")
-
 	departmentRouter.POST("/", h.CreateDepartmentHandler)
-
 	departmentRouter.PATCH("/:id", h.PartialUpdateDepartmentHandler)
-
 	departmentRouter.DELETE("/:id", h.DeleteDepartmentHandler)
-
 	departmentRouter.GET("/:id", h.GetDepartmentbyIDHandler)
-
 	departmentRouter.GET("/", h.ListDepartmentHandler)
+
+	documentCategoryMasterRouter := coreRouter.Group("/document-category-master")
+	documentCategoryMasterRouter.POST("/", h.CreateDocumentCategoryMasterHandler)
+	documentCategoryMasterRouter.PATCH("/:id", h.PartialUpdateDocumentCategoryMasterHandler)
+	documentCategoryMasterRouter.DELETE("/:id", h.DeleteDocumentCategoryMasterHandler)
+	documentCategoryMasterRouter.GET("/:id", h.GetDocumentCategoryMasterbyIDHandler)
+	documentCategoryMasterRouter.GET("/", h.ListDocumentCategoryMasterHandler)
 
 	//-----==-----==DO NOT ADD CODE BELOW THIS LINE------
 	return router, nil

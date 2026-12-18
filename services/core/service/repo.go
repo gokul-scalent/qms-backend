@@ -2,6 +2,7 @@ package service
 
 import (
 	"context"
+
 	"github.com/scalent.io/qms-backend/entity"
 	"github.com/scalent.io/qms-backend/entity/filters"
 
@@ -45,30 +46,29 @@ type PlantRepo interface {
 
 type BusinessUnitRepo interface {
 	CreateBusinessUnit(ctx context.Context, businessUnit entity.BusinessUnit) (int, errors.Response)
-
 	PartialUpdateBusinessUnit(ctx context.Context, businessUnit entity.BusinessUnit) errors.Response
-
 	DeleteBusinessUnit(ctx context.Context, businessUnitID int) errors.Response
-
 	GetBusinessUnitbyID(ctx context.Context, businessUnitID int) (entity.BusinessUnit, errors.Response)
-
 	ListBusinessUnit(ctx context.Context, filter *filters.ListFilter) (int, []entity.BusinessUnit, errors.Response)
-
 	GetBusinessUnitDetails(ctx context.Context, selectColumns []string, table string, whereColumn []string, args []interface{}) (*entity.BusinessUnit, errors.Response)
 }
 
 type DepartmentRepo interface {
 	CreateDepartment(ctx context.Context, department entity.Department) (int, errors.Response)
-
 	PartialUpdateDepartment(ctx context.Context, department entity.Department) errors.Response
-
 	DeleteDepartment(ctx context.Context, departmentID int) errors.Response
-
 	GetDepartmentbyID(ctx context.Context, departmentID int) (entity.Department, errors.Response)
-
 	ListDepartment(ctx context.Context, filter *filters.ListFilter) (int, []entity.Department, errors.Response)
-
 	GetDepartmentDetails(ctx context.Context, selectColumns []string, table string, whereColumn []string, args []interface{}) (*entity.Department, errors.Response)
+}
+
+type DocumentCategoryMasterRepo interface {
+	CreateDocumentCategoryMaster(ctx context.Context, documentCategoryMaster entity.DocumentCategoryMaster) (int, errors.Response)
+	PartialUpdateDocumentCategoryMaster(ctx context.Context, documentCategoryMaster entity.DocumentCategoryMaster) errors.Response
+	DeleteDocumentCategoryMaster(ctx context.Context, documentCategoryMasterID int) errors.Response
+	GetDocumentCategoryMasterbyID(ctx context.Context, documentCategoryMasterID int) (entity.DocumentCategoryMaster, errors.Response)
+	ListDocumentCategoryMaster(ctx context.Context, filter *filters.ListFilter) (int, []entity.DocumentCategoryMaster, errors.Response)
+	GetDocumentCategoryMasterDetails(ctx context.Context, selectColumns []string, table string, whereColumn []string, args []interface{}) (*entity.DocumentCategoryMaster, errors.Response)
 }
 
 //-----==-----==DO NOT ADD CODE BELOW THIS LINE------

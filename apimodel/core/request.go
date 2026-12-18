@@ -71,4 +71,16 @@ type UpdateDepartmentRequest struct {
 	Status         string `json:"status" binding:"omitempty"`
 }
 
+type DocumentCategoryMaster struct {
+	Level        string `json:"level" binding:"required"`
+	CategoryName string `json:"categoryName" binding:"required"`
+	Status       string `json:"status" binding:"required"`
+}
+
+type UpdateDocumentCategoryMasterRequest struct {
+	Level        string `json:"level" binding:"omitempty"`
+	CategoryName string `json:"categoryName" binding:"omitempty"`
+	Status       string `json:"status" binding:"omitempty"`
+}
+
 //-----==-----==DO NOT ADD CODE BELOW THIS LINE------

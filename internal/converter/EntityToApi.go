@@ -87,4 +87,15 @@ func DepartmentEntityToDepartmentAPIModelResponse(e entity.Department) coreAPIMo
 	return list
 }
 
+func DocumentCategoryMasterEntityToDocumentCategoryMasterAPIModelResponse(e entity.DocumentCategoryMaster) coreAPIModel.DocumentCategoryMasterResponse {
+	list := coreAPIModel.DocumentCategoryMasterResponse{
+
+		ID:           e.ID,
+		Level:        e.Level,
+		CategoryName: e.CategoryName,
+		Status:       e.Status,
+	}
+	return list
+}
+
 //-----==-----==DO NOT ADD CODE BELOW THIS LINE------
