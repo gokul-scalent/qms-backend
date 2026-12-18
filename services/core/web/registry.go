@@ -16,6 +16,9 @@ type CoreHandlerRegistryOptions struct {
 	UserService  coreService.UserService
 	RolesService coreService.RolesService
 	PlantService coreService.PlantService
+
+	Webconfig        *Webconfig
+	MicrosoftService coreService.MicrosoftService
 }
 
 type CoreHandlerRegistry struct {
@@ -45,10 +48,14 @@ func (h CoreHandlerRegistry) registerRoutes() (*gin.Engine, error) {
 	router := gin.Default()
 	router.Use(h.Options.Middleware.Cors())
 
+	router.GET("/auth/microsoft/callback", h.MicorsoftCallbackHandler) //this is callback handler for microsoft
+
 	coreRouter := router.Group("/qms-core")
 	coreRouter.GET("/home", h.HomeHandler)
+	coreRouter.GET("/user/microsoft/login", h.GenerateLoginLinkHandler)
 
-	//coreRouter.Use(h.Options.Middleware.Access())
+	coreRouter.Use(h.Options.Middleware.Access())
+
 	roleRouter := coreRouter.Group("/role")
 	roleRouter.POST("/", h.CreateRoleHandler)
 	roleRouter.PATCH("/:id", h.PartialUpdateRoleHandler)

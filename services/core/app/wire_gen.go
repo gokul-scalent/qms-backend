@@ -9,6 +9,7 @@ package main
 import (
 	"github.com/google/wire"
 	"github.com/scalent.io/qms-backend/internal/auth"
+	"github.com/scalent.io/qms-backend/internal/microsoftOauth"
 	"github.com/scalent.io/qms-backend/internal/middleware"
 	"github.com/scalent.io/qms-backend/pkg/casbin"
 	"github.com/scalent.io/qms-backend/pkg/db/cache"
@@ -69,13 +70,25 @@ func initServer(config2 *CoreConfig) (*web.CoreHandlerRegistry, error) {
 	if err != nil {
 		return nil, err
 	}
+	webconfig := NewWebConfig()
+	microsoftOAuthConfig := NewMicrosoftOAuthConfig()
+	microsoftOAuth, err := microsoftOauth.NewMicrosoftOAuth(microsoftOAuthConfig)
+	if err != nil {
+		return nil, err
+	}
+	microsoftServiceImpl, err := service.NewMicrosoftServiceImpl(microsoftOAuth, userRepoImpl, authImpl)
+	if err != nil {
+		return nil, err
+	}
 	coreHandlerRegistryOptions := web.CoreHandlerRegistryOptions{
-		Config:       serverConfig,
-		Middleware:   middlewareImpl,
-		HomeService:  homeServiceImpl,
-		UserService:  userServiceImpl,
-		RolesService: rolesServiceImpl,
-		PlantService: plantServiceImpl,
+		Config:           serverConfig,
+		Middleware:       middlewareImpl,
+		HomeService:      homeServiceImpl,
+		UserService:      userServiceImpl,
+		RolesService:     rolesServiceImpl,
+		PlantService:     plantServiceImpl,
+		Webconfig:        webconfig,
+		MicrosoftService: microsoftServiceImpl,
 	}
 	coreHandlerRegistry := web.NewCoreHandlerRegistry(coreHandlerRegistryOptions)
 	return coreHandlerRegistry, nil
@@ -83,4 +96,7 @@ func initServer(config2 *CoreConfig) (*web.CoreHandlerRegistry, error) {
 
 // wire.go:
 
-var CoreModuleSet = wire.NewSet(wire.FieldsOf(new(*CoreConfig), "server", "db"), NewCacheConfig, cache.NewRedisInstance, casbin.InitCasbin, sqlx.NewDBConn, wire.Struct(new(web.CoreHandlerRegistryOptions), "*"), web.NewCoreHandlerRegistry, auth.NewAuthImpl, middleware.NewMiddlewareImpl, wire.Bind(new(middleware.Middleware), new(*middleware.MiddlewareImpl)), repo.NewHomeRepoImpl, wire.Bind(new(service.HomeRepo), new(*repo.HomeRepoImpl)), service.NewHomeServiceImpl, wire.Bind(new(service.HomeService), new(*service.HomeServiceImpl)), repo.NewUserRepoImpl, wire.Bind(new(service.UserRepo), new(*repo.UserRepoImpl)), service.NewUserServiceImpl, wire.Bind(new(service.UserService), new(*service.UserServiceImpl)), repo.NewRolesRepoImpl, wire.Bind(new(service.RolesRepo), new(*repo.RolesRepoImpl)), service.NewRolesServiceImpl, wire.Bind(new(service.RolesService), new(*service.RolesServiceImpl)), repo.NewPlantRepoImpl, wire.Bind(new(service.PlantRepo), new(*repo.PlantRepoImpl)), service.NewPlantServiceImpl, wire.Bind(new(service.PlantService), new(*service.PlantServiceImpl)))
+var CoreModuleSet = wire.NewSet(wire.FieldsOf(new(*CoreConfig), "server", "db"), NewCacheConfig, cache.NewRedisInstance, casbin.InitCasbin, sqlx.NewDBConn, wire.Struct(new(web.CoreHandlerRegistryOptions), "*"), web.NewCoreHandlerRegistry, auth.NewAuthImpl, middleware.NewMiddlewareImpl, wire.Bind(new(middleware.Middleware), new(*middleware.MiddlewareImpl)), repo.NewHomeRepoImpl, wire.Bind(new(service.HomeRepo), new(*repo.HomeRepoImpl)), service.NewHomeServiceImpl, wire.Bind(new(service.HomeService), new(*service.HomeServiceImpl)), repo.NewUserRepoImpl, wire.Bind(new(service.UserRepo), new(*repo.UserRepoImpl)), service.NewUserServiceImpl, wire.Bind(new(service.UserService), new(*service.UserServiceImpl)), repo.NewRolesRepoImpl, wire.Bind(new(service.RolesRepo), new(*repo.RolesRepoImpl)), service.NewRolesServiceImpl, wire.Bind(new(service.RolesService), new(*service.RolesServiceImpl)), repo.NewPlantRepoImpl, wire.Bind(new(service.PlantRepo), new(*repo.PlantRepoImpl)), service.NewPlantServiceImpl, wire.Bind(new(service.PlantService), new(*service.PlantServiceImpl)), NewWebConfig,
+
+	NewMicrosoftOAuthConfig, microsoftOauth.NewMicrosoftOAuth, service.NewMicrosoftServiceImpl, wire.Bind(new(service.MicrosoftService), new(*service.MicrosoftServiceImpl)),
+)
