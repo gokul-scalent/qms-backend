@@ -1,0 +1,398 @@
+{
+  "pbtResults": {},
+  "executionHistory": {
+    "1.1 Write `deployments/migrations/up/000002_create_business_units_table.up.sql`": [
+      {
+        "executionId": "037bfd58-5808-485c-a98b-4dbeeec0c34d",
+        "chatSessionId": "sess_35a4bd5b-d3e4-40fe-a1dc-ba692634ff27",
+        "timestamp": 1796291847938
+      },
+      {
+        "executionId": "037bfd58-5808-485c-a98b-4dbeeec0c34d",
+        "chatSessionId": "sess_35a4bd5b-d3e4-40fe-a1dc-ba692634ff27",
+        "timestamp": 1796291864696
+      },
+      {
+        "executionId": "037bfd58-5808-485c-a98b-4dbeeec0c34d",
+        "chatSessionId": "sess_35a4bd5b-d3e4-40fe-a1dc-ba692634ff27",
+        "timestamp": 1796291906253
+      }
+    ],
+    "1.2 Write `deployments/migrations/down/000002_create_business_units_table.down.sql`": [
+      {
+        "executionId": "037bfd58-5808-485c-a98b-4dbeeec0c34d",
+        "chatSessionId": "sess_35a4bd5b-d3e4-40fe-a1dc-ba692634ff27",
+        "timestamp": 1796291848486
+      },
+      {
+        "executionId": "037bfd58-5808-485c-a98b-4dbeeec0c34d",
+        "chatSessionId": "sess_35a4bd5b-d3e4-40fe-a1dc-ba692634ff27",
+        "timestamp": 1796291870051
+      },
+      {
+        "executionId": "037bfd58-5808-485c-a98b-4dbeeec0c34d",
+        "chatSessionId": "sess_35a4bd5b-d3e4-40fe-a1dc-ba692634ff27",
+        "timestamp": 1796291906784
+      }
+    ],
+    "2.1 Create `entity/BusinessUnit.go`": [
+      {
+        "executionId": "037bfd58-5808-485c-a98b-4dbeeec0c34d",
+        "chatSessionId": "sess_35a4bd5b-d3e4-40fe-a1dc-ba692634ff27",
+        "timestamp": 1796291849234
+      },
+      {
+        "executionId": "037bfd58-5808-485c-a98b-4dbeeec0c34d",
+        "chatSessionId": "sess_35a4bd5b-d3e4-40fe-a1dc-ba692634ff27",
+        "timestamp": 1796291912370
+      },
+      {
+        "executionId": "037bfd58-5808-485c-a98b-4dbeeec0c34d",
+        "chatSessionId": "sess_35a4bd5b-d3e4-40fe-a1dc-ba692634ff27",
+        "timestamp": 1796292060836
+      }
+    ],
+    "2.2 Create `model/BusinessUnit.go`": [
+      {
+        "executionId": "037bfd58-5808-485c-a98b-4dbeeec0c34d",
+        "chatSessionId": "sess_35a4bd5b-d3e4-40fe-a1dc-ba692634ff27",
+        "timestamp": 1796291849587
+      },
+      {
+        "executionId": "037bfd58-5808-485c-a98b-4dbeeec0c34d",
+        "chatSessionId": "sess_35a4bd5b-d3e4-40fe-a1dc-ba692634ff27",
+        "timestamp": 1796291912757
+      },
+      {
+        "executionId": "037bfd58-5808-485c-a98b-4dbeeec0c34d",
+        "chatSessionId": "sess_35a4bd5b-d3e4-40fe-a1dc-ba692634ff27",
+        "timestamp": 1796292061349
+      }
+    ],
+    "2.3 Add `BURequest`, `BUResponse`, `BUListResponse` to `apimodel/core/request.go` and `apimodel/core/response.go`": [
+      {
+        "executionId": "037bfd58-5808-485c-a98b-4dbeeec0c34d",
+        "chatSessionId": "sess_35a4bd5b-d3e4-40fe-a1dc-ba692634ff27",
+        "timestamp": 1796291850015
+      },
+      {
+        "executionId": "037bfd58-5808-485c-a98b-4dbeeec0c34d",
+        "chatSessionId": "sess_35a4bd5b-d3e4-40fe-a1dc-ba692634ff27",
+        "timestamp": 1796291913154
+      },
+      {
+        "executionId": "037bfd58-5808-485c-a98b-4dbeeec0c34d",
+        "chatSessionId": "sess_35a4bd5b-d3e4-40fe-a1dc-ba692634ff27",
+        "timestamp": 1796292061943
+      }
+    ],
+    "3.1 Add BU converters to `internal/converter/ApiToEntity.go`, `EntityToApi.go`, `ModelToEntity.go`": [
+      {
+        "executionId": "037bfd58-5808-485c-a98b-4dbeeec0c34d",
+        "chatSessionId": "sess_35a4bd5b-d3e4-40fe-a1dc-ba692634ff27",
+        "timestamp": 1796291850401
+      },
+      {
+        "executionId": "037bfd58-5808-485c-a98b-4dbeeec0c34d",
+        "chatSessionId": "sess_35a4bd5b-d3e4-40fe-a1dc-ba692634ff27",
+        "timestamp": 1796292068153
+      },
+      {
+        "executionId": "037bfd58-5808-485c-a98b-4dbeeec0c34d",
+        "chatSessionId": "sess_35a4bd5b-d3e4-40fe-a1dc-ba692634ff27",
+        "timestamp": 1796292140680
+      }
+    ],
+    "4.1 Add the `BURepo` interface to `services/core/service/repo.go`": [
+      {
+        "executionId": "037bfd58-5808-485c-a98b-4dbeeec0c34d",
+        "chatSessionId": "sess_35a4bd5b-d3e4-40fe-a1dc-ba692634ff27",
+        "timestamp": 1796291850676
+      },
+      {
+        "executionId": "037bfd58-5808-485c-a98b-4dbeeec0c34d",
+        "chatSessionId": "sess_35a4bd5b-d3e4-40fe-a1dc-ba692634ff27",
+        "timestamp": 1796292068487
+      },
+      {
+        "executionId": "037bfd58-5808-485c-a98b-4dbeeec0c34d",
+        "chatSessionId": "sess_35a4bd5b-d3e4-40fe-a1dc-ba692634ff27",
+        "timestamp": 1796292141682
+      }
+    ],
+    "4.2 Create `services/core/repo/BusinessUnit.go`": [
+      {
+        "executionId": "037bfd58-5808-485c-a98b-4dbeeec0c34d",
+        "chatSessionId": "sess_35a4bd5b-d3e4-40fe-a1dc-ba692634ff27",
+        "timestamp": 1796291850999
+      },
+      {
+        "executionId": "037bfd58-5808-485c-a98b-4dbeeec0c34d",
+        "chatSessionId": "sess_35a4bd5b-d3e4-40fe-a1dc-ba692634ff27",
+        "timestamp": 1796292147768
+      },
+      {
+        "executionId": "037bfd58-5808-485c-a98b-4dbeeec0c34d",
+        "chatSessionId": "sess_35a4bd5b-d3e4-40fe-a1dc-ba692634ff27",
+        "timestamp": 1796292214144
+      }
+    ],
+    "5.1 Add the `BUService` interface to `services/core/service/service.go` above the marker": [
+      {
+        "executionId": "037bfd58-5808-485c-a98b-4dbeeec0c34d",
+        "chatSessionId": "sess_35a4bd5b-d3e4-40fe-a1dc-ba692634ff27",
+        "timestamp": 1796291851277
+      },
+      {
+        "executionId": "037bfd58-5808-485c-a98b-4dbeeec0c34d",
+        "chatSessionId": "sess_35a4bd5b-d3e4-40fe-a1dc-ba692634ff27",
+        "timestamp": 1796292068786
+      },
+      {
+        "executionId": "037bfd58-5808-485c-a98b-4dbeeec0c34d",
+        "chatSessionId": "sess_35a4bd5b-d3e4-40fe-a1dc-ba692634ff27",
+        "timestamp": 1796292142209
+      }
+    ],
+    "5.2 Create `services/core/service/BusinessUnit.go`": [
+      {
+        "executionId": "037bfd58-5808-485c-a98b-4dbeeec0c34d",
+        "chatSessionId": "sess_35a4bd5b-d3e4-40fe-a1dc-ba692634ff27",
+        "timestamp": 1796291851556
+      },
+      {
+        "executionId": "037bfd58-5808-485c-a98b-4dbeeec0c34d",
+        "chatSessionId": "sess_35a4bd5b-d3e4-40fe-a1dc-ba692634ff27",
+        "timestamp": 1796292148255
+      },
+      {
+        "executionId": "037bfd58-5808-485c-a98b-4dbeeec0c34d",
+        "chatSessionId": "sess_35a4bd5b-d3e4-40fe-a1dc-ba692634ff27",
+        "timestamp": 1796292214893
+      }
+    ],
+    "6.1 Create `services/core/web/BusinessUnit.go`": [
+      {
+        "executionId": "037bfd58-5808-485c-a98b-4dbeeec0c34d",
+        "chatSessionId": "sess_35a4bd5b-d3e4-40fe-a1dc-ba692634ff27",
+        "timestamp": 1796291851828
+      },
+      {
+        "executionId": "037bfd58-5808-485c-a98b-4dbeeec0c34d",
+        "chatSessionId": "sess_35a4bd5b-d3e4-40fe-a1dc-ba692634ff27",
+        "timestamp": 1796292222018
+      },
+      {
+        "executionId": "037bfd58-5808-485c-a98b-4dbeeec0c34d",
+        "chatSessionId": "sess_35a4bd5b-d3e4-40fe-a1dc-ba692634ff27",
+        "timestamp": 1796292362915
+      }
+    ],
+    "6.2 Register the BU routes in `services/core/web/registry.go`": [
+      {
+        "executionId": "037bfd58-5808-485c-a98b-4dbeeec0c34d",
+        "chatSessionId": "sess_35a4bd5b-d3e4-40fe-a1dc-ba692634ff27",
+        "timestamp": 1796291852098
+      },
+      {
+        "executionId": "037bfd58-5808-485c-a98b-4dbeeec0c34d",
+        "chatSessionId": "sess_35a4bd5b-d3e4-40fe-a1dc-ba692634ff27",
+        "timestamp": 1796292367944
+      },
+      {
+        "executionId": "037bfd58-5808-485c-a98b-4dbeeec0c34d",
+        "chatSessionId": "sess_35a4bd5b-d3e4-40fe-a1dc-ba692634ff27",
+        "timestamp": 1796292416120
+      }
+    ],
+    "7.1 Add Wire providers in `services/core/app/wire.go` and regenerate `wire_gen.go`": [
+      {
+        "executionId": "037bfd58-5808-485c-a98b-4dbeeec0c34d",
+        "chatSessionId": "sess_35a4bd5b-d3e4-40fe-a1dc-ba692634ff27",
+        "timestamp": 1796291852416
+      },
+      {
+        "executionId": "037bfd58-5808-485c-a98b-4dbeeec0c34d",
+        "chatSessionId": "sess_35a4bd5b-d3e4-40fe-a1dc-ba692634ff27",
+        "timestamp": 1796292425253
+      },
+      {
+        "executionId": "037bfd58-5808-485c-a98b-4dbeeec0c34d",
+        "chatSessionId": "sess_35a4bd5b-d3e4-40fe-a1dc-ba692634ff27",
+        "timestamp": 1796292602729
+      }
+    ],
+    "7.2 Checkpoint - Build, vet and unit tests": [
+      {
+        "executionId": "037bfd58-5808-485c-a98b-4dbeeec0c34d",
+        "chatSessionId": "sess_35a4bd5b-d3e4-40fe-a1dc-ba692634ff27",
+        "timestamp": 1796291852766
+      },
+      {
+        "executionId": "037bfd58-5808-485c-a98b-4dbeeec0c34d",
+        "chatSessionId": "sess_35a4bd5b-d3e4-40fe-a1dc-ba692634ff27",
+        "timestamp": 1796292607455
+      },
+      {
+        "executionId": "037bfd58-5808-485c-a98b-4dbeeec0c34d",
+        "chatSessionId": "sess_35a4bd5b-d3e4-40fe-a1dc-ba692634ff27",
+        "timestamp": 1796292713018
+      }
+    ],
+    "8.1 Create `services/core/repo/BusinessUnit_integration_test.go` (`//go:build integration`, same `QMS_TEST_DB_*` env guards and name-must-contain-\"test\" check as the plant integration test)": [
+      {
+        "executionId": "037bfd58-5808-485c-a98b-4dbeeec0c34d",
+        "chatSessionId": "sess_35a4bd5b-d3e4-40fe-a1dc-ba692634ff27",
+        "timestamp": 1796291853379
+      },
+      {
+        "executionId": "037bfd58-5808-485c-a98b-4dbeeec0c34d",
+        "chatSessionId": "sess_35a4bd5b-d3e4-40fe-a1dc-ba692634ff27",
+        "timestamp": 1796292720287
+      },
+      {
+        "executionId": "037bfd58-5808-485c-a98b-4dbeeec0c34d",
+        "chatSessionId": "sess_35a4bd5b-d3e4-40fe-a1dc-ba692634ff27",
+        "timestamp": 1796293722277
+      }
+    ],
+    "9.1 Create `postman/BU_Master.postman_collection.json`": [
+      {
+        "executionId": "037bfd58-5808-485c-a98b-4dbeeec0c34d",
+        "chatSessionId": "sess_35a4bd5b-d3e4-40fe-a1dc-ba692634ff27",
+        "timestamp": 1796291853732
+      },
+      {
+        "executionId": "037bfd58-5808-485c-a98b-4dbeeec0c34d",
+        "chatSessionId": "sess_35a4bd5b-d3e4-40fe-a1dc-ba692634ff27",
+        "timestamp": 1796293730262
+      },
+      {
+        "executionId": "037bfd58-5808-485c-a98b-4dbeeec0c34d",
+        "chatSessionId": "sess_35a4bd5b-d3e4-40fe-a1dc-ba692634ff27",
+        "timestamp": 1796293876011
+      }
+    ],
+    "9.2 Create `postman/BU_Master.postman_environment.json`": [
+      {
+        "executionId": "037bfd58-5808-485c-a98b-4dbeeec0c34d",
+        "chatSessionId": "sess_35a4bd5b-d3e4-40fe-a1dc-ba692634ff27",
+        "timestamp": 1796291854022
+      },
+      {
+        "executionId": "037bfd58-5808-485c-a98b-4dbeeec0c34d",
+        "chatSessionId": "sess_35a4bd5b-d3e4-40fe-a1dc-ba692634ff27",
+        "timestamp": 1796293730438
+      },
+      {
+        "executionId": "037bfd58-5808-485c-a98b-4dbeeec0c34d",
+        "chatSessionId": "sess_35a4bd5b-d3e4-40fe-a1dc-ba692634ff27",
+        "timestamp": 1796293876309
+      }
+    ],
+    "10.1 Add the five `/qms-core/api/v1/business-units` routes to `README.md` next to the plants routes, without touching any other content": [
+      {
+        "executionId": "037bfd58-5808-485c-a98b-4dbeeec0c34d",
+        "chatSessionId": "sess_35a4bd5b-d3e4-40fe-a1dc-ba692634ff27",
+        "timestamp": 1796291854294
+      },
+      {
+        "executionId": "037bfd58-5808-485c-a98b-4dbeeec0c34d",
+        "chatSessionId": "sess_35a4bd5b-d3e4-40fe-a1dc-ba692634ff27",
+        "timestamp": 1796293730656
+      },
+      {
+        "executionId": "037bfd58-5808-485c-a98b-4dbeeec0c34d",
+        "chatSessionId": "sess_35a4bd5b-d3e4-40fe-a1dc-ba692634ff27",
+        "timestamp": 1796293876593
+      }
+    ],
+    "11. Final verification": [
+      {
+        "executionId": "037bfd58-5808-485c-a98b-4dbeeec0c34d",
+        "chatSessionId": "sess_35a4bd5b-d3e4-40fe-a1dc-ba692634ff27",
+        "timestamp": 1796291854573
+      },
+      {
+        "executionId": "037bfd58-5808-485c-a98b-4dbeeec0c34d",
+        "chatSessionId": "sess_35a4bd5b-d3e4-40fe-a1dc-ba692634ff27",
+        "timestamp": 1796293881628
+      },
+      {
+        "executionId": "037bfd58-5808-485c-a98b-4dbeeec0c34d",
+        "chatSessionId": "sess_35a4bd5b-d3e4-40fe-a1dc-ba692634ff27",
+        "timestamp": 1796295224784
+      }
+    ],
+    "1. Create migration 000002 for the business_units table": [
+      {
+        "executionId": "037bfd58-5808-485c-a98b-4dbeeec0c34d",
+        "chatSessionId": "sess_35a4bd5b-d3e4-40fe-a1dc-ba692634ff27",
+        "timestamp": 1796291907167
+      }
+    ],
+    "2. Define core types: entity, model, and API models": [
+      {
+        "executionId": "037bfd58-5808-485c-a98b-4dbeeec0c34d",
+        "chatSessionId": "sess_35a4bd5b-d3e4-40fe-a1dc-ba692634ff27",
+        "timestamp": 1796292062981
+      }
+    ],
+    "3. Implement converters": [
+      {
+        "executionId": "037bfd58-5808-485c-a98b-4dbeeec0c34d",
+        "chatSessionId": "sess_35a4bd5b-d3e4-40fe-a1dc-ba692634ff27",
+        "timestamp": 1796292141152
+      }
+    ],
+    "4. Implement the repo layer": [
+      {
+        "executionId": "037bfd58-5808-485c-a98b-4dbeeec0c34d",
+        "chatSessionId": "sess_35a4bd5b-d3e4-40fe-a1dc-ba692634ff27",
+        "timestamp": 1796292214528
+      }
+    ],
+    "5. Implement the service layer": [
+      {
+        "executionId": "037bfd58-5808-485c-a98b-4dbeeec0c34d",
+        "chatSessionId": "sess_35a4bd5b-d3e4-40fe-a1dc-ba692634ff27",
+        "timestamp": 1796292215225
+      }
+    ],
+    "6. Implement the web layer and route registration": [
+      {
+        "executionId": "037bfd58-5808-485c-a98b-4dbeeec0c34d",
+        "chatSessionId": "sess_35a4bd5b-d3e4-40fe-a1dc-ba692634ff27",
+        "timestamp": 1796292416686
+      }
+    ],
+    "7. Wire providers and verify the build": [
+      {
+        "executionId": "037bfd58-5808-485c-a98b-4dbeeec0c34d",
+        "chatSessionId": "sess_35a4bd5b-d3e4-40fe-a1dc-ba692634ff27",
+        "timestamp": 1796292713467
+      }
+    ],
+    "8. Write the repo integration tests": [
+      {
+        "executionId": "037bfd58-5808-485c-a98b-4dbeeec0c34d",
+        "chatSessionId": "sess_35a4bd5b-d3e4-40fe-a1dc-ba692634ff27",
+        "timestamp": 1796293722439
+      }
+    ],
+    "9. Create Postman collection and environment": [
+      {
+        "executionId": "037bfd58-5808-485c-a98b-4dbeeec0c34d",
+        "chatSessionId": "sess_35a4bd5b-d3e4-40fe-a1dc-ba692634ff27",
+        "timestamp": 1796293876431
+      }
+    ],
+    "10. Update README routes": [
+      {
+        "executionId": "037bfd58-5808-485c-a98b-4dbeeec0c34d",
+        "chatSessionId": "sess_35a4bd5b-d3e4-40fe-a1dc-ba692634ff27",
+        "timestamp": 1796293876718
+      }
+    ]
+  }
+}

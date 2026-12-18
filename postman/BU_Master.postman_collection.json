@@ -1,0 +1,1277 @@
+{
+  "info": {
+    "name": "BU Master",
+    "description": "Business Unit Master CRUD. Run in order: request 01 creates a Plant (or set plant_uuid in the environment) and request 02 stores bu_uuid; request 23 deletes the BU and 25 deletes the plant. Set auth_token in the environment; it is sent in the `token` header.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "item": [
+    {
+      "name": "01 Create Plant (dependency)",
+      "event": [
+        {
+          "listen": "prerequest",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "const code = 'PLT' + Date.now().toString().slice(-8) + Math.floor(Math.random() * 100).toString().padStart(2, '0');",
+              "pm.collectionVariables.set('plant_code', code);",
+              "pm.environment.set('plant_code', code);",
+              "pm.collectionVariables.set('plant_uuid', '');",
+              ""
+            ]
+          }
+        },
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "const json = pm.response.json();",
+              "pm.test('plant created', function () {",
+              "  pm.response.to.have.status(201);",
+              "  pm.expect(json.status).to.eql('SUCCESS');",
+              "});",
+              "pm.collectionVariables.set('plant_uuid', json.data.uuid);",
+              "pm.environment.set('plant_uuid', json.data.uuid);"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          { "key": "token", "value": "{{auth_token}}", "type": "text" },
+          { "key": "Content-Type", "value": "application/json", "type": "text" }
+        ],
+        "url": {
+          "raw": "{{base_url}}/qms-core/api/v1/plants/",
+          "host": ["{{base_url}}"],
+          "path": ["qms-core", "api", "v1", "plants", ""]
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"plantCode\": \"{{plant_code}}\",\n  \"plantName\": \"Raychem RPG Chennai Plant\",\n  \"description\": \"Cable accessories manufacturing plant\",\n  \"address\": \"Plot 12, SIPCOT Industrial Park\",\n  \"country\": \"India\",\n  \"state\": \"Tamil Nadu\",\n  \"city\": \"Chennai\",\n  \"pincode\": \"602105\",\n  \"contactPerson\": \"Ravi Kumar\",\n  \"contactEmail\": \"ravi.kumar@example.com\",\n  \"contactNumber\": \"+91-9876543210\",\n  \"status\": \"ACTIVE\"\n}",
+          "options": { "raw": { "language": "json" } }
+        }
+      }
+    },
+    {
+      "name": "02 Create Business Unit",
+      "event": [
+        {
+          "listen": "prerequest",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "// {{bu_code}} must be unique per run (max 50 chars)",
+              "const code = 'BU' + Date.now().toString().slice(-8) + Math.floor(Math.random() * 100).toString().padStart(2, '0');",
+              "pm.collectionVariables.set('bu_code', code);",
+              "pm.environment.set('bu_code', code);",
+              ""
+            ]
+          }
+        },
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "const json = pm.response.json();",
+              "pm.test('envelope has code, status, message', function () {",
+              "  pm.expect(json).to.have.property('code');",
+              "  pm.expect(json).to.have.property('status');",
+              "  pm.expect(json).to.have.property('message');",
+              "  pm.expect(json.code).to.eql(pm.response.code);",
+              "});",
+              "const REQUIRED = ['uuid','plantUuid','plantCode','plantName','code','name','description','status','createdAt','updatedAt'];",
+              "function checkBU(b) {",
+              "  REQUIRED.forEach(function (f) { pm.expect(b, f).to.have.property(f); });",
+              "  pm.expect(b).to.not.have.property('id');",
+              "  pm.expect(b).to.not.have.property('plantId');",
+              "}",
+              "pm.test('status code is 201', function () { pm.response.to.have.status(201); });",
+              "pm.test('status is SUCCESS', function () { pm.expect(json.status).to.eql('SUCCESS'); });",
+              "pm.test('data has all BU fields', function () { checkBU(json.data); });",
+              "pm.test('BU echoes request', function () {",
+              "  pm.expect(json.data.code).to.eql(pm.collectionVariables.get('bu_code'));",
+              "  pm.expect(json.data.status).to.eql('ACTIVE');",
+              "  pm.expect(json.data.plantUuid).to.eql(pm.collectionVariables.get('plant_uuid'));",
+              "  pm.expect(json.data.uuid).to.match(/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i);",
+              "});",
+              "// no numeric ids are exposed",
+              "pm.collectionVariables.set('bu_uuid', json.data.uuid);",
+              "pm.environment.set('bu_uuid', json.data.uuid);"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          { "key": "token", "value": "{{auth_token}}", "type": "text" },
+          { "key": "Content-Type", "value": "application/json", "type": "text" }
+        ],
+        "url": {
+          "raw": "{{base_url}}/qms-core/api/v1/business-units/",
+          "host": ["{{base_url}}"],
+          "path": ["qms-core", "api", "v1", "business-units", ""]
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"plantUuid\": \"{{plant_uuid}}\",\n  \"code\": \"{{bu_code}}\",\n  \"name\": \"Cable Accessories BU\",\n  \"description\": \"Cable accessories business unit\",\n  \"status\": \"ACTIVE\"\n}",
+          "options": { "raw": { "language": "json" } }
+        }
+      }
+    },
+    {
+      "name": "03 Create BU - duplicate code (409)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "const json = pm.response.json();",
+              "pm.test('envelope has code, status, message', function () {",
+              "  pm.expect(json).to.have.property('code');",
+              "  pm.expect(json).to.have.property('status');",
+              "  pm.expect(json).to.have.property('message');",
+              "  pm.expect(json.code).to.eql(pm.response.code);",
+              "});",
+              "pm.test('status code is 409', function () { pm.response.to.have.status(409); });",
+              "pm.test('status is FAILED', function () { pm.expect(json.status).to.eql('FAILED'); });",
+              "pm.test('message is a string without SQL text', function () { pm.expect(json.message).to.be.a('string'); pm.expect(JSON.stringify(json).toLowerCase()).to.not.include('duplicate entry'); });"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          { "key": "token", "value": "{{auth_token}}", "type": "text" },
+          { "key": "Content-Type", "value": "application/json", "type": "text" }
+        ],
+        "url": {
+          "raw": "{{base_url}}/qms-core/api/v1/business-units/",
+          "host": ["{{base_url}}"],
+          "path": ["qms-core", "api", "v1", "business-units", ""]
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"plantUuid\": \"{{plant_uuid}}\",\n  \"code\": \"{{bu_code}}\",\n  \"name\": \"Cable Accessories BU\",\n  \"description\": \"Cable accessories business unit\",\n  \"status\": \"ACTIVE\"\n}",
+          "options": { "raw": { "language": "json" } }
+        }
+      }
+    },
+    {
+      "name": "04 Create BU - missing required fields (400)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "const json = pm.response.json();",
+              "pm.test('envelope has code, status, message', function () {",
+              "  pm.expect(json).to.have.property('code');",
+              "  pm.expect(json).to.have.property('status');",
+              "  pm.expect(json).to.have.property('message');",
+              "  pm.expect(json.code).to.eql(pm.response.code);",
+              "});",
+              "pm.test('status code is 400', function () { pm.response.to.have.status(400); });",
+              "pm.test('status is FAILED', function () { pm.expect(json.status).to.eql('FAILED'); });",
+              "pm.test('message lists field errors', function () { pm.expect(json.message).to.be.an('array').that.is.not.empty; pm.expect(json.message[0]).to.have.property('Field'); pm.expect(json.message[0]).to.have.property('Msg'); });"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          { "key": "token", "value": "{{auth_token}}", "type": "text" },
+          { "key": "Content-Type", "value": "application/json", "type": "text" }
+        ],
+        "url": {
+          "raw": "{{base_url}}/qms-core/api/v1/business-units/",
+          "host": ["{{base_url}}"],
+          "path": ["qms-core", "api", "v1", "business-units", ""]
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"description\": \"no plant, code or name\"\n}",
+          "options": { "raw": { "language": "json" } }
+        }
+      }
+    },
+    {
+      "name": "05 Create BU - invalid plantUuid (400)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "const json = pm.response.json();",
+              "pm.test('envelope has code, status, message', function () {",
+              "  pm.expect(json).to.have.property('code');",
+              "  pm.expect(json).to.have.property('status');",
+              "  pm.expect(json).to.have.property('message');",
+              "  pm.expect(json.code).to.eql(pm.response.code);",
+              "});",
+              "pm.test('status code is 400', function () { pm.response.to.have.status(400); });",
+              "pm.test('status is FAILED', function () { pm.expect(json.status).to.eql('FAILED'); });",
+              "pm.test('message lists field errors', function () { pm.expect(json.message).to.be.an('array').that.is.not.empty; });"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          { "key": "token", "value": "{{auth_token}}", "type": "text" },
+          { "key": "Content-Type", "value": "application/json", "type": "text" }
+        ],
+        "url": {
+          "raw": "{{base_url}}/qms-core/api/v1/business-units/",
+          "host": ["{{base_url}}"],
+          "path": ["qms-core", "api", "v1", "business-units", ""]
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"plantUuid\": \"not-a-uuid\",\n  \"code\": \"BU-BAD\",\n  \"name\": \"Cable Accessories BU\",\n  \"status\": \"ACTIVE\"\n}",
+          "options": { "raw": { "language": "json" } }
+        }
+      }
+    },
+    {
+      "name": "06 Create BU - unknown plantUuid (400 plant not found)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "const json = pm.response.json();",
+              "pm.test('envelope has code, status, message', function () {",
+              "  pm.expect(json).to.have.property('code');",
+              "  pm.expect(json).to.have.property('status');",
+              "  pm.expect(json).to.have.property('message');",
+              "  pm.expect(json.code).to.eql(pm.response.code);",
+              "});",
+              "pm.test('status code is 400', function () { pm.response.to.have.status(400); });",
+              "pm.test('status is FAILED', function () { pm.expect(json.status).to.eql('FAILED'); });",
+              "pm.test('message is plant not found', function () { pm.expect(json.message).to.eql('plant not found'); });",
+              "pm.test('no SQL or driver text leaks', function () { pm.expect(JSON.stringify(json).toLowerCase()).to.not.include('sql'); pm.expect(JSON.stringify(json).toLowerCase()).to.not.include('no rows'); });"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          { "key": "token", "value": "{{auth_token}}", "type": "text" },
+          { "key": "Content-Type", "value": "application/json", "type": "text" }
+        ],
+        "url": {
+          "raw": "{{base_url}}/qms-core/api/v1/business-units/",
+          "host": ["{{base_url}}"],
+          "path": ["qms-core", "api", "v1", "business-units", ""]
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"plantUuid\": \"00000000-0000-4000-8000-000000000000\",\n  \"code\": \"BU-NOPLANT\",\n  \"name\": \"Cable Accessories BU\",\n  \"status\": \"ACTIVE\"\n}",
+          "options": { "raw": { "language": "json" } }
+        }
+      }
+    },
+    {
+      "name": "07 Create BU - invalid status (400)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "const json = pm.response.json();",
+              "pm.test('envelope has code, status, message', function () {",
+              "  pm.expect(json).to.have.property('code');",
+              "  pm.expect(json).to.have.property('status');",
+              "  pm.expect(json).to.have.property('message');",
+              "  pm.expect(json.code).to.eql(pm.response.code);",
+              "});",
+              "pm.test('status code is 400', function () { pm.response.to.have.status(400); });",
+              "pm.test('status is FAILED', function () { pm.expect(json.status).to.eql('FAILED'); });",
+              "pm.test('message lists field errors', function () { pm.expect(json.message).to.be.an('array').that.is.not.empty; });"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          { "key": "token", "value": "{{auth_token}}", "type": "text" },
+          { "key": "Content-Type", "value": "application/json", "type": "text" }
+        ],
+        "url": {
+          "raw": "{{base_url}}/qms-core/api/v1/business-units/",
+          "host": ["{{base_url}}"],
+          "path": ["qms-core", "api", "v1", "business-units", ""]
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"plantUuid\": \"{{plant_uuid}}\",\n  \"code\": \"BU-STATUS\",\n  \"name\": \"Cable Accessories BU\",\n  \"status\": \"UNKNOWN\"\n}",
+          "options": { "raw": { "language": "json" } }
+        }
+      }
+    },
+    {
+      "name": "08 Create BU - malformed JSON (400)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "const json = pm.response.json();",
+              "pm.test('envelope has code, status, message', function () {",
+              "  pm.expect(json).to.have.property('code');",
+              "  pm.expect(json).to.have.property('status');",
+              "  pm.expect(json).to.have.property('message');",
+              "  pm.expect(json.code).to.eql(pm.response.code);",
+              "});",
+              "pm.test('status code is 400', function () { pm.response.to.have.status(400); });",
+              "pm.test('status is FAILED', function () { pm.expect(json.status).to.eql('FAILED'); });"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          { "key": "token", "value": "{{auth_token}}", "type": "text" },
+          { "key": "Content-Type", "value": "application/json", "type": "text" }
+        ],
+        "url": {
+          "raw": "{{base_url}}/qms-core/api/v1/business-units/",
+          "host": ["{{base_url}}"],
+          "path": ["qms-core", "api", "v1", "business-units", ""]
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\"code\": ",
+          "options": { "raw": { "language": "json" } }
+        }
+      }
+    },
+    {
+      "name": "09 List BUs - default (page 1)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "const json = pm.response.json();",
+              "pm.test('envelope has code, status, message', function () {",
+              "  pm.expect(json).to.have.property('code');",
+              "  pm.expect(json).to.have.property('status');",
+              "  pm.expect(json).to.have.property('message');",
+              "  pm.expect(json.code).to.eql(pm.response.code);",
+              "});",
+              "const REQUIRED = ['uuid','plantUuid','plantCode','plantName','code','name','description','status','createdAt','updatedAt'];",
+              "function checkBU(b) {",
+              "  REQUIRED.forEach(function (f) { pm.expect(b, f).to.have.property(f); });",
+              "  pm.expect(b).to.not.have.property('id');",
+              "  pm.expect(b).to.not.have.property('plantId');",
+              "}",
+              "pm.test('status code is 200', function () { pm.response.to.have.status(200); });",
+              "pm.test('status is SUCCESS', function () { pm.expect(json.status).to.eql('SUCCESS'); });",
+              "pm.test('data has pagination fields', function () {",
+              "  pm.expect(json.data).to.have.property('totalRecords');",
+              "  pm.expect(json.data).to.have.property('noOfRecordsPerPage');",
+              "  pm.expect(json.data).to.have.property('businessUnits').that.is.an('array');",
+              "  pm.expect(json.data.businessUnits.length).to.be.at.most(json.data.noOfRecordsPerPage);",
+              "});",
+              "if (json.data.businessUnits.length) { pm.test('list items have BU fields', function () { checkBU(json.data.businessUnits[0]); }); }"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [
+          { "key": "token", "value": "{{auth_token}}", "type": "text" }
+        ],
+        "url": {
+          "raw": "{{base_url}}/qms-core/api/v1/business-units/",
+          "host": ["{{base_url}}"],
+          "path": ["qms-core", "api", "v1", "business-units", ""]
+        }
+      }
+    },
+    {
+      "name": "10 List BUs - search by code",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "const json = pm.response.json();",
+              "pm.test('envelope has code, status, message', function () {",
+              "  pm.expect(json).to.have.property('code');",
+              "  pm.expect(json).to.have.property('status');",
+              "  pm.expect(json).to.have.property('message');",
+              "  pm.expect(json.code).to.eql(pm.response.code);",
+              "});",
+              "pm.test('status code is 200', function () { pm.response.to.have.status(200); });",
+              "pm.test('status is SUCCESS', function () { pm.expect(json.status).to.eql('SUCCESS'); });",
+              "pm.test('data has businessUnits array', function () {",
+              "  pm.expect(json.data).to.have.property('businessUnits').that.is.an('array');",
+              "});",
+              "pm.test('search finds the created BU', function () { pm.expect(json.data.businessUnits.map(function (b) { return b.uuid; })).to.include(pm.collectionVariables.get('bu_uuid')); });"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [
+          { "key": "token", "value": "{{auth_token}}", "type": "text" }
+        ],
+        "url": {
+          "raw": "{{base_url}}/qms-core/api/v1/business-units/?page=1&search={{bu_code}}",
+          "host": ["{{base_url}}"],
+          "path": ["qms-core", "api", "v1", "business-units", ""],
+          "query": [
+            { "key": "page", "value": "1" },
+            { "key": "search", "value": "{{bu_code}}" }
+          ]
+        }
+      }
+    },
+    {
+      "name": "11 List BUs - search by name",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "const json = pm.response.json();",
+              "pm.test('envelope has code, status, message', function () {",
+              "  pm.expect(json).to.have.property('code');",
+              "  pm.expect(json).to.have.property('status');",
+              "  pm.expect(json).to.have.property('message');",
+              "  pm.expect(json.code).to.eql(pm.response.code);",
+              "});",
+              "pm.test('status code is 200', function () { pm.response.to.have.status(200); });",
+              "pm.test('status is SUCCESS', function () { pm.expect(json.status).to.eql('SUCCESS'); });",
+              "pm.test('search by name finds the created BU', function () { pm.expect(json.data.businessUnits.map(function (b) { return b.uuid; })).to.include(pm.collectionVariables.get('bu_uuid')); });"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [
+          { "key": "token", "value": "{{auth_token}}", "type": "text" }
+        ],
+        "url": {
+          "raw": "{{base_url}}/qms-core/api/v1/business-units/?page=1&search=Cable%20Accessories",
+          "host": ["{{base_url}}"],
+          "path": ["qms-core", "api", "v1", "business-units", ""],
+          "query": [
+            { "key": "page", "value": "1" },
+            { "key": "search", "value": "Cable%20Accessories" }
+          ]
+        }
+      }
+    },
+    {
+      "name": "12 List BUs - filter status ACTIVE",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "const json = pm.response.json();",
+              "pm.test('envelope has code, status, message', function () {",
+              "  pm.expect(json).to.have.property('code');",
+              "  pm.expect(json).to.have.property('status');",
+              "  pm.expect(json).to.have.property('message');",
+              "  pm.expect(json.code).to.eql(pm.response.code);",
+              "});",
+              "pm.test('status code is 200', function () { pm.response.to.have.status(200); });",
+              "pm.test('status is SUCCESS', function () { pm.expect(json.status).to.eql('SUCCESS'); });",
+              "pm.test('all items are ACTIVE', function () { json.data.businessUnits.forEach(function (b) { pm.expect(b.status).to.eql('ACTIVE'); }); });"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [
+          { "key": "token", "value": "{{auth_token}}", "type": "text" }
+        ],
+        "url": {
+          "raw": "{{base_url}}/qms-core/api/v1/business-units/?page=1&filtersJSON=[{\"field\":\"Status\",\"condition\":\"eq\",\"filterValues\":[\"ACTIVE\"]}]",
+          "host": ["{{base_url}}"],
+          "path": ["qms-core", "api", "v1", "business-units", ""],
+          "query": [
+            { "key": "page", "value": "1" },
+            { "key": "filtersJSON", "value": "[{\"field\":\"Status\",\"condition\":\"eq\",\"filterValues\":[\"ACTIVE\"]}]" }
+          ]
+        }
+      }
+    },
+    {
+      "name": "13 List BUs - filter by plantUuid",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "const json = pm.response.json();",
+              "pm.test('envelope has code, status, message', function () {",
+              "  pm.expect(json).to.have.property('code');",
+              "  pm.expect(json).to.have.property('status');",
+              "  pm.expect(json).to.have.property('message');",
+              "  pm.expect(json.code).to.eql(pm.response.code);",
+              "});",
+              "pm.test('status code is 200', function () { pm.response.to.have.status(200); });",
+              "pm.test('status is SUCCESS', function () { pm.expect(json.status).to.eql('SUCCESS'); });",
+              "pm.test('only BUs of the created plant are returned', function () {",
+              "  json.data.businessUnits.forEach(function (b) { pm.expect(b.plantUuid).to.eql(pm.collectionVariables.get('plant_uuid')); });",
+              "});",
+              "pm.test('the created BU is included', function () { pm.expect(json.data.businessUnits.map(function (b) { return b.uuid; })).to.include(pm.collectionVariables.get('bu_uuid')); });"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [
+          { "key": "token", "value": "{{auth_token}}", "type": "text" }
+        ],
+        "url": {
+          "raw": "{{base_url}}/qms-core/api/v1/business-units/?page=1&plantUuid={{plant_uuid}}",
+          "host": ["{{base_url}}"],
+          "path": ["qms-core", "api", "v1", "business-units", ""],
+          "query": [
+            { "key": "page", "value": "1" },
+            { "key": "plantUuid", "value": "{{plant_uuid}}" }
+          ]
+        }
+      }
+    },
+    {
+      "name": "14 List BUs - filter by invalid plantUuid (400)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "const json = pm.response.json();",
+              "pm.test('envelope has code, status, message', function () {",
+              "  pm.expect(json).to.have.property('code');",
+              "  pm.expect(json).to.have.property('status');",
+              "  pm.expect(json).to.have.property('message');",
+              "  pm.expect(json.code).to.eql(pm.response.code);",
+              "});",
+              "pm.test('status code is 400', function () { pm.response.to.have.status(400); });",
+              "pm.test('status is FAILED', function () { pm.expect(json.status).to.eql('FAILED'); });",
+              "pm.test('message mentions plant uuid', function () { pm.expect(String(json.message).toLowerCase()).to.include('plant'); });"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [
+          { "key": "token", "value": "{{auth_token}}", "type": "text" }
+        ],
+        "url": {
+          "raw": "{{base_url}}/qms-core/api/v1/business-units/?plantUuid=not-a-uuid",
+          "host": ["{{base_url}}"],
+          "path": ["qms-core", "api", "v1", "business-units", ""],
+          "query": [
+            { "key": "plantUuid", "value": "not-a-uuid" }
+          ]
+        }
+      }
+    },
+    {
+      "name": "15 List BUs - pagination page 2",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "const json = pm.response.json();",
+              "pm.test('envelope has code, status, message', function () {",
+              "  pm.expect(json).to.have.property('code');",
+              "  pm.expect(json).to.have.property('status');",
+              "  pm.expect(json).to.have.property('message');",
+              "  pm.expect(json.code).to.eql(pm.response.code);",
+              "});",
+              "pm.test('status code is 200', function () { pm.response.to.have.status(200); });",
+              "pm.test('status is SUCCESS', function () { pm.expect(json.status).to.eql('SUCCESS'); });",
+              "pm.test('data has pagination fields', function () {",
+              "  pm.expect(json.data).to.have.property('totalRecords');",
+              "  pm.expect(json.data).to.have.property('noOfRecordsPerPage');",
+              "  pm.expect(json.data).to.have.property('businessUnits').that.is.an('array');",
+              "  pm.expect(json.data.businessUnits.length).to.be.at.most(json.data.noOfRecordsPerPage);",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [
+          { "key": "token", "value": "{{auth_token}}", "type": "text" }
+        ],
+        "url": {
+          "raw": "{{base_url}}/qms-core/api/v1/business-units/?page=2",
+          "host": ["{{base_url}}"],
+          "path": ["qms-core", "api", "v1", "business-units", ""],
+          "query": [
+            { "key": "page", "value": "2" }
+          ]
+        }
+      }
+    },
+    {
+      "name": "16 List BUs - sort by name ascending",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "const json = pm.response.json();",
+              "pm.test('envelope has code, status, message', function () {",
+              "  pm.expect(json).to.have.property('code');",
+              "  pm.expect(json).to.have.property('status');",
+              "  pm.expect(json).to.have.property('message');",
+              "  pm.expect(json.code).to.eql(pm.response.code);",
+              "});",
+              "pm.test('status code is 200', function () { pm.response.to.have.status(200); });",
+              "pm.test('status is SUCCESS', function () { pm.expect(json.status).to.eql('SUCCESS'); });",
+              "pm.test('data has businessUnits array', function () { pm.expect(json.data).to.have.property('businessUnits').that.is.an('array'); });",
+              "pm.test('items are sorted by name asc', function () { const n = json.data.businessUnits.map(function (b) { return b.name; }); const sorted = n.slice().sort(function (a, b) { return a < b ? -1 : a > b ? 1 : 0; }); pm.expect(n).to.eql(sorted); });"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [
+          { "key": "token", "value": "{{auth_token}}", "type": "text" }
+        ],
+        "url": {
+          "raw": "{{base_url}}/qms-core/api/v1/business-units/?page=1&sortOptionJSON={\"sortBy\":\"Name\",\"sortType\":\"asc\"}",
+          "host": ["{{base_url}}"],
+          "path": ["qms-core", "api", "v1", "business-units", ""],
+          "query": [
+            { "key": "page", "value": "1" },
+            { "key": "sortOptionJSON", "value": "{\"sortBy\":\"Name\",\"sortType\":\"asc\"}" }
+          ]
+        }
+      }
+    },
+    {
+      "name": "17 List BUs - sort by createdAt descending",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "const json = pm.response.json();",
+              "pm.test('envelope has code, status, message', function () {",
+              "  pm.expect(json).to.have.property('code');",
+              "  pm.expect(json).to.have.property('status');",
+              "  pm.expect(json).to.have.property('message');",
+              "  pm.expect(json.code).to.eql(pm.response.code);",
+              "});",
+              "pm.test('status code is 200', function () { pm.response.to.have.status(200); });",
+              "pm.test('status is SUCCESS', function () { pm.expect(json.status).to.eql('SUCCESS'); });",
+              "pm.test('data has businessUnits array', function () { pm.expect(json.data).to.have.property('businessUnits').that.is.an('array'); });"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [
+          { "key": "token", "value": "{{auth_token}}", "type": "text" }
+        ],
+        "url": {
+          "raw": "{{base_url}}/qms-core/api/v1/business-units/?page=1&sortOptionJSON={\"sortBy\":\"CreatedAt\",\"sortType\":\"desc\"}",
+          "host": ["{{base_url}}"],
+          "path": ["qms-core", "api", "v1", "business-units", ""],
+          "query": [
+            { "key": "page", "value": "1" },
+            { "key": "sortOptionJSON", "value": "{\"sortBy\":\"CreatedAt\",\"sortType\":\"desc\"}" }
+          ]
+        }
+      }
+    },
+    {
+      "name": "18 List BUs - invalid page (400)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "const json = pm.response.json();",
+              "pm.test('envelope has code, status, message', function () {",
+              "  pm.expect(json).to.have.property('code');",
+              "  pm.expect(json).to.have.property('status');",
+              "  pm.expect(json).to.have.property('message');",
+              "  pm.expect(json.code).to.eql(pm.response.code);",
+              "});",
+              "pm.test('status code is 400', function () { pm.response.to.have.status(400); });",
+              "pm.test('status is FAILED', function () { pm.expect(json.status).to.eql('FAILED'); });"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [
+          { "key": "token", "value": "{{auth_token}}", "type": "text" }
+        ],
+        "url": {
+          "raw": "{{base_url}}/qms-core/api/v1/business-units/?page=abc",
+          "host": ["{{base_url}}"],
+          "path": ["qms-core", "api", "v1", "business-units", ""],
+          "query": [
+            { "key": "page", "value": "abc" }
+          ]
+        }
+      }
+    },
+    {
+      "name": "19 List BUs - malformed filtersJSON (400)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "const json = pm.response.json();",
+              "pm.test('envelope has code, status, message', function () {",
+              "  pm.expect(json).to.have.property('code');",
+              "  pm.expect(json).to.have.property('status');",
+              "  pm.expect(json).to.have.property('message');",
+              "  pm.expect(json.code).to.eql(pm.response.code);",
+              "});",
+              "pm.test('status code is 400', function () { pm.response.to.have.status(400); });",
+              "pm.test('status is FAILED', function () { pm.expect(json.status).to.eql('FAILED'); });"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [
+          { "key": "token", "value": "{{auth_token}}", "type": "text" }
+        ],
+        "url": {
+          "raw": "{{base_url}}/qms-core/api/v1/business-units/?filtersJSON=not-json",
+          "host": ["{{base_url}}"],
+          "path": ["qms-core", "api", "v1", "business-units", ""],
+          "query": [
+            { "key": "filtersJSON", "value": "not-json" }
+          ]
+        }
+      }
+    },
+    {
+      "name": "20 Get BU by UUID",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "const json = pm.response.json();",
+              "pm.test('envelope has code, status, message', function () {",
+              "  pm.expect(json).to.have.property('code');",
+              "  pm.expect(json).to.have.property('status');",
+              "  pm.expect(json).to.have.property('message');",
+              "  pm.expect(json.code).to.eql(pm.response.code);",
+              "});",
+              "const REQUIRED = ['uuid','plantUuid','plantCode','plantName','code','name','description','status','createdAt','updatedAt'];",
+              "function checkBU(b) {",
+              "  REQUIRED.forEach(function (f) { pm.expect(b, f).to.have.property(f); });",
+              "  pm.expect(b).to.not.have.property('id');",
+              "  pm.expect(b).to.not.have.property('plantId');",
+              "}",
+              "pm.test('status code is 200', function () { pm.response.to.have.status(200); });",
+              "pm.test('status is SUCCESS', function () { pm.expect(json.status).to.eql('SUCCESS'); });",
+              "pm.test('BU matches created record', function () {",
+              "  checkBU(json.data);",
+              "  pm.expect(json.data.uuid).to.eql(pm.collectionVariables.get('bu_uuid'));",
+              "  pm.expect(json.data.code).to.eql(pm.collectionVariables.get('bu_code'));",
+              "  pm.expect(json.data.plantUuid).to.eql(pm.collectionVariables.get('plant_uuid'));",
+              "  pm.expect(json.data.plantCode).to.eql(pm.collectionVariables.get('plant_code'));",
+              "  pm.expect(json.data.plantName).to.eql('Raychem RPG Chennai Plant');",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [
+          { "key": "token", "value": "{{auth_token}}", "type": "text" }
+        ],
+        "url": {
+          "raw": "{{base_url}}/qms-core/api/v1/business-units/{{bu_uuid}}",
+          "host": ["{{base_url}}"],
+          "path": ["qms-core", "api", "v1", "business-units", "{{bu_uuid}}"]
+        }
+      }
+    },
+    {
+      "name": "21 Get BU - invalid uuid (400)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "const json = pm.response.json();",
+              "pm.test('envelope has code, status, message', function () {",
+              "  pm.expect(json).to.have.property('code');",
+              "  pm.expect(json).to.have.property('status');",
+              "  pm.expect(json).to.have.property('message');",
+              "  pm.expect(json.code).to.eql(pm.response.code);",
+              "});",
+              "pm.test('status code is 400', function () { pm.response.to.have.status(400); });",
+              "pm.test('status is FAILED', function () { pm.expect(json.status).to.eql('FAILED'); });",
+              "pm.test('message mentions uuid', function () { pm.expect(String(json.message).toLowerCase()).to.include('uuid'); });"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [
+          { "key": "token", "value": "{{auth_token}}", "type": "text" }
+        ],
+        "url": {
+          "raw": "{{base_url}}/qms-core/api/v1/business-units/not-a-uuid",
+          "host": ["{{base_url}}"],
+          "path": ["qms-core", "api", "v1", "business-units", "not-a-uuid"]
+        }
+      }
+    },
+    {
+      "name": "22 Get BU - unknown uuid (404)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "const json = pm.response.json();",
+              "pm.test('envelope has code, status, message', function () {",
+              "  pm.expect(json).to.have.property('code');",
+              "  pm.expect(json).to.have.property('status');",
+              "  pm.expect(json).to.have.property('message');",
+              "  pm.expect(json.code).to.eql(pm.response.code);",
+              "});",
+              "pm.test('status code is 404', function () { pm.response.to.have.status(404); });",
+              "pm.test('status is FAILED', function () { pm.expect(json.status).to.eql('FAILED'); });"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [
+          { "key": "token", "value": "{{auth_token}}", "type": "text" }
+        ],
+        "url": {
+          "raw": "{{base_url}}/qms-core/api/v1/business-units/00000000-0000-4000-8000-000000000000",
+          "host": ["{{base_url}}"],
+          "path": ["qms-core", "api", "v1", "business-units", "00000000-0000-4000-8000-000000000000"]
+        }
+      }
+    },
+    {
+      "name": "23 Update BU (PUT)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "const json = pm.response.json();",
+              "pm.test('envelope has code, status, message', function () {",
+              "  pm.expect(json).to.have.property('code');",
+              "  pm.expect(json).to.have.property('status');",
+              "  pm.expect(json).to.have.property('message');",
+              "  pm.expect(json.code).to.eql(pm.response.code);",
+              "});",
+              "const REQUIRED = ['uuid','plantUuid','plantCode','plantName','code','name','description','status','createdAt','updatedAt'];",
+              "function checkBU(b) {",
+              "  REQUIRED.forEach(function (f) { pm.expect(b, f).to.have.property(f); });",
+              "  pm.expect(b).to.not.have.property('id');",
+              "  pm.expect(b).to.not.have.property('plantId');",
+              "}",
+              "pm.test('status code is 200', function () { pm.response.to.have.status(200); });",
+              "pm.test('status is SUCCESS', function () { pm.expect(json.status).to.eql('SUCCESS'); });",
+              "pm.test('BU reflects update', function () {",
+              "  checkBU(json.data);",
+              "  pm.expect(json.data.uuid).to.eql(pm.collectionVariables.get('bu_uuid'));",
+              "  pm.expect(json.data.code).to.eql(pm.collectionVariables.get('bu_code'));",
+              "  pm.expect(json.data.name).to.eql('Cable Accessories BU - Unit 2');",
+              "  pm.expect(json.data.status).to.eql('INACTIVE');",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "PUT",
+        "header": [
+          { "key": "token", "value": "{{auth_token}}", "type": "text" },
+          { "key": "Content-Type", "value": "application/json", "type": "text" }
+        ],
+        "url": {
+          "raw": "{{base_url}}/qms-core/api/v1/business-units/{{bu_uuid}}",
+          "host": ["{{base_url}}"],
+          "path": ["qms-core", "api", "v1", "business-units", "{{bu_uuid}}"]
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"plantUuid\": \"{{plant_uuid}}\",\n  \"code\": \"{{bu_code}}\",\n  \"name\": \"Cable Accessories BU - Unit 2\",\n  \"description\": \"Cable accessories business unit\",\n  \"status\": \"INACTIVE\"\n}",
+          "options": { "raw": { "language": "json" } }
+        }
+      }
+    },
+    {
+      "name": "24 Update BU - missing required fields (400)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "const json = pm.response.json();",
+              "pm.test('envelope has code, status, message', function () {",
+              "  pm.expect(json).to.have.property('code');",
+              "  pm.expect(json).to.have.property('status');",
+              "  pm.expect(json).to.have.property('message');",
+              "  pm.expect(json.code).to.eql(pm.response.code);",
+              "});",
+              "pm.test('status code is 400', function () { pm.response.to.have.status(400); });",
+              "pm.test('status is FAILED', function () { pm.expect(json.status).to.eql('FAILED'); });",
+              "pm.test('message lists field errors', function () { pm.expect(json.message).to.be.an('array').that.is.not.empty; });"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "PUT",
+        "header": [
+          { "key": "token", "value": "{{auth_token}}", "type": "text" },
+          { "key": "Content-Type", "value": "application/json", "type": "text" }
+        ],
+        "url": {
+          "raw": "{{base_url}}/qms-core/api/v1/business-units/{{bu_uuid}}",
+          "host": ["{{base_url}}"],
+          "path": ["qms-core", "api", "v1", "business-units", "{{bu_uuid}}"]
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"description\": \"no plant, code or name\"\n}",
+          "options": { "raw": { "language": "json" } }
+        }
+      }
+    },
+    {
+      "name": "25 Update BU - invalid uuid (400)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "const json = pm.response.json();",
+              "pm.test('envelope has code, status, message', function () {",
+              "  pm.expect(json).to.have.property('code');",
+              "  pm.expect(json).to.have.property('status');",
+              "  pm.expect(json).to.have.property('message');",
+              "  pm.expect(json.code).to.eql(pm.response.code);",
+              "});",
+              "pm.test('status code is 400', function () { pm.response.to.have.status(400); });",
+              "pm.test('status is FAILED', function () { pm.expect(json.status).to.eql('FAILED'); });"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "PUT",
+        "header": [
+          { "key": "token", "value": "{{auth_token}}", "type": "text" },
+          { "key": "Content-Type", "value": "application/json", "type": "text" }
+        ],
+        "url": {
+          "raw": "{{base_url}}/qms-core/api/v1/business-units/not-a-uuid",
+          "host": ["{{base_url}}"],
+          "path": ["qms-core", "api", "v1", "business-units", "not-a-uuid"]
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"plantUuid\": \"{{plant_uuid}}\",\n  \"code\": \"{{bu_code}}\",\n  \"name\": \"Cable Accessories BU\",\n  \"status\": \"ACTIVE\"\n}",
+          "options": { "raw": { "language": "json" } }
+        }
+      }
+    },
+    {
+      "name": "26 Update BU - unknown uuid (404)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "const json = pm.response.json();",
+              "pm.test('envelope has code, status, message', function () {",
+              "  pm.expect(json).to.have.property('code');",
+              "  pm.expect(json).to.have.property('status');",
+              "  pm.expect(json).to.have.property('message');",
+              "  pm.expect(json.code).to.eql(pm.response.code);",
+              "});",
+              "pm.test('status code is 404', function () { pm.response.to.have.status(404); });",
+              "pm.test('status is FAILED', function () { pm.expect(json.status).to.eql('FAILED'); });"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "PUT",
+        "header": [
+          { "key": "token", "value": "{{auth_token}}", "type": "text" },
+          { "key": "Content-Type", "value": "application/json", "type": "text" }
+        ],
+        "url": {
+          "raw": "{{base_url}}/qms-core/api/v1/business-units/00000000-0000-4000-8000-000000000000",
+          "host": ["{{base_url}}"],
+          "path": ["qms-core", "api", "v1", "business-units", "00000000-0000-4000-8000-000000000000"]
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"plantUuid\": \"{{plant_uuid}}\",\n  \"code\": \"BU-NOPE\",\n  \"name\": \"Cable Accessories BU\",\n  \"status\": \"ACTIVE\"\n}",
+          "options": { "raw": { "language": "json" } }
+        }
+      }
+    },
+    {
+      "name": "27 Update BU - duplicate code (409)",
+      "event": [
+        {
+          "listen": "prerequest",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "// create a second BU whose code will collide on update",
+              "const code = 'BU' + Date.now().toString().slice(-8) + Math.floor(Math.random() * 100).toString().padStart(2, '0');",
+              "pm.collectionVariables.set('bu2_code', code);",
+              "const uuid = pm.collectionVariables.get('plant_uuid');",
+              "pm.sendRequest({",
+              "  url: pm.variables.replaceIn('{{base_url}}/qms-core/api/v1/business-units/'),",
+              "  method: 'POST',",
+              "  header: { 'token': pm.variables.get('auth_token'), 'Content-Type': 'application/json' },",
+              "  body: { mode: 'raw', raw: JSON.stringify({ plantUuid: uuid, code: code, name: 'Second BU', status: 'ACTIVE' }) }",
+              "}, function (err, res) { if (err) { console.log(err); } });",
+              ""
+            ]
+          }
+        },
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "const json = pm.response.json();",
+              "pm.test('envelope has code, status, message', function () {",
+              "  pm.expect(json).to.have.property('code');",
+              "  pm.expect(json).to.have.property('status');",
+              "  pm.expect(json).to.have.property('message');",
+              "  pm.expect(json.code).to.eql(pm.response.code);",
+              "});",
+              "pm.test('status code is 409', function () { pm.response.to.have.status(409); });",
+              "pm.test('status is FAILED', function () { pm.expect(json.status).to.eql('FAILED'); });",
+              "pm.test('message is a string without SQL text', function () { pm.expect(json.message).to.be.a('string'); pm.expect(JSON.stringify(json).toLowerCase()).to.not.include('duplicate entry'); });"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "PUT",
+        "header": [
+          { "key": "token", "value": "{{auth_token}}", "type": "text" },
+          { "key": "Content-Type", "value": "application/json", "type": "text" }
+        ],
+        "url": {
+          "raw": "{{base_url}}/qms-core/api/v1/business-units/{{bu_uuid}}",
+          "host": ["{{base_url}}"],
+          "path": ["qms-core", "api", "v1", "business-units", "{{bu_uuid}}"]
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"plantUuid\": \"{{plant_uuid}}\",\n  \"code\": \"{{bu2_code}}\",\n  \"name\": \"Cable Accessories BU - Unit 2\",\n  \"status\": \"INACTIVE\"\n}",
+          "options": { "raw": { "language": "json" } }
+        }
+      }
+    },
+    {
+      "name": "28 Delete BU",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "const json = pm.response.json();",
+              "pm.test('envelope has code, status, message', function () {",
+              "  pm.expect(json).to.have.property('code');",
+              "  pm.expect(json).to.have.property('status');",
+              "  pm.expect(json).to.have.property('message');",
+              "  pm.expect(json.code).to.eql(pm.response.code);",
+              "});",
+              "pm.test('status code is 200', function () { pm.response.to.have.status(200); });",
+              "pm.test('status is SUCCESS', function () { pm.expect(json.status).to.eql('SUCCESS'); });",
+              "pm.test('message confirms deletion', function () { pm.expect(json.message).to.be.a('string').and.not.empty; });"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "DELETE",
+        "header": [
+          { "key": "token", "value": "{{auth_token}}", "type": "text" }
+        ],
+        "url": {
+          "raw": "{{base_url}}/qms-core/api/v1/business-units/{{bu_uuid}}",
+          "host": ["{{base_url}}"],
+          "path": ["qms-core", "api", "v1", "business-units", "{{bu_uuid}}"]
+        }
+      }
+    },
+    {
+      "name": "29 Get BU after delete (404)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "const json = pm.response.json();",
+              "pm.test('envelope has code, status, message', function () {",
+              "  pm.expect(json).to.have.property('code');",
+              "  pm.expect(json).to.have.property('status');",
+              "  pm.expect(json).to.have.property('message');",
+              "  pm.expect(json.code).to.eql(pm.response.code);",
+              "});",
+              "pm.test('status code is 404', function () { pm.response.to.have.status(404); });",
+              "pm.test('status is FAILED', function () { pm.expect(json.status).to.eql('FAILED'); });"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [
+          { "key": "token", "value": "{{auth_token}}", "type": "text" }
+        ],
+        "url": {
+          "raw": "{{base_url}}/qms-core/api/v1/business-units/{{bu_uuid}}",
+          "host": ["{{base_url}}"],
+          "path": ["qms-core", "api", "v1", "business-units", "{{bu_uuid}}"]
+        }
+      }
+    },
+    {
+      "name": "30 Delete BU again (404)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "const json = pm.response.json();",
+              "pm.test('envelope has code, status, message', function () {",
+              "  pm.expect(json).to.have.property('code');",
+              "  pm.expect(json).to.have.property('status');",
+              "  pm.expect(json).to.have.property('message');",
+              "  pm.expect(json.code).to.eql(pm.response.code);",
+              "});",
+              "pm.test('status code is 404', function () { pm.response.to.have.status(404); });",
+              "pm.test('status is FAILED', function () { pm.expect(json.status).to.eql('FAILED'); });"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "DELETE",
+        "header": [
+          { "key": "token", "value": "{{auth_token}}", "type": "text" }
+        ],
+        "url": {
+          "raw": "{{base_url}}/qms-core/api/v1/business-units/{{bu_uuid}}",
+          "host": ["{{base_url}}"],
+          "path": ["qms-core", "api", "v1", "business-units", "{{bu_uuid}}"]
+        }
+      }
+    },
+    {
+      "name": "31 Cleanup - delete plant",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "// ON DELETE RESTRICT will make this 500/409 if BUs remain; acceptable for a cleanup step",
+              "pm.test('cleanup responded', function () { pm.expect([200, 404, 409, 500]).to.include(pm.response.code); });"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "DELETE",
+        "header": [
+          { "key": "token", "value": "{{auth_token}}", "type": "text" }
+        ],
+        "url": {
+          "raw": "{{base_url}}/qms-core/api/v1/plants/{{plant_uuid}}",
+          "host": ["{{base_url}}"],
+          "path": ["qms-core", "api", "v1", "plants", "{{plant_uuid}}"]
+        }
+      }
+    }
+  ],
+  "variable": [
+    { "key": "base_url", "value": "http://localhost:9025" },
+    { "key": "auth_token", "value": "" },
+    { "key": "plant_uuid", "value": "" },
+    { "key": "plant_code", "value": "" },
+    { "key": "bu_uuid", "value": "" },
+    { "key": "bu_code", "value": "" },
+    { "key": "bu2_code", "value": "" }
+  ]
+}
