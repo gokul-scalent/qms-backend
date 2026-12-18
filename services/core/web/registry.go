@@ -10,10 +10,10 @@ import (
 )
 
 type CoreHandlerRegistryOptions struct {
-	Config      *server.Config
-	Middleware  middleware.Middleware
-	HomeService coreService.HomeService
-	UserService coreService.UserService
+	Config       *server.Config
+	Middleware   middleware.Middleware
+	HomeService  coreService.HomeService
+	UserService  coreService.UserService
 	RolesService coreService.RolesService
 	PlantService coreService.PlantService
 }
@@ -49,13 +49,21 @@ func (h CoreHandlerRegistry) registerRoutes() (*gin.Engine, error) {
 	coreRouter.GET("/home", h.HomeHandler)
 
 	//coreRouter.Use(h.Options.Middleware.Access())
-	coreRouter.GET("/roles", h.RolesHandler)
+	roleRouter := coreRouter.Group("/role")
+	roleRouter.POST("/", h.CreateRoleHandler)
+	roleRouter.PATCH("/:id", h.PartialUpdateRoleHandler)
+	roleRouter.DELETE("/:id", h.DeleteRoleHandler)
+	roleRouter.GET("/:id", h.GetRolebyIDHandler)
+	roleRouter.GET("/list", h.ListRoleHandler)
 
 	userRouter := coreRouter.Group("/user")
 	userRouter.POST("/", h.CreateUserHandler)
 	userRouter.PATCH("/:id", h.PartialUpdateUserHandler)
+	userRouter.PUT("/:id", h.UpdateUserHandler)
+	userRouter.DELETE("/:id", h.DeleteUserHandler)
 	userRouter.GET("/:id", h.GetUserbyIDHandler)
-	userRouter.GET("/", h.ListUserHandler)
+	userRouter.GET("/list", h.ListUserHandler)
+	userRouter.POST("/import", h.ImportUsersHandler)
 
 	plantRouter := coreRouter.Group("/api/v1/plants")
 	plantRouter.POST("/", h.CreatePlantHandler)

@@ -44,36 +44,79 @@ func FilterAPIRequestToFilterEntity(request apimodel.ListFiltersRequest) filters
 	return filter
 }
 
-func UserAPIToUserEntity(request *coreAPIModel.User) entity.User {
-	e := entity.User{
+func buildUserRoles(roleID int, roleIDs []int64) []entity.Role {
+	roles := make([]entity.Role, 0, len(roleIDs)+1)
+	seen := make(map[int]bool, len(roleIDs)+1)
 
-		UUID:              request.UUID,
-		Email:             request.Email,
-		Password:          request.Password,
-		IsPasswordSet:     request.IsPasswordSet,
-		FirstName:         request.FirstName,
-		LastName:          request.LastName,
-		Status:            request.Status,
-		LastLoginAt:       request.LastLoginAt,
-		SessionToken:      request.SessionToken,
-		RegisteredFromUrl: request.RegisteredFromUrl,
+	add := func(id int) {
+		if id > 0 && !seen[id] {
+			seen[id] = true
+			roles = append(roles, entity.Role{ID: id})
+		}
+	}
+
+	add(roleID)
+
+	for _, id := range roleIDs {
+		add(int(id))
+	}
+
+	return roles
+}
+
+func UserAPIToUserEntity(request *coreAPIModel.User) entity.User {
+	return entity.User{
+		FirstName:        request.FirstName,
+		LastName:         request.LastName,
+		Mobile:           request.Mobile,
+		Email:            request.Email,
+		Password:         request.Password,
+		IsPasswordSet:    request.IsPasswordSet,
+		ProfileImagePath: request.ProfileImagePath,
+		Gender:           request.Gender,
+		Status:           request.Status,
+		Role:             buildUserRoles(request.RoleID, request.RoleIDs),
+		LastLoginAt:      request.LastLoginAt,
+		SessionToken:     request.SessionToken,
+		CreatedByID:      request.CreatedByID,
+	}
+}
+
+func UpdateUserAPIRequestToUserEntity(request *coreAPIModel.UpdateUserRequest) entity.User {
+	return entity.User{
+		FirstName:        request.FirstName,
+		LastName:         request.LastName,
+		Mobile:           request.Mobile,
+		Email:            request.Email,
+		Password:         request.Password,
+		IsPasswordSet:    request.IsPasswordSet,
+		ProfileImagePath: request.ProfileImagePath,
+		Gender:           request.Gender,
+		Status:           request.Status,
+		Role:             buildUserRoles(request.RoleID, request.RoleIDs),
+		LastLoginAt:      request.LastLoginAt,
+		SessionToken:     request.SessionToken,
+		CreatedByID:      request.CreatedByID,
+	}
+}
+
+func RoleAPIToRoleEntity(request *coreAPIModel.Role) entity.Role {
+	e := entity.Role{
+
+		Name:   request.Name,
+		Code:   request.Code,
+		Status: request.Status,
 	}
 
 	return e
 }
-func UpdateUserAPIRequestToUserEntity(request *coreAPIModel.UpdateUserRequest) entity.User {
-	e := entity.User{
 
-		UUID:              request.UUID,
-		Email:             request.Email,
-		Password:          request.Password,
-		IsPasswordSet:     request.IsPasswordSet,
-		FirstName:         request.FirstName,
-		LastName:          request.LastName,
-		Status:            request.Status,
-		LastLoginAt:       request.LastLoginAt,
-		SessionToken:      request.SessionToken,
-		RegisteredFromUrl: request.RegisteredFromUrl,
+func UpdateRoleAPIRequestToRoleEntity(request *coreAPIModel.UpdateRoleRequest) entity.Role {
+	e := entity.Role{
+
+		Name:   request.Name,
+		Code:   request.Code,
+		Status: request.Status,
 	}
 
 	return e
