@@ -71,4 +71,17 @@ func BusinessUnitModelToBusinessUnitEntity(m model.BusinessUnit) entity.Business
 	return e
 }
 
+func DepartmentModelToDepartmentEntity(m model.Department) entity.Department {
+	e := entity.Department{
+
+		ID:             m.ID,
+		DepartmentName: m.DepartmentName,
+		Status:         m.Status,
+		CreatedAt:      m.CreatedAt,
+		UpdatedAt:      m.UpdatedAt.Time,
+		DeletedAt:      m.DeletedAt.Time,
+	}
+	return e
+}
+
 //-----==-----==DO NOT ADD CODE BELOW THIS LINE------

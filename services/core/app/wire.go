@@ -61,7 +61,13 @@ var CoreModuleSet = wire.NewSet(
 	service.NewBusinessUnitServiceImpl,
 	wire.Bind(new(service.BusinessUnitService), new(*service.BusinessUnitServiceImpl)),
 
-// -----==-----==DO NOT ADD CODE BELOW THIS LINE------
+	repo.NewDepartmentRepoImpl,
+	wire.Bind(new(service.DepartmentRepo), new(*repo.DepartmentRepoImpl)),
+
+	service.NewDepartmentServiceImpl,
+	wire.Bind(new(service.DepartmentService), new(*service.DepartmentServiceImpl)),
+
+	//-----==-----==DO NOT ADD CODE BELOW THIS LINE------
 )
 
 func initServer(config *CoreConfig) (*web.CoreHandlerRegistry, error) {

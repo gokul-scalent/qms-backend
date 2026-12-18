@@ -66,4 +66,16 @@ type BusinessUnitListResponse struct {
 	BusinessUnit       []BusinessUnitResponse
 }
 
+type DepartmentResponse struct {
+	ID             int    `json:"ID"`
+	DepartmentName string `json:"departmentName"`
+	Status         string `json:"status"`
+}
+
+type DepartmentListResponse struct {
+	TotalRecords       int `json:"totalRecords"`
+	NoOfRecordsPerPage int `json:"noOfRecordsPerPage"`
+	Department         []DepartmentResponse
+}
+
 //-----==-----==DO NOT ADD CODE BELOW THIS LINE------

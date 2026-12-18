@@ -61,4 +61,14 @@ type UpdateBusinessUnitRequest struct {
 	Status      string `json:"status" binding:"omitempty"`
 }
 
+type Department struct {
+	DepartmentName string `json:"departmentName" binding:"required"`
+	Status         string `json:"status" binding:"required"`
+}
+
+type UpdateDepartmentRequest struct {
+	DepartmentName string `json:"departmentName" binding:"omitempty"`
+	Status         string `json:"status" binding:"omitempty"`
+}
+
 //-----==-----==DO NOT ADD CODE BELOW THIS LINE------

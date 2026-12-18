@@ -119,4 +119,23 @@ func UpdateBusinessUnitAPIRequestToBusinessUnitEntity(request *coreAPIModel.Upda
 	return e
 }
 
+func DepartmentAPIToDepartmentEntity(request *coreAPIModel.Department) entity.Department {
+	e := entity.Department{
+
+		DepartmentName: request.DepartmentName,
+		Status:         request.Status,
+	}
+
+	return e
+}
+func UpdateDepartmentAPIRequestToDepartmentEntity(request *coreAPIModel.UpdateDepartmentRequest) entity.Department {
+	e := entity.Department{
+
+		DepartmentName: request.DepartmentName,
+		Status:         request.Status,
+	}
+
+	return e
+}
+
 //-----==-----==DO NOT ADD CODE BELOW THIS LINE------
