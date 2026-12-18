@@ -80,21 +80,17 @@ func UpdateUserAPIRequestToUserEntity(request *coreAPIModel.UpdateUserRequest) e
 }
 
 // PlantAPIToPlantEntity maps a plant request to a Plant entity, trimming whitespace
-// from every string field. ID and UUID are set by the service, not the client.
+// from every string field. ID is taken from the path by the handler, not the body.
 func PlantAPIToPlantEntity(request *coreAPIModel.PlantRequest) entity.Plant {
 	return entity.Plant{
-		PlantCode:     strings.TrimSpace(request.PlantCode),
-		PlantName:     strings.TrimSpace(request.PlantName),
-		Description:   strings.TrimSpace(request.Description),
-		Address:       strings.TrimSpace(request.Address),
-		Country:       strings.TrimSpace(request.Country),
-		State:         strings.TrimSpace(request.State),
-		City:          strings.TrimSpace(request.City),
-		Pincode:       strings.TrimSpace(request.Pincode),
-		ContactPerson: strings.TrimSpace(request.ContactPerson),
-		ContactEmail:  strings.TrimSpace(request.ContactEmail),
-		ContactNumber: strings.TrimSpace(request.ContactNumber),
-		Status:        strings.TrimSpace(request.Status),
+		PlantName:    strings.TrimSpace(request.PlantName),
+		AddressLine1: strings.TrimSpace(request.AddressLine1),
+		AddressLine2: strings.TrimSpace(request.AddressLine2),
+		CountryID:    request.CountryID,
+		StateID:      request.StateID,
+		CityID:       request.CityID,
+		Pincode:      strings.TrimSpace(request.Pincode),
+		Status:       strings.TrimSpace(request.Status),
 	}
 }
 

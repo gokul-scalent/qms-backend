@@ -30,13 +30,13 @@ type RolesService interface {
 	GetAllRoles(ctx context.Context) ([]apimodel.RoleResponse, errors.Response)
 }
 
-// PlantService holds the Plant Master business rules. The public identifier is the uuid string.
+// PlantService holds the Plant Master business rules. The public identifier is the numeric id.
 type PlantService interface {
 	CreatePlant(ctx context.Context, plant entity.Plant) (entity.Plant, errors.Response)
-	GetPlantByUUID(ctx context.Context, uuid string) (entity.Plant, errors.Response)
+	GetPlantByID(ctx context.Context, id int64) (entity.Plant, errors.Response)
 	ListPlants(ctx context.Context, filter *filters.ListFilter) (int, []entity.Plant, errors.Response)
-	UpdatePlant(ctx context.Context, uuid string, plant entity.Plant) (entity.Plant, errors.Response)
-	DeletePlant(ctx context.Context, uuid string) errors.Response
+	UpdatePlant(ctx context.Context, id int64, plant entity.Plant) (entity.Plant, errors.Response)
+	DeletePlant(ctx context.Context, id int64) errors.Response
 }
 
 //-----==-----==DO NOT ADD CODE BELOW THIS LINE------

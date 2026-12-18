@@ -27,23 +27,22 @@ type UserListResponse struct {
 	User               []UserResponse
 }
 
-// PlantResponse exposes the plant's public uuid; the numeric id is not exposed.
+// PlantResponse is the API representation of a plant. UpdatedAt is null until the plant is updated.
 type PlantResponse struct {
-	UUID          string    `json:"uuid"`
-	PlantCode     string    `json:"plantCode"`
-	PlantName     string    `json:"plantName"`
-	Description   string    `json:"description"`
-	Address       string    `json:"address"`
-	Country       string    `json:"country"`
-	State         string    `json:"state"`
-	City          string    `json:"city"`
-	Pincode       string    `json:"pincode"`
-	ContactPerson string    `json:"contactPerson"`
-	ContactEmail  string    `json:"contactEmail"`
-	ContactNumber string    `json:"contactNumber"`
-	Status        string    `json:"status"`
-	CreatedAt     time.Time `json:"createdAt"`
-	UpdatedAt     time.Time `json:"updatedAt"`
+	ID           int64      `json:"id"`
+	PlantName    string     `json:"plantName"`
+	AddressLine1 string     `json:"addressLine1"`
+	AddressLine2 string     `json:"addressLine2"`
+	CountryID    int64      `json:"countryId"`
+	CountryName  string     `json:"countryName"`
+	StateID      int64      `json:"stateId"`
+	StateName    string     `json:"stateName"`
+	CityID       int64      `json:"cityId"`
+	CityName     string     `json:"cityName"`
+	Pincode      string     `json:"pincode"`
+	Status       string     `json:"status"`
+	CreatedAt    time.Time  `json:"createdAt"`
+	UpdatedAt    *time.Time `json:"updatedAt"`
 }
 
 type PlantListResponse struct {

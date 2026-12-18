@@ -45,24 +45,22 @@ func RolesToRoleResponses(roles []entity.Role) []apimodel.RoleResponse {
 }
 
 // PlantEntityToPlantAPIModelResponse maps a Plant entity to its API representation.
-// The numeric ID is not exposed; the UUID is the public identifier.
 func PlantEntityToPlantAPIModelResponse(e entity.Plant) coreAPIModel.PlantResponse {
 	return coreAPIModel.PlantResponse{
-		UUID:          e.UUID,
-		PlantCode:     e.PlantCode,
-		PlantName:     e.PlantName,
-		Description:   e.Description,
-		Address:       e.Address,
-		Country:       e.Country,
-		State:         e.State,
-		City:          e.City,
-		Pincode:       e.Pincode,
-		ContactPerson: e.ContactPerson,
-		ContactEmail:  e.ContactEmail,
-		ContactNumber: e.ContactNumber,
-		Status:        e.Status,
-		CreatedAt:     e.CreatedAt,
-		UpdatedAt:     e.UpdatedAt,
+		ID:           e.ID,
+		PlantName:    e.PlantName,
+		AddressLine1: e.AddressLine1,
+		AddressLine2: e.AddressLine2,
+		CountryID:    e.CountryID,
+		CountryName:  e.CountryName,
+		StateID:      e.StateID,
+		StateName:    e.StateName,
+		CityID:       e.CityID,
+		CityName:     e.CityName,
+		Pincode:      e.Pincode,
+		Status:       e.Status,
+		CreatedAt:    e.CreatedAt,
+		UpdatedAt:    e.UpdatedAt,
 	}
 }
 
