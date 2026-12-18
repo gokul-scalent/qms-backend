@@ -2,13 +2,11 @@ package web
 
 import (
 	"encoding/base64"
-	"fmt"
 	"net/http"
 	"net/url"
-	"strings"
 
 	"github.com/gin-gonic/gin"
-	coreAPIModel "github.com/scalent.io/qms-backend/apimodel/core"
+	commonConstants "github.com/scalent.io/qms-backend/entity/commonConstants"
 	"github.com/scalent.io/qms-backend/pkg/context"
 	"github.com/scalent.io/qms-backend/pkg/log"
 	httpUtils "github.com/scalent.io/qms-backend/pkg/utils"
@@ -93,23 +91,11 @@ func (h CoreHandlerRegistry) handleMicrosoftLogin(c *gin.Context, code, state, r
 		return
 	}
 
-	// Use the first assigned role for the existing frontend contract.
-	primaryRole := user.Role[0].Code
+	// Store QMS session token in an HttpOnly cookie.
+	c.SetSameSite(http.SameSiteLaxMode)
+	c.SetCookie("token", token, commonConstants.SESSION_TTL*60, "/", "", h.Options.Webconfig.CookieSecure, true)
 
-	response := coreAPIModel.LoginResponse{
-		Name:  strings.TrimSpace(user.FirstName + " " + user.LastName),
-		Role:  primaryRole,
-		Token: token,
-	}
-
-	redirectURL := fmt.Sprintf(
-		"%s?name=%s&role=%s&token=%s",
-		h.Options.Webconfig.DashboardRedirectLink,
-		url.QueryEscape(response.Name),
-		url.QueryEscape(response.Role),
-		url.QueryEscape(response.Token),
-	)
-
-	c.Redirect(http.StatusFound, redirectURL)
+	// Redirect without exposing the token in the URL.
+	c.Redirect(http.StatusFound, h.Options.Webconfig.DashboardRedirectLink)
 	log.Info("core>web>Microsoft: handleMicrosoftLogin completed", reqID)
 }
