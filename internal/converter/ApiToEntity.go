@@ -248,4 +248,35 @@ func UpdateProductAPIRequestToProductEntity(request *coreAPIModel.UpdateProductR
 	return e
 }
 
+func CmsWorkflowMgmtAPIToCmsWorkflowMgmtEntity(request *coreAPIModel.CmsWorkflowMgmt) entity.CmsWorkflowMgmt {
+e := entity.CmsWorkflowMgmt{
+										
+ UUID : request.UUID, 
+ BuID : request.BuID, 
+ Role : entity.Role{ID : request.RoleID},
+ User : entity.User{ID : request.UserID},
+ Status : request.Status, 
+ CreatedBy : request.CreatedBy, 
+ UpdatedBy : request.UpdatedBy, 
+					}
+								
+	return e
+}
+func UpdateCmsWorkflowMgmtAPIRequestToCmsWorkflowMgmtEntity(request *coreAPIModel.UpdateCmsWorkflowMgmtRequest) entity.CmsWorkflowMgmt {
+	e := entity.CmsWorkflowMgmt{
+		
+ UUID : request.UUID, 
+ BuID : request.BuID, 
+ Role : entity.Role{ID : request.RoleID},
+ User : entity.User{ID : request.UserID},
+ Status : request.Status, 
+ CreatedBy : request.CreatedBy, 
+ UpdatedBy : request.UpdatedBy, 
+}
+
+return e
+}
+		
+
+
 //-----==-----==DO NOT ADD CODE BELOW THIS LINE------

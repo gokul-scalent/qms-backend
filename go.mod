@@ -1,8 +1,6 @@
 module github.com/scalent.io/qms-backend
 
-go 1.23.8
-
-toolchain go1.24.10
+go 1.25.0
 
 require (
 	github.com/Blank-Xu/sqlx-adapter v1.0.1
@@ -10,7 +8,7 @@ require (
 	github.com/gin-gonic/gin v1.10.0
 	github.com/go-playground/validator/v10 v10.20.0
 	github.com/go-redis/redis/v8 v8.11.5
-	github.com/go-sql-driver/mysql v1.9.3
+	github.com/go-sql-driver/mysql v1.11.0
 	github.com/google/uuid v1.6.0
 	github.com/google/wire v0.6.0
 	github.com/iancoleman/strcase v0.3.0
@@ -21,7 +19,7 @@ require (
 )
 
 require (
-	filippo.io/edwards25519 v1.1.0 // indirect
+	filippo.io/edwards25519 v1.2.0 // indirect
 	github.com/bmatcuk/doublestar/v4 v4.7.1 // indirect
 	github.com/bytedance/sonic v1.11.6 // indirect
 	github.com/bytedance/sonic/loader v0.1.1 // indirect

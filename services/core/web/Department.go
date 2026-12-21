@@ -2,6 +2,10 @@ package web
 
 import (
 	"encoding/json"
+	"net/http"
+	"strconv"
+	"strings"
+
 	"github.com/gin-gonic/gin"
 	"github.com/scalent.io/qms-backend/apimodel"
 	coreAPIModel "github.com/scalent.io/qms-backend/apimodel/core"
@@ -12,9 +16,6 @@ import (
 	"github.com/scalent.io/qms-backend/pkg/log"
 	httpUtils "github.com/scalent.io/qms-backend/pkg/utils"
 	"github.com/scalent.io/qms-backend/pkg/validation"
-	"net/http"
-	"strconv"
-	"strings"
 )
 
 func (h CoreHandlerRegistry) CreateDepartmentHandler(c *gin.Context) {
