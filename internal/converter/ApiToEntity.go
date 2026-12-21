@@ -171,4 +171,27 @@ func UpdateDepartmentAPIRequestToDepartmentEntity(request *coreAPIModel.UpdateDe
 	return e
 }
 
+func DocumentCategoryMasterAPIToDocumentCategoryMasterEntity(request *coreAPIModel.DocumentCategoryMaster) entity.DocumentCategoryMaster {
+	e := entity.DocumentCategoryMaster{
+
+		UUID:         request.UUID,
+		Level:        request.Level,
+		CategoryName: request.CategoryName,
+		Status:       request.Status,
+	}
+
+	return e
+}
+func UpdateDocumentCategoryMasterAPIRequestToDocumentCategoryMasterEntity(request *coreAPIModel.UpdateDocumentCategoryMasterRequest) entity.DocumentCategoryMaster {
+	e := entity.DocumentCategoryMaster{
+
+		UUID:         request.UUID,
+		Level:        request.Level,
+		CategoryName: request.CategoryName,
+		Status:       request.Status,
+	}
+
+	return e
+}
+
 //-----==-----==DO NOT ADD CODE BELOW THIS LINE------

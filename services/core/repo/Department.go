@@ -2,10 +2,12 @@ package repo
 
 import (
 	"context"
+	"fmt"
 	"strconv"
 	"strings"
 	"time"
 
+	"github.com/go-sql-driver/mysql"
 	"github.com/jmoiron/sqlx"
 	"github.com/scalent.io/qms-backend/entity"
 	commonConstants "github.com/scalent.io/qms-backend/entity/commonConstants"
@@ -37,6 +39,12 @@ func (r *DepartmentRepoImpl) CreateDepartment(ctx context.Context, department en
 	result, err := r.db.Exec(query, department.UUID, department.DepartmentName, department.Status)
 	if err != nil {
 		log.Error(err.Error(), reqID)
+		if mysqlErr, ok := err.(*mysql.MySQLError); ok {
+			if mysqlErr.Number == 1062 {
+				return 0, errors.ResponseBadRequestError(
+					fmt.Sprintf("Department with name '%s' already exists", department.DepartmentName))
+			}
+		}
 		return 0, errors.ResponseInternalServerError(errors.INTERNAL_SERVER_ERROR)
 	}
 

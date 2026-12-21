@@ -85,15 +85,24 @@ func initServer(config2 *CoreConfig) (*web.CoreHandlerRegistry, error) {
 	if err != nil {
 		return nil, err
 	}
+	documentCategoryMasterRepoImpl, err := repo.NewDocumentCategoryMasterRepoImpl(db)
+	if err != nil {
+		return nil, err
+	}
+	documentCategoryMasterServiceImpl, err := service.NewDocumentCategoryMasterServiceImpl(documentCategoryMasterRepoImpl)
+	if err != nil {
+		return nil, err
+	}
 	coreHandlerRegistryOptions := web.CoreHandlerRegistryOptions{
-		Config:            serverConfig,
-		Middleware:        middlewareImpl,
-		HomeService:       homeServiceImpl,
-		UserService:       userServiceImpl,
-		RolesService:      rolesServiceImpl,
-		PlantService:      plantServiceImpl,
-		BUService:         buServiceImpl,
-		DepartmentService: departmentServiceImpl,
+		Config:                        serverConfig,
+		Middleware:                    middlewareImpl,
+		HomeService:                   homeServiceImpl,
+		UserService:                   userServiceImpl,
+		RolesService:                  rolesServiceImpl,
+		PlantService:                  plantServiceImpl,
+		BUService:                     buServiceImpl,
+		DepartmentService:             departmentServiceImpl,
+		DocumentCategoryMasterService: documentCategoryMasterServiceImpl,
 	}
 	coreHandlerRegistry := web.NewCoreHandlerRegistry(coreHandlerRegistryOptions)
 	return coreHandlerRegistry, nil
@@ -101,4 +110,4 @@ func initServer(config2 *CoreConfig) (*web.CoreHandlerRegistry, error) {
 
 // wire.go:
 
-var CoreModuleSet = wire.NewSet(wire.FieldsOf(new(*CoreConfig), "server", "db"), NewCacheConfig, cache.NewRedisInstance, casbin.InitCasbin, sqlx.NewDBConn, wire.Struct(new(web.CoreHandlerRegistryOptions), "*"), web.NewCoreHandlerRegistry, auth.NewAuthImpl, middleware.NewMiddlewareImpl, wire.Bind(new(middleware.Middleware), new(*middleware.MiddlewareImpl)), repo.NewHomeRepoImpl, wire.Bind(new(service.HomeRepo), new(*repo.HomeRepoImpl)), service.NewHomeServiceImpl, wire.Bind(new(service.HomeService), new(*service.HomeServiceImpl)), repo.NewUserRepoImpl, wire.Bind(new(service.UserRepo), new(*repo.UserRepoImpl)), service.NewUserServiceImpl, wire.Bind(new(service.UserService), new(*service.UserServiceImpl)), repo.NewRolesRepoImpl, wire.Bind(new(service.RolesRepo), new(*repo.RolesRepoImpl)), service.NewRolesServiceImpl, wire.Bind(new(service.RolesService), new(*service.RolesServiceImpl)), repo.NewPlantRepoImpl, wire.Bind(new(service.PlantRepo), new(*repo.PlantRepoImpl)), service.NewPlantServiceImpl, wire.Bind(new(service.PlantService), new(*service.PlantServiceImpl)), repo.NewBURepoImpl, wire.Bind(new(service.BURepo), new(*repo.BURepoImpl)), service.NewBUServiceImpl, wire.Bind(new(service.BUService), new(*service.BUServiceImpl)), repo.NewDepartmentRepoImpl, wire.Bind(new(service.DepartmentRepo), new(*repo.DepartmentRepoImpl)), service.NewDepartmentServiceImpl, wire.Bind(new(service.DepartmentService), new(*service.DepartmentServiceImpl)))
+var CoreModuleSet = wire.NewSet(wire.FieldsOf(new(*CoreConfig), "server", "db"), NewCacheConfig, cache.NewRedisInstance, casbin.InitCasbin, sqlx.NewDBConn, wire.Struct(new(web.CoreHandlerRegistryOptions), "*"), web.NewCoreHandlerRegistry, auth.NewAuthImpl, middleware.NewMiddlewareImpl, wire.Bind(new(middleware.Middleware), new(*middleware.MiddlewareImpl)), repo.NewHomeRepoImpl, wire.Bind(new(service.HomeRepo), new(*repo.HomeRepoImpl)), service.NewHomeServiceImpl, wire.Bind(new(service.HomeService), new(*service.HomeServiceImpl)), repo.NewUserRepoImpl, wire.Bind(new(service.UserRepo), new(*repo.UserRepoImpl)), service.NewUserServiceImpl, wire.Bind(new(service.UserService), new(*service.UserServiceImpl)), repo.NewRolesRepoImpl, wire.Bind(new(service.RolesRepo), new(*repo.RolesRepoImpl)), service.NewRolesServiceImpl, wire.Bind(new(service.RolesService), new(*service.RolesServiceImpl)), repo.NewPlantRepoImpl, wire.Bind(new(service.PlantRepo), new(*repo.PlantRepoImpl)), service.NewPlantServiceImpl, wire.Bind(new(service.PlantService), new(*service.PlantServiceImpl)), repo.NewBURepoImpl, wire.Bind(new(service.BURepo), new(*repo.BURepoImpl)), service.NewBUServiceImpl, wire.Bind(new(service.BUService), new(*service.BUServiceImpl)), repo.NewDepartmentRepoImpl, wire.Bind(new(service.DepartmentRepo), new(*repo.DepartmentRepoImpl)), service.NewDepartmentServiceImpl, wire.Bind(new(service.DepartmentService), new(*service.DepartmentServiceImpl)), repo.NewDocumentCategoryMasterRepoImpl, wire.Bind(new(service.DocumentCategoryMasterRepo), new(*repo.DocumentCategoryMasterRepoImpl)), service.NewDocumentCategoryMasterServiceImpl, wire.Bind(new(service.DocumentCategoryMasterService), new(*service.DocumentCategoryMasterServiceImpl)))

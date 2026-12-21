@@ -86,4 +86,18 @@ type UpdateDepartmentRequest struct {
 	Status         string `json:"status" binding:"omitempty"`
 }
 
+type DocumentCategoryMaster struct {
+	UUID         string `json:"uUID" binding:"required"`
+	Level        string `json:"level" binding:"required"`
+	CategoryName string `json:"categoryName" binding:"required"`
+	Status       string `json:"status" binding:"required"`
+}
+
+type UpdateDocumentCategoryMasterRequest struct {
+	UUID         string `json:"uUID" binding:"omitempty"`
+	Level        string `json:"level" binding:"omitempty"`
+	CategoryName string `json:"categoryName" binding:"omitempty"`
+	Status       string `json:"status" binding:"omitempty"`
+}
+
 //-----==-----==DO NOT ADD CODE BELOW THIS LINE------
