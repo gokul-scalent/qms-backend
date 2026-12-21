@@ -152,19 +152,19 @@ func ProductModelToProductEntity(m model.Product) entity.Product {
 	return e
 }
 
-                  	func CmsWorkflowMgmtModelToCmsWorkflowMgmtEntity(m model.CmsWorkflowMgmt) entity.CmsWorkflowMgmt {
+func CmsWorkflowMgmtModelToCmsWorkflowMgmtEntity(m model.CmsWorkflowMgmt) entity.CmsWorkflowMgmt {
 	e := entity.CmsWorkflowMgmt{
-		
- ID : m.ID,
- UUID : m.UUID.String,
- BuID : m.BuID,
- Role : entity.Role{ID : m.RoleID},
- User : entity.User{ID : m.UserID},
- Status : m.Status,
- CreatedBy : int(m.CreatedBy.Int64),
- UpdatedBy : int(m.UpdatedBy.Int64),
- CreatedAt : m.CreatedAt,
- UpdatedAt : m.UpdatedAt.Time,
+
+		ID:   m.ID,
+		UUID: m.UUID.String,
+		//BuID:      m.BuID,
+		Role:      entity.Role{ID: m.RoleID},
+		User:      entity.User{ID: m.UserID},
+		Status:    m.Status,
+		CreatedBy: int(m.CreatedBy.Int64),
+		UpdatedBy: int(m.UpdatedBy.Int64),
+		CreatedAt: m.CreatedAt,
+		UpdatedAt: m.UpdatedAt.Time,
 	}
 	return e
 }

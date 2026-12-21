@@ -132,18 +132,19 @@ func ProductEntityToProductAPIModelResponse(e entity.Product) coreAPIModel.Produ
 	return list
 }
 
-	func CmsWorkflowMgmtEntityToCmsWorkflowMgmtAPIModelResponse(e entity.CmsWorkflowMgmt) coreAPIModel.CmsWorkflowMgmtResponse {
+func CmsWorkflowMgmtEntityToCmsWorkflowMgmtAPIModelResponse(e entity.CmsWorkflowMgmt) coreAPIModel.CmsWorkflowMgmtResponse {
 	list := coreAPIModel.CmsWorkflowMgmtResponse{
-		
- ID : e.ID, 
- UUID : e.UUID, 
- BuID : e.BuID, 
- RoleID : e.Role.ID,
- UserID : e.User.ID,
- Status : e.Status, 
- CreatedBy : e.CreatedBy, 
- UpdatedBy : e.UpdatedBy, 
+
+		ID:   e.ID,
+		UUID: e.UUID,
+		//BuID:      e.BuID,
+		RoleID:    e.Role.ID,
+		UserID:    e.User.ID,
+		Status:    e.Status,
+		CreatedBy: e.CreatedBy,
+		UpdatedBy: e.UpdatedBy,
 	}
 	return list
 }
+
 //-----==-----==DO NOT ADD CODE BELOW THIS LINE------

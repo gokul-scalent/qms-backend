@@ -128,25 +128,20 @@ type UpdateProductRequest struct {
 	BatchNo            string `json:"batchNo" binding:"omitempty"`
 }
 
-
 type CmsWorkflowMgmt struct {
-	UUID string `json:"uUID" binding:"required"`
-	BuID int `json:"buID" binding:"required"`
-	RoleID int `json:"roleID" binding:"required"`
-	UserID int `json:"userID" binding:"required"`
-	Status string `json:"status" binding:"required"`
-	CreatedBy int `json:"createdBy" binding:"omitempty"`
-	UpdatedBy int `json:"updatedBy" binding:"omitempty"`
+	BuID   string `json:"buUUID" binding:"required"`
+	RoleID int    `json:"roleID" binding:"required"`
+	UserID string `json:"userUUID" binding:"required"`
 }
 
 type UpdateCmsWorkflowMgmtRequest struct {
-	UUID string `json:"uUID" binding:"omitempty"`
-	BuID int `json:"buID" binding:"omitempty"`
-	RoleID int `json:"roleID" binding:"omitempty"`
-	UserID int `json:"userID" binding:"omitempty"`
-	Status string `json:"status" binding:"omitempty"`
-	CreatedBy int `json:"createdBy" binding:"omitempty"`
-	UpdatedBy int `json:"updatedBy" binding:"omitempty"`
+	UUID      string `json:"uUID" binding:"omitempty"`
+	BuUUID    string `json:"buUUID" binding:"omitempty"`
+	RoleID    int    `json:"roleID" binding:"omitempty"`
+	UserID    int    `json:"userID" binding:"omitempty"`
+	Status    string `json:"status" binding:"omitempty"`
+	CreatedBy int    `json:"createdBy" binding:"omitempty"`
+	UpdatedBy int    `json:"updatedBy" binding:"omitempty"`
 }
 
 //-----==-----==DO NOT ADD CODE BELOW THIS LINE------

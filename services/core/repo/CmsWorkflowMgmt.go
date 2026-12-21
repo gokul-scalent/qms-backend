@@ -56,10 +56,10 @@ func (r *CmsWorkflowMgmtRepoImpl) PartialUpdateCmsWorkflowMgmt(ctx context.Conte
 	columns := []string{}
 	args := []interface{}{}
 
-	if cmsWorkflowMgmt.BuID != 0 {
-		columns = append(columns, "bu_id=?")
-		args = append(args, cmsWorkflowMgmt.BuID)
-	}
+	// if cmsWorkflowMgmt.BuID != 0 {
+	// 	columns = append(columns, "bu_id=?")
+	// 	args = append(args, cmsWorkflowMgmt.BuID)
+	// }
 
 	if cmsWorkflowMgmt.CreatedBy != 0 {
 		columns = append(columns, "created_by=?")

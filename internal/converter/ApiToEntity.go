@@ -249,34 +249,27 @@ func UpdateProductAPIRequestToProductEntity(request *coreAPIModel.UpdateProductR
 }
 
 func CmsWorkflowMgmtAPIToCmsWorkflowMgmtEntity(request *coreAPIModel.CmsWorkflowMgmt) entity.CmsWorkflowMgmt {
-e := entity.CmsWorkflowMgmt{
-										
- UUID : request.UUID, 
- BuID : request.BuID, 
- Role : entity.Role{ID : request.RoleID},
- User : entity.User{ID : request.UserID},
- Status : request.Status, 
- CreatedBy : request.CreatedBy, 
- UpdatedBy : request.UpdatedBy, 
-					}
-								
+	e := entity.CmsWorkflowMgmt{
+		BuUUID: request.BuID,
+		Role:   entity.Role{ID: request.RoleID},
+		User:   entity.User{UUID: request.UserID},
+	}
+
 	return e
 }
 func UpdateCmsWorkflowMgmtAPIRequestToCmsWorkflowMgmtEntity(request *coreAPIModel.UpdateCmsWorkflowMgmtRequest) entity.CmsWorkflowMgmt {
 	e := entity.CmsWorkflowMgmt{
-		
- UUID : request.UUID, 
- BuID : request.BuID, 
- Role : entity.Role{ID : request.RoleID},
- User : entity.User{ID : request.UserID},
- Status : request.Status, 
- CreatedBy : request.CreatedBy, 
- UpdatedBy : request.UpdatedBy, 
-}
 
-return e
-}
-		
+		UUID:      request.UUID,
+		BuUUID:    request.BuUUID,
+		Role:      entity.Role{ID: request.RoleID},
+		User:      entity.User{ID: request.UserID},
+		Status:    request.Status,
+		CreatedBy: request.CreatedBy,
+		UpdatedBy: request.UpdatedBy,
+	}
 
+	return e
+}
 
 //-----==-----==DO NOT ADD CODE BELOW THIS LINE------

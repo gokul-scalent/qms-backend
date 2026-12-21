@@ -11,6 +11,7 @@ type PlantRoleAssignment struct {
 
 type User struct {
 	ID               int
+	UUID             string
 	FirstName        string
 	LastName         string
 	FullName         string
