@@ -153,4 +153,44 @@ func ProductModelToProductEntity(m model.Product) entity.Product {
 	return e
 }
 
+func CftMemberModelToCftMemberEntity(m model.CftMember) entity.CftMember {
+	e := entity.CftMember{
+
+		ID:            m.ID,
+		Plant:         entity.Plant{ID: m.PlantID},
+		BuID:          m.BuID,
+		User:          entity.User{ID: m.UserID},
+		Department:    entity.Department{ID: m.DepartmentID},
+		Module:        m.Module,
+		DeviationType: m.DeviationType.String,
+		Status:        m.Status,
+		CreatedBy:     int(m.CreatedBy.Int64),
+		UpdatedBy:     int(m.UpdatedBy.Int64),
+		CreatedAt:     m.CreatedAt,
+		UpdatedAt:     m.UpdatedAt,
+		DeletedAt:     m.DeletedAt.Time,
+	}
+	return e
+}
+
+func PpapMasterModelToPpapMasterEntity(m model.PpapMaster) entity.PpapMaster {
+	e := entity.PpapMaster{
+
+		ID:          m.ID,
+		UUID:        m.UUID.String,
+		PpapNumber:  m.PpapNumber,
+		PpapPurpose: m.PpapPurpose,
+		Description: m.Description.String,
+		PpapLevelID: m.PpapLevelID,
+		PpapStatus:  m.PpapStatus,
+		Status:      m.Status,
+		CreatedBy:   m.CreatedBy,
+		UpdatedBy:   int(m.UpdatedBy.Int64),
+		CreatedAt:   m.CreatedAt,
+		UpdatedAt:   m.UpdatedAt.Time,
+		DeletedAt:   m.DeletedAt.Time,
+	}
+	return e
+}
+
 //-----==-----==DO NOT ADD CODE BELOW THIS LINE------

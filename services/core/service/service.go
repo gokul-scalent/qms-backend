@@ -87,4 +87,20 @@ type ProductService interface {
 	ListProduct(ctx context.Context, filter *filters.ListFilter) (int, []entity.Product, errors.Response)
 }
 
+type CftMemberService interface {
+	CreateCftMember(ctx context.Context, cftMember entity.CftMember) (int, errors.Response)
+	PartialUpdateCftMember(ctx context.Context, cftMember entity.CftMember) errors.Response
+	DeleteCftMember(ctx context.Context, cftMemberID string) errors.Response
+	GetCftMemberbyID(ctx context.Context, cftMemberID string) (entity.CftMember, errors.Response)
+	ListCftMember(ctx context.Context, filter *filters.ListFilter) (int, []entity.CftMember, errors.Response)
+}
+
+type PpapMasterService interface {
+	CreatePpapMaster(ctx context.Context, ppapMaster entity.PpapMaster) (int, errors.Response)
+	PartialUpdatePpapMaster(ctx context.Context, ppapMaster entity.PpapMaster) errors.Response
+	DeletePpapMaster(ctx context.Context, ppapMasterID string) errors.Response
+	GetPpapMasterbyID(ctx context.Context, ppapMasterID string) (entity.PpapMaster, errors.Response)
+	ListPpapMaster(ctx context.Context, filter *filters.ListFilter) (int, []entity.PpapMaster, errors.Response)
+}
+
 //-----==-----==DO NOT ADD CODE BELOW THIS LINE------

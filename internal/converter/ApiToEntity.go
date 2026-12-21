@@ -248,4 +248,60 @@ func UpdateProductAPIRequestToProductEntity(request *coreAPIModel.UpdateProductR
 	return e
 }
 
+func CftMemberAPIToCftMemberEntity(request *coreAPIModel.CftMember) entity.CftMember {
+	e := entity.CftMember{
+
+		Plant:         entity.Plant{ID: request.PlantID},
+		BuID:          request.BuID,
+		User:          entity.User{ID: request.UserID},
+		Department:    entity.Department{ID: request.DepartmentID},
+		Module:        request.Module,
+		DeviationType: request.DeviationType,
+		Status:        request.Status,
+	}
+
+	return e
+}
+func UpdateCftMemberAPIRequestToCftMemberEntity(request *coreAPIModel.UpdateCftMemberRequest) entity.CftMember {
+	e := entity.CftMember{
+
+		Plant:         entity.Plant{ID: request.PlantID},
+		BuID:          request.BuID,
+		User:          entity.User{ID: request.UserID},
+		Department:    entity.Department{ID: request.DepartmentID},
+		Module:        request.Module,
+		DeviationType: request.DeviationType,
+		Status:        request.Status,
+	}
+
+	return e
+}
+
+func PpapMasterAPIToPpapMasterEntity(request *coreAPIModel.PpapMaster) entity.PpapMaster {
+	e := entity.PpapMaster{
+
+		PpapNumber:  request.PpapNumber,
+		PpapPurpose: request.PpapPurpose,
+		Description: request.Description,
+		PpapLevelID: request.PpapLevelID,
+		PpapStatus:  request.PpapStatus,
+		Status:      request.Status,
+	}
+
+	return e
+}
+func UpdatePpapMasterAPIRequestToPpapMasterEntity(request *coreAPIModel.UpdatePpapMasterRequest) entity.PpapMaster {
+	e := entity.PpapMaster{
+
+		PpapNumber:  request.PpapNumber,
+		PpapPurpose: request.PpapPurpose,
+		Description: request.Description,
+		PpapLevelID: request.PpapLevelID,
+		PpapStatus:  request.PpapStatus,
+		Status:      request.Status,
+	}
+
+	return e
+}
+
 //-----==-----==DO NOT ADD CODE BELOW THIS LINE------

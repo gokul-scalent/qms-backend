@@ -88,7 +88,19 @@ var CoreModuleSet = wire.NewSet(
 	repo.NewCommonFunctionRepoImpl,
 	wire.Bind(new(service.CommonFunctionRepo), new(*repo.CommonFunctionRepoImpl)),
 
-// -----==-----==DO NOT ADD CODE BELOW THIS LINE------
+	repo.NewCftMemberRepoImpl,
+	wire.Bind(new(service.CftMemberRepo), new(*repo.CftMemberRepoImpl)),
+
+	service.NewCftMemberServiceImpl,
+	wire.Bind(new(service.CftMemberService), new(*service.CftMemberServiceImpl)),
+
+	repo.NewPpapMasterRepoImpl,
+	wire.Bind(new(service.PpapMasterRepo), new(*repo.PpapMasterRepoImpl)),
+
+	service.NewPpapMasterServiceImpl,
+	wire.Bind(new(service.PpapMasterService), new(*service.PpapMasterServiceImpl)),
+
+	//-----==-----==DO NOT ADD CODE BELOW THIS LINE------
 )
 
 func initServer(config *CoreConfig) (*web.CoreHandlerRegistry, error) {

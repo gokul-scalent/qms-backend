@@ -21,6 +21,8 @@ type CoreHandlerRegistryOptions struct {
 	DocumentCategoryMasterService coreService.DocumentCategoryMasterService
 	ManufacturingLineService      coreService.ManufacturingLineService
 	ProductService                coreService.ProductService
+	CftMemberService              coreService.CftMemberService
+	PpapMasterService             coreService.PpapMasterService
 }
 
 type CoreHandlerRegistry struct {
@@ -111,6 +113,20 @@ func (h CoreHandlerRegistry) registerRoutes() (*gin.Engine, error) {
 	productRouter.DELETE("/:id", h.DeleteProductHandler)
 	productRouter.GET("/:id", h.GetProductbyIDHandler)
 	productRouter.GET("/list", h.ListProductHandler)
+
+	cftMemberRouter := coreRouter.Group("/cft-member")
+	cftMemberRouter.POST("/", h.CreateCftMemberHandler)
+	cftMemberRouter.PATCH("/:id", h.PartialUpdateCftMemberHandler)
+	cftMemberRouter.DELETE("/:id", h.DeleteCftMemberHandler)
+	cftMemberRouter.GET("/:id", h.GetCftMemberbyIDHandler)
+	cftMemberRouter.GET("/list", h.ListCftMemberHandler)
+
+	ppapMasterRouter := coreRouter.Group("/ppap-master")
+	ppapMasterRouter.POST("/", h.CreatePpapMasterHandler)
+	ppapMasterRouter.PATCH("/:id", h.PartialUpdatePpapMasterHandler)
+	ppapMasterRouter.DELETE("/:id", h.DeletePpapMasterHandler)
+	ppapMasterRouter.GET("/:id", h.GetPpapMasterbyIDHandler)
+	ppapMasterRouter.GET("/list", h.ListPpapMasterHandler)
 
 	//-----==-----==DO NOT ADD CODE BELOW THIS LINE------
 	return router, nil

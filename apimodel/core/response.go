@@ -156,4 +156,42 @@ type ProductListResponse struct {
 	Product            []ProductResponse
 }
 
+type CftMemberResponse struct {
+	ID            int    `json:"ID"`
+	PlantID       int    `json:"plantID"`
+	BuID          int    `json:"buID"`
+	UserID        int    `json:"userID"`
+	DepartmentID  int    `json:"departmentID"`
+	Module        string `json:"module"`
+	DeviationType string `json:"deviationType"`
+	Status        string `json:"status"`
+	CreatedBy     int    `json:"createdBy"`
+	UpdatedBy     int    `json:"updatedBy"`
+}
+
+type CftMemberListResponse struct {
+	TotalRecords       int `json:"totalRecords"`
+	NoOfRecordsPerPage int `json:"noOfRecordsPerPage"`
+	CftMember          []CftMemberResponse
+}
+
+type PpapMasterResponse struct {
+	ID          int    `json:"ID"`
+	UUID        string `json:"uUID"`
+	PpapNumber  string `json:"ppapNumber"`
+	PpapPurpose string `json:"ppapPurpose"`
+	Description string `json:"description"`
+	PpapLevelID string `json:"ppapLevelID"`
+	PpapStatus  string `json:"ppapStatus"`
+	Status      string `json:"status"`
+	CreatedBy   int    `json:"createdBy"`
+	UpdatedBy   int    `json:"updatedBy"`
+}
+
+type PpapMasterListResponse struct {
+	TotalRecords       int `json:"totalRecords"`
+	NoOfRecordsPerPage int `json:"noOfRecordsPerPage"`
+	PpapMaster         []PpapMasterResponse
+}
+
 //-----==-----==DO NOT ADD CODE BELOW THIS LINE------

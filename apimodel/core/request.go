@@ -128,4 +128,42 @@ type UpdateProductRequest struct {
 	Status             string `json:"status" binding:"omitempty,oneof=ACTIVE INACTIVE"`
 }
 
+type CftMember struct {
+	PlantID       int    `json:"plantID" binding:"required"`
+	BuID          int    `json:"buID" binding:"required"`
+	UserID        int    `json:"userID" binding:"required"`
+	DepartmentID  int    `json:"departmentID" binding:"required"`
+	Module        string `json:"module" binding:"required"`
+	DeviationType string `json:"deviationType" binding:"omitempty"`
+	Status        string `json:"status" binding:"required,oneof=ACTIVE INACTIVE"`
+}
+
+type UpdateCftMemberRequest struct {
+	PlantID       int    `json:"plantID" binding:"omitempty"`
+	BuID          int    `json:"buID" binding:"omitempty"`
+	UserID        int    `json:"userID" binding:"omitempty"`
+	DepartmentID  int    `json:"departmentID" binding:"omitempty"`
+	Module        string `json:"module" binding:"omitempty"`
+	DeviationType string `json:"deviationType" binding:"omitempty"`
+	Status        string `json:"status" binding:"omitempty,oneof=ACTIVE INACTIVE"`
+}
+
+type PpapMaster struct {
+	PpapNumber  string `json:"ppapNumber" binding:"required,max=100"`
+	PpapPurpose string `json:"ppapPurpose" binding:"required,max=100"`
+	Description string `json:"description" binding:"omitempty"`
+	PpapLevelID string `json:"ppapLevelID" binding:"required,oneof=LEVEL_1 LEVEL_2 LEVEL_3 LEVEL_4 LEVEL_5"`
+	PpapStatus  string `json:"ppapStatus" binding:"required,oneof=OK NOT_OK"`
+	Status      string `json:"status" binding:"required,oneof=DRAFT SUBMITTED"`
+}
+
+type UpdatePpapMasterRequest struct {
+	PpapNumber  string `json:"ppapNumber" binding:"omitempty,max=100"`
+	PpapPurpose string `json:"ppapPurpose" binding:"omitempty"`
+	Description string `json:"description" binding:"omitempty"`
+	PpapLevelID string `json:"ppapLevelID" binding:"omitempty,oneof=LEVEL_1 LEVEL_2 LEVEL_3 LEVEL_4 LEVEL_5"`
+	PpapStatus  string `json:"ppapStatus" binding:"omitempty,oneof=OK NOT_OK"`
+	Status      string `json:"status" binding:"omitempty,oneof=DRAFT SUBMITTED"`
+}
+
 //-----==-----==DO NOT ADD CODE BELOW THIS LINE------

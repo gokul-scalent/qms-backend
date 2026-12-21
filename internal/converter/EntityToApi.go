@@ -134,4 +134,38 @@ func ProductEntityToProductAPIModelResponse(e entity.Product) coreAPIModel.Produ
 	return list
 }
 
+func CftMemberEntityToCftMemberAPIModelResponse(e entity.CftMember) coreAPIModel.CftMemberResponse {
+	list := coreAPIModel.CftMemberResponse{
+
+		ID:            e.ID,
+		PlantID:       e.Plant.ID,
+		BuID:          e.BuID,
+		UserID:        e.User.ID,
+		DepartmentID:  e.Department.ID,
+		Module:        e.Module,
+		DeviationType: e.DeviationType,
+		Status:        e.Status,
+		CreatedBy:     e.CreatedBy,
+		UpdatedBy:     e.UpdatedBy,
+	}
+	return list
+}
+
+func PpapMasterEntityToPpapMasterAPIModelResponse(e entity.PpapMaster) coreAPIModel.PpapMasterResponse {
+	list := coreAPIModel.PpapMasterResponse{
+
+		ID:          e.ID,
+		UUID:        e.UUID,
+		PpapNumber:  e.PpapNumber,
+		PpapPurpose: e.PpapPurpose,
+		Description: e.Description,
+		PpapLevelID: e.PpapLevelID,
+		PpapStatus:  e.PpapStatus,
+		Status:      e.Status,
+		CreatedBy:   e.CreatedBy,
+		UpdatedBy:   e.UpdatedBy,
+	}
+	return list
+}
+
 //-----==-----==DO NOT ADD CODE BELOW THIS LINE------
