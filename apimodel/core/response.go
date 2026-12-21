@@ -95,21 +95,6 @@ type BUListResponse struct {
 	BusinessUnits      []BUResponse `json:"businessUnits"`
 }
 
-type BusinessUnitResponse struct {
-	ID          int64  `json:"ID"`
-	PlantID     int64  `json:"plantID"`
-	BuCode      string `json:"buCode"`
-	BuName      string `json:"buName"`
-	Description string `json:"description"`
-	Status      string `json:"status"`
-}
-
-type BusinessUnitListResponse struct {
-	TotalRecords       int `json:"totalRecords"`
-	NoOfRecordsPerPage int `json:"noOfRecordsPerPage"`
-	BusinessUnit       []BusinessUnitResponse
-}
-
 type DepartmentResponse struct {
 	ID             int    `json:"ID"`
 	DepartmentName string `json:"departmentName"`

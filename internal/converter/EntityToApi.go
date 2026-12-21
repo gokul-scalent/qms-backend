@@ -81,19 +81,6 @@ func BUEntityToBUResponse(e entity.BusinessUnit) coreAPIModel.BUResponse {
 	}
 }
 
-func BusinessUnitEntityToBusinessUnitAPIModelResponse(e entity.BusinessUnit) coreAPIModel.BusinessUnitResponse {
-	list := coreAPIModel.BusinessUnitResponse{
-
-		ID:          e.ID,
-		PlantID:     e.PlantID,
-		BuCode:      e.Code,
-		BuName:      e.Name,
-		Description: e.Description,
-		Status:      e.Status,
-	}
-	return list
-}
-
 func DepartmentEntityToDepartmentAPIModelResponse(e entity.Department) coreAPIModel.DepartmentResponse {
 	list := coreAPIModel.DepartmentResponse{
 
