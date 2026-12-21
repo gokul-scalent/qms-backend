@@ -10,13 +10,17 @@ import (
 )
 
 type CoreHandlerRegistryOptions struct {
-	Config       *server.Config
-	Middleware   middleware.Middleware
-	HomeService  coreService.HomeService
-	UserService  coreService.UserService
-	RolesService coreService.RolesService
-	PlantService coreService.PlantService
-	BUService    coreService.BUService
+	Config                        *server.Config
+	Middleware                    middleware.Middleware
+	HomeService                   coreService.HomeService
+	UserService                   coreService.UserService
+	RolesService                  coreService.RolesService
+	PlantService                  coreService.PlantService
+	BUService                     coreService.BUService
+	DepartmentService             coreService.DepartmentService
+	DocumentCategoryMasterService coreService.DocumentCategoryMasterService
+	ManufacturingLineService      coreService.ManufacturingLineService
+	ProductService                coreService.ProductService
 }
 
 type CoreHandlerRegistry struct {
@@ -79,6 +83,34 @@ func (h CoreHandlerRegistry) registerRoutes() (*gin.Engine, error) {
 	buRouter.GET("/:uuid", h.GetBUByUUIDHandler)
 	buRouter.PUT("/:uuid", h.UpdateBUHandler)
 	buRouter.DELETE("/:uuid", h.DeleteBUHandler)
+
+	departmentRouter := coreRouter.Group("/department")
+	departmentRouter.POST("/", h.CreateDepartmentHandler)
+	departmentRouter.PATCH("/:id", h.PartialUpdateDepartmentHandler)
+	departmentRouter.DELETE("/:id", h.DeleteDepartmentHandler)
+	departmentRouter.GET("/:id", h.GetDepartmentbyIDHandler)
+	departmentRouter.GET("/list", h.ListDepartmentHandler)
+
+	documentCategoryMasterRouter := coreRouter.Group("/document-category-master")
+	documentCategoryMasterRouter.POST("/", h.CreateDocumentCategoryMasterHandler)
+	documentCategoryMasterRouter.PATCH("/:id", h.PartialUpdateDocumentCategoryMasterHandler)
+	documentCategoryMasterRouter.DELETE("/:id", h.DeleteDocumentCategoryMasterHandler)
+	documentCategoryMasterRouter.GET("/:id", h.GetDocumentCategoryMasterbyIDHandler)
+	documentCategoryMasterRouter.GET("/list", h.ListDocumentCategoryMasterHandler)
+
+	manufacturingLineRouter := coreRouter.Group("/manufacturing-line")
+	manufacturingLineRouter.POST("/", h.CreateManufacturingLineHandler)
+	manufacturingLineRouter.PATCH("/:id", h.PartialUpdateManufacturingLineHandler)
+	manufacturingLineRouter.DELETE("/:id", h.DeleteManufacturingLineHandler)
+	manufacturingLineRouter.GET("/:id", h.GetManufacturingLinebyIDHandler)
+	manufacturingLineRouter.GET("/list", h.ListManufacturingLineHandler)
+
+	productRouter := coreRouter.Group("/product")
+	productRouter.POST("/", h.CreateProductHandler)
+	productRouter.PATCH("/:id", h.PartialUpdateProductHandler)
+	productRouter.DELETE("/:id", h.DeleteProductHandler)
+	productRouter.GET("/:id", h.GetProductbyIDHandler)
+	productRouter.GET("/list", h.ListProductHandler)
 
 	//-----==-----==DO NOT ADD CODE BELOW THIS LINE------
 	return router, nil

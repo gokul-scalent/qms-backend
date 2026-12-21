@@ -61,7 +61,31 @@ var CoreModuleSet = wire.NewSet(
 	service.NewBUServiceImpl,
 	wire.Bind(new(service.BUService), new(*service.BUServiceImpl)),
 
-	//-----==-----==DO NOT ADD CODE BELOW THIS LINE------
+	repo.NewDepartmentRepoImpl,
+	wire.Bind(new(service.DepartmentRepo), new(*repo.DepartmentRepoImpl)),
+
+	service.NewDepartmentServiceImpl,
+	wire.Bind(new(service.DepartmentService), new(*service.DepartmentServiceImpl)),
+
+	repo.NewDocumentCategoryMasterRepoImpl,
+	wire.Bind(new(service.DocumentCategoryMasterRepo), new(*repo.DocumentCategoryMasterRepoImpl)),
+
+	service.NewDocumentCategoryMasterServiceImpl,
+	wire.Bind(new(service.DocumentCategoryMasterService), new(*service.DocumentCategoryMasterServiceImpl)),
+
+	repo.NewManufacturingLineRepoImpl,
+	wire.Bind(new(service.ManufacturingLineRepo), new(*repo.ManufacturingLineRepoImpl)),
+
+	service.NewManufacturingLineServiceImpl,
+	wire.Bind(new(service.ManufacturingLineService), new(*service.ManufacturingLineServiceImpl)),
+
+	repo.NewProductRepoImpl,
+	wire.Bind(new(service.ProductRepo), new(*repo.ProductRepoImpl)),
+
+	service.NewProductServiceImpl,
+	wire.Bind(new(service.ProductService), new(*service.ProductServiceImpl)),
+
+// -----==-----==DO NOT ADD CODE BELOW THIS LINE------
 )
 
 func initServer(config *CoreConfig) (*web.CoreHandlerRegistry, error) {

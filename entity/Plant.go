@@ -5,7 +5,7 @@ import "time"
 // Plant is the domain representation of a plant. ID is the public identifier.
 // The country, state and city names are filled when a plant is read.
 type Plant struct {
-	ID           int64
+	ID           int
 	PlantName    string
 	AddressLine1 string
 	AddressLine2 string

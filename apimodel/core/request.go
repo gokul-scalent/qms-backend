@@ -74,4 +74,58 @@ type BURequest struct {
 	Status      string `json:"status" binding:"omitempty,oneof=ACTIVE INACTIVE"`
 }
 
+type Department struct {
+	DepartmentName string `json:"departmentName" binding:"required"`
+	Status         string `json:"status" binding:"required"`
+}
+
+type UpdateDepartmentRequest struct {
+	DepartmentName string `json:"departmentName" binding:"omitempty"`
+	Status         string `json:"status" binding:"omitempty"`
+}
+
+type DocumentCategoryMaster struct {
+	Level        string `json:"level" binding:"required"`
+	CategoryName string `json:"categoryName" binding:"required"`
+	Status       string `json:"status" binding:"required"`
+}
+
+type UpdateDocumentCategoryMasterRequest struct {
+	Level        string `json:"level" binding:"omitempty"`
+	CategoryName string `json:"categoryName" binding:"omitempty"`
+	Status       string `json:"status" binding:"omitempty"`
+}
+
+type ManufacturingLine struct {
+	Name   string `json:"name" binding:"required"`
+	Status string `json:"status" binding:"required"`
+}
+
+type UpdateManufacturingLineRequest struct {
+	Name   string `json:"name" binding:"omitempty"`
+	Status string `json:"status" binding:"omitempty"`
+}
+
+type Product struct {
+	PlantID            int    `json:"plantID" binding:"required"`
+	BuID               int    `json:"buID" binding:"required"`
+	ProductName        string `json:"productName" binding:"required"`
+	ProductSerialNo    string `json:"productSerialNo" binding:"omitempty"`
+	PartNo             string `json:"partNo" binding:"omitempty"`
+	ProductDescription string `json:"productDescription" binding:"omitempty"`
+	Status             string `json:"status" binding:"required"`
+	BatchNo            string `json:"batchNo" binding:"omitempty"`
+}
+
+type UpdateProductRequest struct {
+	PlantID            int    `json:"plantID" binding:"omitempty"`
+	BuID               int    `json:"buID" binding:"omitempty"`
+	ProductName        string `json:"productName" binding:"omitempty"`
+	ProductSerialNo    string `json:"productSerialNo" binding:"omitempty"`
+	PartNo             string `json:"partNo" binding:"omitempty"`
+	ProductDescription string `json:"productDescription" binding:"omitempty"`
+	Status             string `json:"status" binding:"omitempty"`
+	BatchNo            string `json:"batchNo" binding:"omitempty"`
+}
+
 //-----==-----==DO NOT ADD CODE BELOW THIS LINE------

@@ -150,4 +150,102 @@ func BUAPIToBUEntity(request *coreAPIModel.BURequest) entity.BusinessUnit {
 	}
 }
 
+func DepartmentAPIToDepartmentEntity(request *coreAPIModel.Department) entity.Department {
+	e := entity.Department{
+
+		// UUID:           request.UUID,
+		DepartmentName: request.DepartmentName,
+		Status:         request.Status,
+	}
+
+	return e
+}
+func UpdateDepartmentAPIRequestToDepartmentEntity(request *coreAPIModel.UpdateDepartmentRequest) entity.Department {
+	e := entity.Department{
+
+		// UUID:           request.UUID,
+		DepartmentName: request.DepartmentName,
+		Status:         request.Status,
+	}
+
+	return e
+}
+
+func DocumentCategoryMasterAPIToDocumentCategoryMasterEntity(request *coreAPIModel.DocumentCategoryMaster) entity.DocumentCategoryMaster {
+	e := entity.DocumentCategoryMaster{
+
+		// UUID:         request.UUID,
+		Level:        request.Level,
+		CategoryName: request.CategoryName,
+		Status:       request.Status,
+	}
+
+	return e
+}
+func UpdateDocumentCategoryMasterAPIRequestToDocumentCategoryMasterEntity(request *coreAPIModel.UpdateDocumentCategoryMasterRequest) entity.DocumentCategoryMaster {
+	e := entity.DocumentCategoryMaster{
+
+		// UUID:         request.UUID,
+		Level:        request.Level,
+		CategoryName: request.CategoryName,
+		Status:       request.Status,
+	}
+
+	return e
+}
+
+func ManufacturingLineAPIToManufacturingLineEntity(request *coreAPIModel.ManufacturingLine) entity.ManufacturingLine {
+	e := entity.ManufacturingLine{
+
+		// UUID:   request.UUID,
+		Name:   request.Name,
+		Status: request.Status,
+	}
+
+	return e
+}
+func UpdateManufacturingLineAPIRequestToManufacturingLineEntity(request *coreAPIModel.UpdateManufacturingLineRequest) entity.ManufacturingLine {
+	e := entity.ManufacturingLine{
+
+		// UUID:   request.UUID,
+		Name:   request.Name,
+		Status: request.Status,
+	}
+
+	return e
+}
+
+func ProductAPIToProductEntity(request *coreAPIModel.Product) entity.Product {
+	e := entity.Product{
+
+		// UUID:               request.UUID,
+		Plant:              entity.Plant{ID: request.PlantID},
+		BuID:               request.BuID,
+		ProductName:        request.ProductName,
+		ProductSerialNo:    request.ProductSerialNo,
+		PartNo:             request.PartNo,
+		ProductDescription: request.ProductDescription,
+		Status:             request.Status,
+		BatchNo:            request.BatchNo,
+	}
+
+	return e
+}
+func UpdateProductAPIRequestToProductEntity(request *coreAPIModel.UpdateProductRequest) entity.Product {
+	e := entity.Product{
+
+		// UUID:               request.UUID,
+		Plant:              entity.Plant{ID: request.PlantID},
+		BuID:               request.BuID,
+		ProductName:        request.ProductName,
+		ProductSerialNo:    request.ProductSerialNo,
+		PartNo:             request.PartNo,
+		ProductDescription: request.ProductDescription,
+		Status:             request.Status,
+		BatchNo:            request.BatchNo,
+	}
+
+	return e
+}
+
 //-----==-----==DO NOT ADD CODE BELOW THIS LINE------

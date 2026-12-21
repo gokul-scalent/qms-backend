@@ -81,4 +81,55 @@ func BUEntityToBUResponse(e entity.BusinessUnit) coreAPIModel.BUResponse {
 	}
 }
 
+func DepartmentEntityToDepartmentAPIModelResponse(e entity.Department) coreAPIModel.DepartmentResponse {
+	list := coreAPIModel.DepartmentResponse{
+
+		ID:             e.ID,
+		UUID:           e.UUID,
+		DepartmentName: e.DepartmentName,
+		Status:         e.Status,
+	}
+	return list
+}
+
+func DocumentCategoryMasterEntityToDocumentCategoryMasterAPIModelResponse(e entity.DocumentCategoryMaster) coreAPIModel.DocumentCategoryMasterResponse {
+	list := coreAPIModel.DocumentCategoryMasterResponse{
+
+		ID:           e.ID,
+		UUID:         e.UUID,
+		Level:        e.Level,
+		CategoryName: e.CategoryName,
+		Status:       e.Status,
+	}
+	return list
+}
+
+func ManufacturingLineEntityToManufacturingLineAPIModelResponse(e entity.ManufacturingLine) coreAPIModel.ManufacturingLineResponse {
+	list := coreAPIModel.ManufacturingLineResponse{
+
+		ID:     e.ID,
+		UUID:   e.UUID,
+		Name:   e.Name,
+		Status: e.Status,
+	}
+	return list
+}
+
+func ProductEntityToProductAPIModelResponse(e entity.Product) coreAPIModel.ProductResponse {
+	list := coreAPIModel.ProductResponse{
+
+		ID:                 e.ID,
+		UUID:               e.UUID,
+		PlantID:            e.Plant.ID,
+		BuID:               e.BuID,
+		ProductName:        e.ProductName,
+		ProductSerialNo:    e.ProductSerialNo,
+		PartNo:             e.PartNo,
+		ProductDescription: e.ProductDescription,
+		Status:             e.Status,
+		BatchNo:            e.BatchNo,
+	}
+	return list
+}
+
 //-----==-----==DO NOT ADD CODE BELOW THIS LINE------

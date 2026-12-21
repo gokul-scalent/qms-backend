@@ -52,7 +52,7 @@ type ImportUsersResponse struct {
 
 // PlantResponse is the API representation of a plant. UpdatedAt is null until the plant is updated.
 type PlantResponse struct {
-	ID           int64      `json:"id"`
+	ID           int        `json:"id"`
 	PlantName    string     `json:"plantName"`
 	AddressLine1 string     `json:"addressLine1"`
 	AddressLine2 string     `json:"addressLine2"`
@@ -93,6 +93,65 @@ type BUListResponse struct {
 	TotalRecords       int          `json:"totalRecords"`
 	NoOfRecordsPerPage int          `json:"noOfRecordsPerPage"`
 	BusinessUnits      []BUResponse `json:"businessUnits"`
+}
+
+type DepartmentResponse struct {
+	ID             int    `json:"-"`
+	UUID           string `json:"uUID"`
+	DepartmentName string `json:"departmentName"`
+	Status         string `json:"status"`
+}
+
+type DepartmentListResponse struct {
+	TotalRecords       int `json:"totalRecords"`
+	NoOfRecordsPerPage int `json:"noOfRecordsPerPage"`
+	Department         []DepartmentResponse
+}
+
+type DocumentCategoryMasterResponse struct {
+	ID           int    `json:"-"`
+	UUID         string `json:"uUID"`
+	Level        string `json:"level"`
+	CategoryName string `json:"categoryName"`
+	Status       string `json:"status"`
+}
+
+type DocumentCategoryMasterListResponse struct {
+	TotalRecords           int `json:"totalRecords"`
+	NoOfRecordsPerPage     int `json:"noOfRecordsPerPage"`
+	DocumentCategoryMaster []DocumentCategoryMasterResponse
+}
+
+type ManufacturingLineResponse struct {
+	ID     int    `json:"-"`
+	UUID   string `json:"uUID"`
+	Name   string `json:"name"`
+	Status string `json:"status"`
+}
+
+type ManufacturingLineListResponse struct {
+	TotalRecords       int `json:"totalRecords"`
+	NoOfRecordsPerPage int `json:"noOfRecordsPerPage"`
+	ManufacturingLine  []ManufacturingLineResponse
+}
+
+type ProductResponse struct {
+	ID                 int    `json:"-"`
+	UUID               string `json:"uUID"`
+	PlantID            int    `json:"plantID"`
+	BuID               int    `json:"buID"`
+	ProductName        string `json:"productName"`
+	ProductSerialNo    string `json:"productSerialNo"`
+	PartNo             string `json:"partNo"`
+	ProductDescription string `json:"productDescription"`
+	Status             string `json:"status"`
+	BatchNo            string `json:"batchNo"`
+}
+
+type ProductListResponse struct {
+	TotalRecords       int `json:"totalRecords"`
+	NoOfRecordsPerPage int `json:"noOfRecordsPerPage"`
+	Product            []ProductResponse
 }
 
 //-----==-----==DO NOT ADD CODE BELOW THIS LINE------
