@@ -12,18 +12,28 @@ import (
 )
 
 type DepartmentServiceImpl struct {
-	departmentRepo DepartmentRepo
+	departmentRepo  DepartmentRepo
+	commonFunctions CommonFunctionRepo
 }
 
-func NewDepartmentServiceImpl(departmentRepo DepartmentRepo) (*DepartmentServiceImpl, error) {
+func NewDepartmentServiceImpl(departmentRepo DepartmentRepo, commonFunctions CommonFunctionRepo) (*DepartmentServiceImpl, error) {
 	return &DepartmentServiceImpl{
-		departmentRepo: departmentRepo,
+		departmentRepo:  departmentRepo,
+		commonFunctions: commonFunctions,
 	}, nil
 }
 
 func (s *DepartmentServiceImpl) CreateDepartment(ctx context.Context, department entity.Department) (int, errors.Response) {
 	reqID, _ := qmsContext.GetRequestIDFromContext(ctx)
 	log.Info("core>service>department: create department started", reqID)
+
+	deptUUID, err := s.commonFunctions.GenerateUUID(ctx, "departments")
+	if err != nil {
+		log.Error(err.Error(), reqID)
+		return 0, errors.ResponseInternalServerError("Unable to add department. Please try again later.")
+	}
+
+	department.UUID = deptUUID
 
 	departmentID, errResp := s.departmentRepo.CreateDepartment(ctx, department)
 	if errResp != nil {
@@ -49,9 +59,9 @@ func (s *DepartmentServiceImpl) PartialUpdateDepartment(ctx context.Context, dep
 	return nil
 }
 
-func (s *DepartmentServiceImpl) DeleteDepartment(ctx context.Context, departmentID int) errors.Response {
+func (s *DepartmentServiceImpl) DeleteDepartment(ctx context.Context, departmentID string) errors.Response {
 	reqID, _ := qmsContext.GetRequestIDFromContext(ctx)
-	log.Info("core>service>department: delete department started for department id "+strconv.Itoa(departmentID), reqID)
+	log.Info("core>service>department: delete department started for department id "+departmentID, reqID)
 
 	errResp := s.departmentRepo.DeleteDepartment(ctx, departmentID)
 	if errResp != nil {
@@ -59,13 +69,13 @@ func (s *DepartmentServiceImpl) DeleteDepartment(ctx context.Context, department
 		return errResp
 	}
 
-	log.Info("core>service>department: delete department completed for department id "+strconv.Itoa(departmentID), reqID)
+	log.Info("core>service>department: delete department completed for department id "+departmentID, reqID)
 	return nil
 }
 
-func (s *DepartmentServiceImpl) GetDepartmentbyID(ctx context.Context, departmentID int) (entity.Department, errors.Response) {
+func (s *DepartmentServiceImpl) GetDepartmentbyID(ctx context.Context, departmentID string) (entity.Department, errors.Response) {
 	reqID, _ := qmsContext.GetRequestIDFromContext(ctx)
-	log.Info("core>service>department: get department started for department id "+strconv.Itoa(departmentID), reqID)
+	log.Info("core>service>department: get department started for department id "+departmentID, reqID)
 
 	department, errResp := s.departmentRepo.GetDepartmentbyID(ctx, departmentID)
 	if errResp != nil {
@@ -73,7 +83,7 @@ func (s *DepartmentServiceImpl) GetDepartmentbyID(ctx context.Context, departmen
 		return entity.Department{}, errResp
 	}
 
-	log.Info("core>service>department: department fetched successfully for department id "+strconv.Itoa(departmentID), reqID)
+	log.Info("core>service>department: department fetched successfully for department id "+departmentID, reqID)
 	return department, nil
 }
 

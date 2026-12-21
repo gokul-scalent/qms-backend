@@ -106,12 +106,12 @@ func (r *ProductRepoImpl) PartialUpdateProduct(ctx context.Context, product enti
 		args = append(args, product.Status)
 	}
 
-	args = append(args, product.ID)
+	args = append(args, product.UUID)
 
 	columnStr := strings.Join(columns, ", ")
 
 	if columnStr != "" {
-		query := "UPDATE products SET " + columnStr + " WHERE  id=?  AND products.deleted_at IS NULL"
+		query := "UPDATE products SET " + columnStr + " WHERE  uuid=?  AND products.deleted_at IS NULL"
 
 		_, err := r.db.Exec(query, args...)
 		if err != nil {
@@ -124,11 +124,11 @@ func (r *ProductRepoImpl) PartialUpdateProduct(ctx context.Context, product enti
 	return nil
 }
 
-func (r *ProductRepoImpl) DeleteProduct(ctx context.Context, productID int) errors.Response {
+func (r *ProductRepoImpl) DeleteProduct(ctx context.Context, productID string) errors.Response {
 	reqID, _ := qmsContext.GetRequestIDFromContext(ctx)
-	log.Info("core>repo>product: DeleteProduct started for product id "+strconv.Itoa(productID), reqID)
+	log.Info("core>repo>product: DeleteProduct started for product id "+productID, reqID)
 
-	query := "UPDATE products SET deleted_at = ? WHERE id = ?"
+	query := "UPDATE products SET deleted_at = ? WHERE uuid = ?"
 
 	_, err := r.db.Exec(query, time.Now(), productID)
 	if err != nil {
@@ -136,15 +136,15 @@ func (r *ProductRepoImpl) DeleteProduct(ctx context.Context, productID int) erro
 		return errors.ResponseInternalServerError(errors.INTERNAL_SERVER_ERROR)
 	}
 
-	log.Info("core>repo>product: DeleteProduct completed for product id "+strconv.Itoa(productID), reqID)
+	log.Info("core>repo>product: DeleteProduct completed for product id "+productID, reqID)
 	return nil
 }
 
-func (r *ProductRepoImpl) GetProductbyID(ctx context.Context, productID int) (entity.Product, errors.Response) {
+func (r *ProductRepoImpl) GetProductbyID(ctx context.Context, productID string) (entity.Product, errors.Response) {
 	reqID, _ := qmsContext.GetRequestIDFromContext(ctx)
-	log.Info("core>repo>product: GetProductbyID started for product id "+strconv.Itoa(productID), reqID)
+	log.Info("core>repo>product: GetProductbyID started for product id "+productID, reqID)
 
-	query := "SELECT * FROM products WHERE products.id=? AND products.deleted_at IS NULL"
+	query := "SELECT * FROM products WHERE products.uuid=? AND products.deleted_at IS NULL"
 
 	productModel := model.Product{}
 	productEntity := entity.Product{}
@@ -157,7 +157,7 @@ func (r *ProductRepoImpl) GetProductbyID(ctx context.Context, productID int) (en
 
 	productEntity = converter.ProductModelToProductEntity(productModel)
 
-	log.Info("core>repo>product: GetProductbyID completed for product id "+strconv.Itoa(productID), reqID)
+	log.Info("core>repo>product: GetProductbyID completed for product id "+productID, reqID)
 	return productEntity, nil
 }
 

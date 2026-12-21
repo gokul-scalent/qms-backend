@@ -81,17 +81,12 @@ func (r *DocumentCategoryMasterRepoImpl) PartialUpdateDocumentCategoryMaster(ctx
 		args = append(args, documentCategoryMaster.Status)
 	}
 
-	if documentCategoryMaster.UUID != "" {
-		columns = append(columns, "uuid=?")
-		args = append(args, documentCategoryMaster.UUID)
-	}
-
-	args = append(args, documentCategoryMaster.ID)
+	args = append(args, documentCategoryMaster.UUID)
 
 	columnStr := strings.Join(columns, ", ")
 
 	if columnStr != "" {
-		query := "UPDATE document_category_master SET " + columnStr + " WHERE  id=?  AND document_category_master.deleted_at IS NULL"
+		query := "UPDATE document_category_master SET " + columnStr + " WHERE  uuid=?  AND document_category_master.deleted_at IS NULL"
 
 		_, err := r.db.Exec(query, args...)
 		if err != nil {
@@ -104,11 +99,11 @@ func (r *DocumentCategoryMasterRepoImpl) PartialUpdateDocumentCategoryMaster(ctx
 	return nil
 }
 
-func (r *DocumentCategoryMasterRepoImpl) DeleteDocumentCategoryMaster(ctx context.Context, documentCategoryMasterID int) errors.Response {
+func (r *DocumentCategoryMasterRepoImpl) DeleteDocumentCategoryMaster(ctx context.Context, documentCategoryMasterID string) errors.Response {
 	reqID, _ := qmsContext.GetRequestIDFromContext(ctx)
-	log.Info("core>repo>documentCategoryMaster: DeleteDocumentCategoryMaster started for document category master id "+strconv.Itoa(documentCategoryMasterID), reqID)
+	log.Info("core>repo>documentCategoryMaster: DeleteDocumentCategoryMaster started for document category master id "+documentCategoryMasterID, reqID)
 
-	query := "UPDATE document_category_master SET deleted_at = ? WHERE id = ?"
+	query := "UPDATE document_category_master SET deleted_at = ? WHERE uuid = ?"
 
 	_, err := r.db.Exec(query, time.Now(), documentCategoryMasterID)
 	if err != nil {
@@ -116,15 +111,15 @@ func (r *DocumentCategoryMasterRepoImpl) DeleteDocumentCategoryMaster(ctx contex
 		return errors.ResponseInternalServerError(errors.INTERNAL_SERVER_ERROR)
 	}
 
-	log.Info("core>repo>documentCategoryMaster: DeleteDocumentCategoryMaster completed for document category master id "+strconv.Itoa(documentCategoryMasterID), reqID)
+	log.Info("core>repo>documentCategoryMaster: DeleteDocumentCategoryMaster completed for document category master id "+documentCategoryMasterID, reqID)
 	return nil
 }
 
-func (r *DocumentCategoryMasterRepoImpl) GetDocumentCategoryMasterbyID(ctx context.Context, documentCategoryMasterID int) (entity.DocumentCategoryMaster, errors.Response) {
+func (r *DocumentCategoryMasterRepoImpl) GetDocumentCategoryMasterbyID(ctx context.Context, documentCategoryMasterID string) (entity.DocumentCategoryMaster, errors.Response) {
 	reqID, _ := qmsContext.GetRequestIDFromContext(ctx)
-	log.Info("core>repo>documentCategoryMaster: GetDocumentCategoryMasterbyID started for document category master id "+strconv.Itoa(documentCategoryMasterID), reqID)
+	log.Info("core>repo>documentCategoryMaster: GetDocumentCategoryMasterbyID started for document category master id "+documentCategoryMasterID, reqID)
 
-	query := "SELECT * FROM document_category_master WHERE document_category_master.id=? AND document_category_master.deleted_at IS NULL"
+	query := "SELECT * FROM document_category_master WHERE document_category_master.uuid=? AND document_category_master.deleted_at IS NULL"
 
 	documentCategoryMasterModel := model.DocumentCategoryMaster{}
 	documentCategoryMasterEntity := entity.DocumentCategoryMaster{}
@@ -137,7 +132,7 @@ func (r *DocumentCategoryMasterRepoImpl) GetDocumentCategoryMasterbyID(ctx conte
 
 	documentCategoryMasterEntity = converter.DocumentCategoryMasterModelToDocumentCategoryMasterEntity(documentCategoryMasterModel)
 
-	log.Info("core>repo>documentCategoryMaster: GetDocumentCategoryMasterbyID completed for document category master id "+strconv.Itoa(documentCategoryMasterID), reqID)
+	log.Info("core>repo>documentCategoryMaster: GetDocumentCategoryMasterbyID completed for document category master id "+documentCategoryMasterID, reqID)
 	return documentCategoryMasterEntity, nil
 }
 

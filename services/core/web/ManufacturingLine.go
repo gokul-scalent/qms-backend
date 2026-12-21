@@ -2,6 +2,10 @@ package web
 
 import (
 	"encoding/json"
+	"net/http"
+	"strconv"
+	"strings"
+
 	"github.com/gin-gonic/gin"
 	"github.com/scalent.io/qms-backend/apimodel"
 	coreAPIModel "github.com/scalent.io/qms-backend/apimodel/core"
@@ -12,9 +16,6 @@ import (
 	"github.com/scalent.io/qms-backend/pkg/log"
 	httpUtils "github.com/scalent.io/qms-backend/pkg/utils"
 	"github.com/scalent.io/qms-backend/pkg/validation"
-	"net/http"
-	"strconv"
-	"strings"
 )
 
 func (h CoreHandlerRegistry) CreateManufacturingLineHandler(c *gin.Context) {
@@ -49,8 +50,7 @@ func (h CoreHandlerRegistry) PartialUpdateManufacturingLineHandler(c *gin.Contex
 	manufacturingLineIDStr := c.Param("id")
 	manufacturingLineIDStr = strings.TrimSpace(manufacturingLineIDStr)
 
-	manufacturingLineID, err := strconv.Atoi(manufacturingLineIDStr)
-	if err != nil {
+	if manufacturingLineIDStr == "" {
 		log.Error("invalid manufacturingLine id", reqID)
 		httpUtils.ErrorResponse(c, errors.ResponseBadRequestError("invalid manufacturingLine id"), nil)
 		return
@@ -67,7 +67,7 @@ func (h CoreHandlerRegistry) PartialUpdateManufacturingLineHandler(c *gin.Contex
 	}
 
 	manufacturingLineEntity := converter.UpdateManufacturingLineAPIRequestToManufacturingLineEntity(manufacturingLineRequest)
-	manufacturingLineEntity.ID = manufacturingLineID
+	manufacturingLineEntity.UUID = manufacturingLineIDStr
 
 	errResp := h.Options.ManufacturingLineService.PartialUpdateManufacturingLine(c.Request.Context(), manufacturingLineEntity)
 	if errResp != nil {
@@ -87,23 +87,22 @@ func (h CoreHandlerRegistry) DeleteManufacturingLineHandler(c *gin.Context) {
 	manufacturingLineIDstr := c.Param("id")
 	manufacturingLineIDstr = strings.TrimSpace(manufacturingLineIDstr)
 
-	manufacturingLineID, err := strconv.Atoi(manufacturingLineIDstr)
-	if err != nil {
+	if manufacturingLineIDstr == "" {
 		log.Error("invalid manufacturingLine id", reqID)
 		httpUtils.ErrorResponse(c, errors.ResponseBadRequestError("invalid manufacturingLine id"), nil)
 		return
 	}
 
-	log.Info("core>web>manufacturingLine: delete manufacturing line started for manufacturing line id "+strconv.Itoa(manufacturingLineID), reqID)
+	log.Info("core>web>manufacturingLine: delete manufacturing line started for manufacturing line id "+manufacturingLineIDstr, reqID)
 
-	errResp := h.Options.ManufacturingLineService.DeleteManufacturingLine(c.Request.Context(), manufacturingLineID)
+	errResp := h.Options.ManufacturingLineService.DeleteManufacturingLine(c.Request.Context(), manufacturingLineIDstr)
 	if errResp != nil {
 		log.Error(errResp.Error(), reqID)
 		httpUtils.ErrorResponse(c, errResp, nil)
 		return
 	}
 
-	log.Info("core>web>manufacturingLine: delete manufacturing line completed for manufacturing line id "+strconv.Itoa(manufacturingLineID), reqID)
+	log.Info("core>web>manufacturingLine: delete manufacturing line completed for manufacturing line id "+manufacturingLineIDstr, reqID)
 	httpUtils.DataResponse(c, http.StatusOK, "manufacturing line deleted successfully", nil)
 }
 
@@ -114,8 +113,7 @@ func (h CoreHandlerRegistry) GetManufacturingLinebyIDHandler(c *gin.Context) {
 	manufacturingLineIDstr := c.Param("id")
 	manufacturingLineIDstr = strings.TrimSpace(manufacturingLineIDstr)
 
-	manufacturingLineID, err := strconv.Atoi(manufacturingLineIDstr)
-	if err != nil {
+	if manufacturingLineIDstr == "" {
 		log.Error("invalid manufacturingLine id", reqID)
 		httpUtils.ErrorResponse(c, errors.ResponseBadRequestError("invalid manufacturingLine id"), nil)
 		return
@@ -123,7 +121,7 @@ func (h CoreHandlerRegistry) GetManufacturingLinebyIDHandler(c *gin.Context) {
 
 	log.Info("core>web>manufacturingLine:get manufacturing line started for manufacturing line id "+manufacturingLineIDstr, reqID)
 
-	manufacturingLine, errResp := h.Options.ManufacturingLineService.GetManufacturingLinebyID(c.Request.Context(), manufacturingLineID)
+	manufacturingLine, errResp := h.Options.ManufacturingLineService.GetManufacturingLinebyID(c.Request.Context(), manufacturingLineIDstr)
 	if errResp != nil {
 		log.Error(errResp.Error(), reqID)
 		httpUtils.ErrorResponse(c, errResp, nil)
@@ -132,7 +130,7 @@ func (h CoreHandlerRegistry) GetManufacturingLinebyIDHandler(c *gin.Context) {
 
 	manufacturingLineResponse := converter.ManufacturingLineEntityToManufacturingLineAPIModelResponse(manufacturingLine)
 
-	log.Info("core>web>manufacturingLine: manufacturing line fetched successfully for manufacturing line id "+strconv.Itoa(manufacturingLineID), reqID)
+	log.Info("core>web>manufacturingLine: manufacturing line fetched successfully for manufacturing line id "+manufacturingLineIDstr, reqID)
 	httpUtils.DataResponse(c, http.StatusOK, "manufacturing line fetched successfully", manufacturingLineResponse)
 }
 

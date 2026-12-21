@@ -2,6 +2,10 @@ package web
 
 import (
 	"encoding/json"
+	"net/http"
+	"strconv"
+	"strings"
+
 	"github.com/gin-gonic/gin"
 	"github.com/scalent.io/qms-backend/apimodel"
 	coreAPIModel "github.com/scalent.io/qms-backend/apimodel/core"
@@ -12,9 +16,6 @@ import (
 	"github.com/scalent.io/qms-backend/pkg/log"
 	httpUtils "github.com/scalent.io/qms-backend/pkg/utils"
 	"github.com/scalent.io/qms-backend/pkg/validation"
-	"net/http"
-	"strconv"
-	"strings"
 )
 
 func (h CoreHandlerRegistry) CreateDepartmentHandler(c *gin.Context) {
@@ -49,8 +50,7 @@ func (h CoreHandlerRegistry) PartialUpdateDepartmentHandler(c *gin.Context) {
 	departmentIDStr := c.Param("id")
 	departmentIDStr = strings.TrimSpace(departmentIDStr)
 
-	departmentID, err := strconv.Atoi(departmentIDStr)
-	if err != nil {
+	if departmentIDStr == "" {
 		log.Error("invalid department id", reqID)
 		httpUtils.ErrorResponse(c, errors.ResponseBadRequestError("invalid department id"), nil)
 		return
@@ -67,7 +67,7 @@ func (h CoreHandlerRegistry) PartialUpdateDepartmentHandler(c *gin.Context) {
 	}
 
 	departmentEntity := converter.UpdateDepartmentAPIRequestToDepartmentEntity(departmentRequest)
-	departmentEntity.ID = departmentID
+	departmentEntity.UUID = departmentIDStr
 
 	errResp := h.Options.DepartmentService.PartialUpdateDepartment(c.Request.Context(), departmentEntity)
 	if errResp != nil {
@@ -87,23 +87,22 @@ func (h CoreHandlerRegistry) DeleteDepartmentHandler(c *gin.Context) {
 	departmentIDstr := c.Param("id")
 	departmentIDstr = strings.TrimSpace(departmentIDstr)
 
-	departmentID, err := strconv.Atoi(departmentIDstr)
-	if err != nil {
+	if departmentIDstr == "" {
 		log.Error("invalid department id", reqID)
-		httpUtils.ErrorResponse(c, errors.ResponseBadRequestError("invalid department id"), nil)
+		httpUtils.ErrorResponse(c, errors.ResponseBadRequestError("Invalid department ID."), nil)
 		return
 	}
 
-	log.Info("core>web>department: delete department started for department id "+strconv.Itoa(departmentID), reqID)
+	log.Info("core>web>department: delete department started for department id "+departmentIDstr, reqID)
 
-	errResp := h.Options.DepartmentService.DeleteDepartment(c.Request.Context(), departmentID)
+	errResp := h.Options.DepartmentService.DeleteDepartment(c.Request.Context(), departmentIDstr)
 	if errResp != nil {
 		log.Error(errResp.Error(), reqID)
 		httpUtils.ErrorResponse(c, errResp, nil)
 		return
 	}
 
-	log.Info("core>web>department: delete department completed for department id "+strconv.Itoa(departmentID), reqID)
+	log.Info("core>web>department: delete department completed for department id "+departmentIDstr, reqID)
 	httpUtils.DataResponse(c, http.StatusOK, "department deleted successfully", nil)
 }
 
@@ -114,16 +113,15 @@ func (h CoreHandlerRegistry) GetDepartmentbyIDHandler(c *gin.Context) {
 	departmentIDstr := c.Param("id")
 	departmentIDstr = strings.TrimSpace(departmentIDstr)
 
-	departmentID, err := strconv.Atoi(departmentIDstr)
-	if err != nil {
+	if departmentIDstr == "" {
 		log.Error("invalid department id", reqID)
-		httpUtils.ErrorResponse(c, errors.ResponseBadRequestError("invalid department id"), nil)
+		httpUtils.ErrorResponse(c, errors.ResponseBadRequestError("Invalid department ID."), nil)
 		return
 	}
 
 	log.Info("core>web>department:get department started for department id "+departmentIDstr, reqID)
 
-	department, errResp := h.Options.DepartmentService.GetDepartmentbyID(c.Request.Context(), departmentID)
+	department, errResp := h.Options.DepartmentService.GetDepartmentbyID(c.Request.Context(), departmentIDstr)
 	if errResp != nil {
 		log.Error(errResp.Error(), reqID)
 		httpUtils.ErrorResponse(c, errResp, nil)
@@ -132,7 +130,7 @@ func (h CoreHandlerRegistry) GetDepartmentbyIDHandler(c *gin.Context) {
 
 	departmentResponse := converter.DepartmentEntityToDepartmentAPIModelResponse(department)
 
-	log.Info("core>web>department: department fetched successfully for department id "+strconv.Itoa(departmentID), reqID)
+	log.Info("core>web>department: department fetched successfully for department id "+departmentIDstr, reqID)
 	httpUtils.DataResponse(c, http.StatusOK, "department fetched successfully", departmentResponse)
 }
 

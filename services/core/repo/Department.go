@@ -75,17 +75,12 @@ func (r *DepartmentRepoImpl) PartialUpdateDepartment(ctx context.Context, depart
 		args = append(args, department.Status)
 	}
 
-	if department.UUID != "" {
-		columns = append(columns, "uuid=?")
-		args = append(args, department.UUID)
-	}
-
-	args = append(args, department.ID)
+	args = append(args, department.UUID)
 
 	columnStr := strings.Join(columns, ", ")
 
 	if columnStr != "" {
-		query := "UPDATE departments SET " + columnStr + " WHERE  id=?  AND departments.deleted_at IS NULL"
+		query := "UPDATE departments SET " + columnStr + " WHERE  uuid=?  AND departments.deleted_at IS NULL"
 
 		_, err := r.db.Exec(query, args...)
 		if err != nil {
@@ -98,11 +93,11 @@ func (r *DepartmentRepoImpl) PartialUpdateDepartment(ctx context.Context, depart
 	return nil
 }
 
-func (r *DepartmentRepoImpl) DeleteDepartment(ctx context.Context, departmentID int) errors.Response {
+func (r *DepartmentRepoImpl) DeleteDepartment(ctx context.Context, departmentID string) errors.Response {
 	reqID, _ := qmsContext.GetRequestIDFromContext(ctx)
-	log.Info("core>repo>department: DeleteDepartment started for department id "+strconv.Itoa(departmentID), reqID)
+	log.Info("core>repo>department: DeleteDepartment started for department id "+departmentID, reqID)
 
-	query := "UPDATE departments SET deleted_at = ? WHERE id = ?"
+	query := "UPDATE departments SET deleted_at = ? WHERE uuid = ?"
 
 	_, err := r.db.Exec(query, time.Now(), departmentID)
 	if err != nil {
@@ -110,15 +105,15 @@ func (r *DepartmentRepoImpl) DeleteDepartment(ctx context.Context, departmentID 
 		return errors.ResponseInternalServerError(errors.INTERNAL_SERVER_ERROR)
 	}
 
-	log.Info("core>repo>department: DeleteDepartment completed for department id "+strconv.Itoa(departmentID), reqID)
+	log.Info("core>repo>department: DeleteDepartment completed for department id "+departmentID, reqID)
 	return nil
 }
 
-func (r *DepartmentRepoImpl) GetDepartmentbyID(ctx context.Context, departmentID int) (entity.Department, errors.Response) {
+func (r *DepartmentRepoImpl) GetDepartmentbyID(ctx context.Context, departmentID string) (entity.Department, errors.Response) {
 	reqID, _ := qmsContext.GetRequestIDFromContext(ctx)
-	log.Info("core>repo>department: GetDepartmentbyID started for department id "+strconv.Itoa(departmentID), reqID)
+	log.Info("core>repo>department: GetDepartmentbyID started for department id "+departmentID, reqID)
 
-	query := "SELECT * FROM departments WHERE departments.id=? AND departments.deleted_at IS NULL"
+	query := "SELECT * FROM departments WHERE departments.uuid=? AND departments.deleted_at IS NULL"
 
 	departmentModel := model.Department{}
 	departmentEntity := entity.Department{}
@@ -131,7 +126,7 @@ func (r *DepartmentRepoImpl) GetDepartmentbyID(ctx context.Context, departmentID
 
 	departmentEntity = converter.DepartmentModelToDepartmentEntity(departmentModel)
 
-	log.Info("core>repo>department: GetDepartmentbyID completed for department id "+strconv.Itoa(departmentID), reqID)
+	log.Info("core>repo>department: GetDepartmentbyID completed for department id "+departmentID, reqID)
 	return departmentEntity, nil
 }
 

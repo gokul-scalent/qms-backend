@@ -50,8 +50,7 @@ func (h CoreHandlerRegistry) PartialUpdateProductHandler(c *gin.Context) {
 	productIDStr := c.Param("id")
 	productIDStr = strings.TrimSpace(productIDStr)
 
-	productID, err := strconv.Atoi(productIDStr)
-	if err != nil {
+	if productIDStr == "" {
 		log.Error("invalid product id", reqID)
 		httpUtils.ErrorResponse(c, errors.ResponseBadRequestError("invalid product id"), nil)
 		return
@@ -68,7 +67,7 @@ func (h CoreHandlerRegistry) PartialUpdateProductHandler(c *gin.Context) {
 	}
 
 	productEntity := converter.UpdateProductAPIRequestToProductEntity(productRequest)
-	productEntity.ID = productID
+	productEntity.UUID = productIDStr
 
 	errResp := h.Options.ProductService.PartialUpdateProduct(c.Request.Context(), productEntity)
 	if errResp != nil {
@@ -88,23 +87,22 @@ func (h CoreHandlerRegistry) DeleteProductHandler(c *gin.Context) {
 	productIDstr := c.Param("id")
 	productIDstr = strings.TrimSpace(productIDstr)
 
-	productID, err := strconv.Atoi(productIDstr)
-	if err != nil {
+	if productIDstr == "" {
 		log.Error("invalid product id", reqID)
 		httpUtils.ErrorResponse(c, errors.ResponseBadRequestError("invalid product id"), nil)
 		return
 	}
 
-	log.Info("core>web>product: delete product started for product id "+strconv.Itoa(productID), reqID)
+	log.Info("core>web>product: delete product started for product id "+productIDstr, reqID)
 
-	errResp := h.Options.ProductService.DeleteProduct(c.Request.Context(), productID)
+	errResp := h.Options.ProductService.DeleteProduct(c.Request.Context(), productIDstr)
 	if errResp != nil {
 		log.Error(errResp.Error(), reqID)
 		httpUtils.ErrorResponse(c, errResp, nil)
 		return
 	}
 
-	log.Info("core>web>product: delete product completed for product id "+strconv.Itoa(productID), reqID)
+	log.Info("core>web>product: delete product completed for product id "+productIDstr, reqID)
 	httpUtils.DataResponse(c, http.StatusOK, "product deleted successfully", nil)
 }
 
@@ -115,8 +113,7 @@ func (h CoreHandlerRegistry) GetProductbyIDHandler(c *gin.Context) {
 	productIDstr := c.Param("id")
 	productIDstr = strings.TrimSpace(productIDstr)
 
-	productID, err := strconv.Atoi(productIDstr)
-	if err != nil {
+	if productIDstr == "" {
 		log.Error("invalid product id", reqID)
 		httpUtils.ErrorResponse(c, errors.ResponseBadRequestError("invalid product id"), nil)
 		return
@@ -124,7 +121,7 @@ func (h CoreHandlerRegistry) GetProductbyIDHandler(c *gin.Context) {
 
 	log.Info("core>web>product:get product started for product id "+productIDstr, reqID)
 
-	product, errResp := h.Options.ProductService.GetProductbyID(c.Request.Context(), productID)
+	product, errResp := h.Options.ProductService.GetProductbyID(c.Request.Context(), productIDstr)
 	if errResp != nil {
 		log.Error(errResp.Error(), reqID)
 		httpUtils.ErrorResponse(c, errResp, nil)
@@ -133,7 +130,7 @@ func (h CoreHandlerRegistry) GetProductbyIDHandler(c *gin.Context) {
 
 	productResponse := converter.ProductEntityToProductAPIModelResponse(product)
 
-	log.Info("core>web>product: product fetched successfully for product id "+strconv.Itoa(productID), reqID)
+	log.Info("core>web>product: product fetched successfully for product id "+productIDstr, reqID)
 	httpUtils.DataResponse(c, http.StatusOK, "product fetched successfully", productResponse)
 }
 
