@@ -5,26 +5,29 @@ import (
 	"time"
 )
 
+// BusinessUnit is a row of the business_units table, joined with plants
+// for the public plant identifiers (plant_uuid, plant_code, plant_name).
 type BusinessUnit struct {
 	ID          int64          `db:"id"`
+	UUID        string         `db:"uuid"`
 	PlantID     int64          `db:"plant_id"`
-	BuCode      string         `db:"bu_code"`
-	BuName      string         `db:"bu_name"`
+	Code        string         `db:"code"`
+	Name        string         `db:"name"`
 	Description sql.NullString `db:"description"`
 	Status      string         `db:"status"`
 	CreatedAt   time.Time      `db:"created_at"`
-	UpdatedAt   sql.NullTime   `db:"updated_at"`
+	UpdatedAt   time.Time      `db:"updated_at"`
 	DeletedAt   sql.NullTime   `db:"deleted_at"`
+	PlantUUID   string         `db:"plant_uuid"`
+	PlantCode   string         `db:"plant_code"`
+	PlantName   string         `db:"plant_name"`
 }
 
-var BusinessUnitModelMap = map[string]FieldStruct{
-	"ID":          {MySQLDatatype: "int", FieldName: "id"},
-	"PlantID":     {MySQLDatatype: "int", FieldName: "plant_id"},
-	"BuCode":      {MySQLDatatype: "varchar", FieldName: "bu_code"},
-	"BuName":      {MySQLDatatype: "varchar", FieldName: "bu_name"},
-	"Description": {MySQLDatatype: "text", FieldName: "description"},
-	"Status":      {MySQLDatatype: "enum", FieldName: "status"},
-	"CreatedAt":   {MySQLDatatype: "datetime", FieldName: "created_at"},
-	"UpdatedAt":   {MySQLDatatype: "datetime", FieldName: "updated_at"},
-	"DeletedAt":   {MySQLDatatype: "datetime", FieldName: "deleted_at"},
+// BUModelMap is the whitelist of fields clients may filter and sort on.
+// FieldName values are column-qualified because every list query joins plants.
+var BUModelMap = map[string]FieldStruct{
+	"Code":      {MySQLDatatype: "varchar", FieldName: "bu.code"},
+	"Name":      {MySQLDatatype: "varchar", FieldName: "bu.name"},
+	"Status":    {MySQLDatatype: "varchar", FieldName: "bu.status"},
+	"CreatedAt": {MySQLDatatype: "timestamp", FieldName: "bu.created_at"},
 }

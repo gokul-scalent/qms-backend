@@ -55,11 +55,11 @@ var CoreModuleSet = wire.NewSet(
 	service.NewPlantServiceImpl,
 	wire.Bind(new(service.PlantService), new(*service.PlantServiceImpl)),
 
-	repo.NewBusinessUnitRepoImpl,
-	wire.Bind(new(service.BusinessUnitRepo), new(*repo.BusinessUnitRepoImpl)),
+	repo.NewBURepoImpl,
+	wire.Bind(new(service.BURepo), new(*repo.BURepoImpl)),
 
-	service.NewBusinessUnitServiceImpl,
-	wire.Bind(new(service.BusinessUnitService), new(*service.BusinessUnitServiceImpl)),
+	service.NewBUServiceImpl,
+	wire.Bind(new(service.BUService), new(*service.BUServiceImpl)),
 
 	repo.NewDepartmentRepoImpl,
 	wire.Bind(new(service.DepartmentRepo), new(*repo.DepartmentRepoImpl)),

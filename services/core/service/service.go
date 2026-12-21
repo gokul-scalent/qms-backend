@@ -3,8 +3,6 @@ package service
 import (
 	"context"
 
-	"github.com/scalent.io/qms-backend/apimodel"
-
 	"github.com/scalent.io/qms-backend/entity"
 	"github.com/scalent.io/qms-backend/entity/filters"
 
@@ -23,11 +21,20 @@ type HomeService interface {
 type UserService interface {
 	CreateUser(ctx context.Context, user entity.User) (int, errors.Response)
 	PartialUpdateUser(ctx context.Context, user entity.User) errors.Response
+	UpdateUser(ctx context.Context, user entity.User) errors.Response
+	DeleteUser(ctx context.Context, userID int) errors.Response
 	GetUserbyID(ctx context.Context, userID int) (entity.User, errors.Response)
-	ListUser(ctx context.Context, filter *filters.ListFilter) (int, []entity.User, errors.Response)
+	ListUser(ctx context.Context, filter *filters.ListFilter) (int, int, []entity.User, errors.Response)
+
+	ImportUsers(ctx context.Context, users []entity.User) (int, errors.Response)
 }
+
 type RolesService interface {
-	GetAllRoles(ctx context.Context) ([]apimodel.RoleResponse, errors.Response)
+	CreateRole(ctx context.Context, role entity.Role) (int, errors.Response)
+	PartialUpdateRole(ctx context.Context, role entity.Role) errors.Response
+	DeleteRole(ctx context.Context, roleID int) errors.Response
+	GetRolebyID(ctx context.Context, roleID int) (entity.Role, errors.Response)
+	ListRole(ctx context.Context, filter *filters.ListFilter) (int, []entity.Role, errors.Response)
 }
 
 // PlantService holds the Plant Master business rules. The public identifier is the numeric id.
@@ -39,12 +46,13 @@ type PlantService interface {
 	DeletePlant(ctx context.Context, id int64) errors.Response
 }
 
-type BusinessUnitService interface {
-	CreateBusinessUnit(ctx context.Context, businessUnit entity.BusinessUnit) (int, errors.Response)
-	PartialUpdateBusinessUnit(ctx context.Context, businessUnit entity.BusinessUnit) errors.Response
-	DeleteBusinessUnit(ctx context.Context, businessUnitID int) errors.Response
-	GetBusinessUnitbyID(ctx context.Context, businessUnitID int) (entity.BusinessUnit, errors.Response)
-	ListBusinessUnit(ctx context.Context, filter *filters.ListFilter) (int, []entity.BusinessUnit, errors.Response)
+// BUService holds the BU Master business rules. The public identifier is the uuid string.
+type BUService interface {
+	CreateBU(ctx context.Context, bu entity.BusinessUnit) (entity.BusinessUnit, errors.Response)
+	GetBUByUUID(ctx context.Context, uuid string) (entity.BusinessUnit, errors.Response)
+	ListBUs(ctx context.Context, filter *filters.ListFilter, plantUUID string) (int, []entity.BusinessUnit, errors.Response)
+	UpdateBU(ctx context.Context, uuid string, bu entity.BusinessUnit) (entity.BusinessUnit, errors.Response)
+	DeleteBU(ctx context.Context, uuid string) errors.Response
 }
 
 type DepartmentService interface {

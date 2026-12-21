@@ -44,36 +44,79 @@ func FilterAPIRequestToFilterEntity(request apimodel.ListFiltersRequest) filters
 	return filter
 }
 
-func UserAPIToUserEntity(request *coreAPIModel.User) entity.User {
-	e := entity.User{
+func buildUserRoles(roleID int, roleIDs []int64) []entity.Role {
+	roles := make([]entity.Role, 0, len(roleIDs)+1)
+	seen := make(map[int]bool, len(roleIDs)+1)
 
-		UUID:              request.UUID,
-		Email:             request.Email,
-		Password:          request.Password,
-		IsPasswordSet:     request.IsPasswordSet,
-		FirstName:         request.FirstName,
-		LastName:          request.LastName,
-		Status:            request.Status,
-		LastLoginAt:       request.LastLoginAt,
-		SessionToken:      request.SessionToken,
-		RegisteredFromUrl: request.RegisteredFromUrl,
+	add := func(id int) {
+		if id > 0 && !seen[id] {
+			seen[id] = true
+			roles = append(roles, entity.Role{ID: id})
+		}
+	}
+
+	add(roleID)
+
+	for _, id := range roleIDs {
+		add(int(id))
+	}
+
+	return roles
+}
+
+func UserAPIToUserEntity(request *coreAPIModel.User) entity.User {
+	return entity.User{
+		FirstName:        request.FirstName,
+		LastName:         request.LastName,
+		Mobile:           request.Mobile,
+		Email:            request.Email,
+		Password:         request.Password,
+		IsPasswordSet:    request.IsPasswordSet,
+		ProfileImagePath: request.ProfileImagePath,
+		Gender:           request.Gender,
+		Status:           request.Status,
+		Role:             buildUserRoles(request.RoleID, request.RoleIDs),
+		LastLoginAt:      request.LastLoginAt,
+		SessionToken:     request.SessionToken,
+		CreatedByID:      request.CreatedByID,
+	}
+}
+
+func UpdateUserAPIRequestToUserEntity(request *coreAPIModel.UpdateUserRequest) entity.User {
+	return entity.User{
+		FirstName:        request.FirstName,
+		LastName:         request.LastName,
+		Mobile:           request.Mobile,
+		Email:            request.Email,
+		Password:         request.Password,
+		IsPasswordSet:    request.IsPasswordSet,
+		ProfileImagePath: request.ProfileImagePath,
+		Gender:           request.Gender,
+		Status:           request.Status,
+		Role:             buildUserRoles(request.RoleID, request.RoleIDs),
+		LastLoginAt:      request.LastLoginAt,
+		SessionToken:     request.SessionToken,
+		CreatedByID:      request.CreatedByID,
+	}
+}
+
+func RoleAPIToRoleEntity(request *coreAPIModel.Role) entity.Role {
+	e := entity.Role{
+
+		Name:   request.Name,
+		Code:   request.Code,
+		Status: request.Status,
 	}
 
 	return e
 }
-func UpdateUserAPIRequestToUserEntity(request *coreAPIModel.UpdateUserRequest) entity.User {
-	e := entity.User{
 
-		UUID:              request.UUID,
-		Email:             request.Email,
-		Password:          request.Password,
-		IsPasswordSet:     request.IsPasswordSet,
-		FirstName:         request.FirstName,
-		LastName:          request.LastName,
-		Status:            request.Status,
-		LastLoginAt:       request.LastLoginAt,
-		SessionToken:      request.SessionToken,
-		RegisteredFromUrl: request.RegisteredFromUrl,
+func UpdateRoleAPIRequestToRoleEntity(request *coreAPIModel.UpdateRoleRequest) entity.Role {
+	e := entity.Role{
+
+		Name:   request.Name,
+		Code:   request.Code,
+		Status: request.Status,
 	}
 
 	return e
@@ -94,12 +137,25 @@ func PlantAPIToPlantEntity(request *coreAPIModel.PlantRequest) entity.Plant {
 	}
 }
 
-func BusinessUnitAPIToBusinessUnitEntity(request *coreAPIModel.BusinessUnit) entity.BusinessUnit {
+// BUAPIToBUEntity maps a BU request to a BusinessUnit entity, trimming
+// whitespace from the string fields. ID, UUID and PlantID are set by the
+// service, not the client.
+func BUAPIToBUEntity(request *coreAPIModel.BURequest) entity.BusinessUnit {
+	return entity.BusinessUnit{
+		PlantUUID:   strings.TrimSpace(request.PlantUUID),
+		Code:        strings.TrimSpace(request.Code),
+		Name:        strings.TrimSpace(request.Name),
+		Description: strings.TrimSpace(request.Description),
+		Status:      strings.TrimSpace(request.Status),
+	}
+}
+
+func BusinessUnitAPIToBusinessUnitEntity(request *coreAPIModel.BURequest) entity.BusinessUnit {
 	e := entity.BusinessUnit{
 
-		Plant:       entity.Plant{ID: request.PlantID},
-		BuCode:      request.BuCode,
-		BuName:      request.BuName,
+		PlantUUID:   strings.TrimSpace(request.PlantUUID),
+		Code:        request.Code,
+		Name:        request.Name,
 		Description: request.Description,
 		Status:      request.Status,
 	}
@@ -109,9 +165,9 @@ func BusinessUnitAPIToBusinessUnitEntity(request *coreAPIModel.BusinessUnit) ent
 func UpdateBusinessUnitAPIRequestToBusinessUnitEntity(request *coreAPIModel.UpdateBusinessUnitRequest) entity.BusinessUnit {
 	e := entity.BusinessUnit{
 
-		Plant:       entity.Plant{ID: request.PlantID},
-		BuCode:      request.BuCode,
-		BuName:      request.BuName,
+		PlantUUID:   strings.TrimSpace(request.PlantID),
+		Code:        request.BuCode,
+		Name:        request.BuName,
 		Description: request.Description,
 		Status:      request.Status,
 	}

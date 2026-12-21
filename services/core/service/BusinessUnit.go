@@ -2,91 +2,149 @@ package service
 
 import (
 	"context"
-	"strconv"
 
+	"github.com/google/uuid"
 	"github.com/scalent.io/qms-backend/entity"
 	"github.com/scalent.io/qms-backend/entity/filters"
-	falconContext "github.com/scalent.io/qms-backend/pkg/context"
+	projectContext "github.com/scalent.io/qms-backend/pkg/context"
 	"github.com/scalent.io/qms-backend/pkg/errors"
 	"github.com/scalent.io/qms-backend/pkg/log"
 )
 
-type BusinessUnitServiceImpl struct {
-	businessUnitRepo BusinessUnitRepo
+// BU_STATUS_ACTIVE is the status applied when a business unit is created
+// without one.
+const BU_STATUS_ACTIVE = "ACTIVE"
+
+// PLANT_NOT_FOUND_ERROR is the validation message returned when the plant
+// referenced by plantUuid does not exist (or is soft-deleted).
+const PLANT_NOT_FOUND_ERROR = "plant not found"
+
+type BUServiceImpl struct {
+	buRepo    BURepo
+	plantRepo PlantRepo
 }
 
-func NewBusinessUnitServiceImpl(businessUnitRepo BusinessUnitRepo) (*BusinessUnitServiceImpl, error) {
-	return &BusinessUnitServiceImpl{
-		businessUnitRepo: businessUnitRepo,
-	}, nil
+func NewBUServiceImpl(buRepo BURepo, plantRepo PlantRepo) (*BUServiceImpl, error) {
+	return &BUServiceImpl{buRepo: buRepo, plantRepo: plantRepo}, nil
 }
 
-func (s *BusinessUnitServiceImpl) CreateBusinessUnit(ctx context.Context, businessUnit entity.BusinessUnit) (int, errors.Response) {
-	reqID, _ := falconContext.GetRequestIDFromContext(ctx)
-	log.Info("core>service>businessUnit: create business unit started", reqID)
-
-	businessUnitID, errResp := s.businessUnitRepo.CreateBusinessUnit(ctx, businessUnit)
+// resolvePlant looks up the plant by its public uuid and returns the stored
+// plant. The repo 404 is remapped to a 400 validation error so the client
+// sees "plant not found" instead of a resource 404.
+func (s *BUServiceImpl) resolvePlant(ctx context.Context, plantUUID string) (entity.Plant, errors.Response) {
+	plant, errResp := s.plantRepo.GetPlantByUUID(ctx, plantUUID)
 	if errResp != nil {
-		log.Error(errResp.Error(), reqID)
-		return 0, errResp
+		return entity.Plant{}, errors.ResponseBadRequestError(PLANT_NOT_FOUND_ERROR)
 	}
-
-	log.Info("core>service>businessUnit: create business unit completed & business unit id is "+strconv.Itoa(businessUnitID), reqID)
-	return businessUnitID, nil
+	return plant, nil
 }
 
-func (s *BusinessUnitServiceImpl) PartialUpdateBusinessUnit(ctx context.Context, businessUnit entity.BusinessUnit) errors.Response {
-	reqID, _ := falconContext.GetRequestIDFromContext(ctx)
-	log.Info("core>service>businessUnit: partila update business unit started for business unit id "+strconv.FormatInt(businessUnit.ID, 10), reqID)
+// CreateBU assigns a UUID, defaults the status to ACTIVE, resolves the plant
+// and stores the business unit, returning the stored row.
+func (s *BUServiceImpl) CreateBU(ctx context.Context, bu entity.BusinessUnit) (entity.BusinessUnit, errors.Response) {
+	reqID, _ := projectContext.GetRequestIDFromContext(ctx)
+	log.Info("core>service>bu: create bu started", reqID)
 
-	errResp := s.businessUnitRepo.PartialUpdateBusinessUnit(ctx, businessUnit)
-	if errResp != nil {
-		log.Error(errResp.Error(), reqID)
-		return errResp
-	}
-
-	log.Info("core>service>businessUnit: update business unit completed for business unit id "+strconv.FormatInt(businessUnit.ID, 10), reqID)
-	return nil
-}
-
-func (s *BusinessUnitServiceImpl) DeleteBusinessUnit(ctx context.Context, businessUnitID int) errors.Response {
-	reqID, _ := falconContext.GetRequestIDFromContext(ctx)
-	log.Info("core>service>businessUnit: delete business unit started for business unit id "+strconv.Itoa(businessUnitID), reqID)
-
-	errResp := s.businessUnitRepo.DeleteBusinessUnit(ctx, businessUnitID)
-	if errResp != nil {
-		log.Error(errResp.Error(), reqID)
-		return errResp
-	}
-
-	log.Info("core>service>businessUnit: delete business unit completed for business unit id "+strconv.Itoa(businessUnitID), reqID)
-	return nil
-}
-
-func (s *BusinessUnitServiceImpl) GetBusinessUnitbyID(ctx context.Context, businessUnitID int) (entity.BusinessUnit, errors.Response) {
-	reqID, _ := falconContext.GetRequestIDFromContext(ctx)
-	log.Info("core>service>businessUnit: get business unit started for business unit id "+strconv.Itoa(businessUnitID), reqID)
-
-	businessUnit, errResp := s.businessUnitRepo.GetBusinessUnitbyID(ctx, businessUnitID)
+	plant, errResp := s.resolvePlant(ctx, bu.PlantUUID)
 	if errResp != nil {
 		log.Error(errResp.Error(), reqID)
 		return entity.BusinessUnit{}, errResp
 	}
 
-	log.Info("core>service>businessUnit: business unit fetched successfully for business unit id "+strconv.Itoa(businessUnitID), reqID)
-	return businessUnit, nil
+	bu.UUID = uuid.NewString()
+	bu.PlantID = plant.ID
+	if bu.Status == "" {
+		bu.Status = BU_STATUS_ACTIVE
+	}
+
+	buUUID, errResp := s.buRepo.CreateBU(ctx, bu)
+	if errResp != nil {
+		log.Error(errResp.Error(), reqID)
+		return entity.BusinessUnit{}, errResp
+	}
+
+	stored, errResp := s.buRepo.GetBUByUUID(ctx, buUUID)
+	if errResp != nil {
+		log.Error(errResp.Error(), reqID)
+		return entity.BusinessUnit{}, errResp
+	}
+
+	log.Info("core>service>bu: create bu completed", reqID)
+	return stored, nil
 }
 
-func (s *BusinessUnitServiceImpl) ListBusinessUnit(ctx context.Context, filter *filters.ListFilter) (int, []entity.BusinessUnit, errors.Response) {
-	reqID, _ := falconContext.GetRequestIDFromContext(ctx)
-	log.Info("core>service>businessUnit: business unit list started", reqID)
+func (s *BUServiceImpl) GetBUByUUID(ctx context.Context, buUUID string) (entity.BusinessUnit, errors.Response) {
+	reqID, _ := projectContext.GetRequestIDFromContext(ctx)
+	log.Info("core>service>bu: get bu started", reqID)
 
-	totalRecords, businessUnitsEntity, errResp := s.businessUnitRepo.ListBusinessUnit(ctx, filter)
+	bu, errResp := s.buRepo.GetBUByUUID(ctx, buUUID)
+	if errResp != nil {
+		log.Error(errResp.Error(), reqID)
+		return entity.BusinessUnit{}, errResp
+	}
+
+	log.Info("core>service>bu: get bu completed", reqID)
+	return bu, nil
+}
+
+// ListBUs returns the total matching count and one page of business units.
+// plantUUID is optional; when set, only rows of that plant are returned.
+func (s *BUServiceImpl) ListBUs(ctx context.Context, filter *filters.ListFilter, plantUUID string) (int, []entity.BusinessUnit, errors.Response) {
+	reqID, _ := projectContext.GetRequestIDFromContext(ctx)
+	log.Info("core>service>bu: list bus started", reqID)
+
+	total, bus, errResp := s.buRepo.ListBUs(ctx, filter, plantUUID)
 	if errResp != nil {
 		log.Error(errResp.Error(), reqID)
 		return 0, nil, errResp
 	}
 
-	log.Info("core>service>businessUnit: business unit list completed", reqID)
-	return totalRecords, businessUnitsEntity, nil
+	log.Info("core>service>bu: list bus completed", reqID)
+	return total, bus, nil
+}
+
+// UpdateBU replaces the editable fields, defaulting an omitted status to
+// ACTIVE, resolves the target plant (allowing a move to another plant) and
+// returns the stored row.
+func (s *BUServiceImpl) UpdateBU(ctx context.Context, buUUID string, bu entity.BusinessUnit) (entity.BusinessUnit, errors.Response) {
+	reqID, _ := projectContext.GetRequestIDFromContext(ctx)
+	log.Info("core>service>bu: update bu started", reqID)
+
+	plant, errResp := s.resolvePlant(ctx, bu.PlantUUID)
+	if errResp != nil {
+		log.Error(errResp.Error(), reqID)
+		return entity.BusinessUnit{}, errResp
+	}
+
+	bu.PlantID = plant.ID
+	if bu.Status == "" {
+		bu.Status = BU_STATUS_ACTIVE
+	}
+
+	if errResp := s.buRepo.UpdateBU(ctx, buUUID, bu); errResp != nil {
+		log.Error(errResp.Error(), reqID)
+		return entity.BusinessUnit{}, errResp
+	}
+
+	stored, errResp := s.buRepo.GetBUByUUID(ctx, buUUID)
+	if errResp != nil {
+		log.Error(errResp.Error(), reqID)
+		return entity.BusinessUnit{}, errResp
+	}
+
+	log.Info("core>service>bu: update bu completed", reqID)
+	return stored, nil
+}
+
+func (s *BUServiceImpl) DeleteBU(ctx context.Context, buUUID string) errors.Response {
+	reqID, _ := projectContext.GetRequestIDFromContext(ctx)
+	log.Info("core>service>bu: delete bu started", reqID)
+
+	if errResp := s.buRepo.DeleteBU(ctx, buUUID); errResp != nil {
+		log.Error(errResp.Error(), reqID)
+		return errResp
+	}
+
+	log.Info("core>service>bu: delete bu completed", reqID)
+	return nil
 }

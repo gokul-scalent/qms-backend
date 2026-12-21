@@ -1,47 +1,47 @@
 package converter
 
 import (
-	apimodel "github.com/scalent.io/qms-backend/apimodel"
+	"strings"
+
 	coreAPIModel "github.com/scalent.io/qms-backend/apimodel/core"
 	"github.com/scalent.io/qms-backend/entity"
+	"github.com/scalent.io/qms-backend/pkg/utils"
 )
 
 func UserEntityToUserAPIModelResponse(e entity.User) coreAPIModel.UserResponse {
-	list := coreAPIModel.UserResponse{
+	roles := make([]coreAPIModel.RoleResponse, 0, len(e.Role))
 
-		ID:                e.ID,
-		UUID:              e.UUID,
-		Email:             e.Email,
-		Password:          e.Password,
-		IsPasswordSet:     e.IsPasswordSet,
-		FirstName:         e.FirstName,
-		LastName:          e.LastName,
-		Status:            e.Status,
-		LastLoginAt:       e.LastLoginAt,
-		SessionToken:      e.SessionToken,
-		RegisteredFromUrl: e.RegisteredFromUrl,
+	for _, role := range e.Role {
+		roles = append(roles, RoleEntityToRoleAPIModelResponse(role))
+	}
+
+	return coreAPIModel.UserResponse{
+		ID:               e.ID,
+		FirstName:        e.FirstName,
+		LastName:         e.LastName,
+		FullName:         strings.TrimSpace(e.FirstName + " " + e.LastName),
+		Mobile:           e.Mobile,
+		Email:            e.Email,
+		IsPasswordSet:    e.IsPasswordSet,
+		ProfileImagePath: e.ProfileImagePath,
+		Gender:           e.Gender,
+		Status:           e.Status,
+		Role:             roles,
+		LastLoginAt:      utils.ConvertDBDateTimeToHumanReadableIST(e.LastLoginAt),
+		CreatedByID:      e.CreatedByID,
+		CreatedBy:        e.CreatedBy,
+	}
+}
+
+func RoleEntityToRoleAPIModelResponse(e entity.Role) coreAPIModel.RoleResponse {
+	list := coreAPIModel.RoleResponse{
+
+		ID:     e.ID,
+		Name:   e.Name,
+		Code:   e.Code,
+		Status: e.Status,
 	}
 	return list
-}
-
-// RoleToRoleResponse maps a Role entity to its API representation.
-// A NULL description is normalized to an empty string.
-func RoleToRoleResponse(r entity.Role) apimodel.RoleResponse {
-	return apimodel.RoleResponse{
-		ID:          r.ID,
-		Code:        r.Code,
-		Name:        r.Name,
-		Description: r.Description.String,
-	}
-}
-
-// RolesToRoleResponses maps roles preserving order. Empty input yields an empty, non-nil slice.
-func RolesToRoleResponses(roles []entity.Role) []apimodel.RoleResponse {
-	responses := make([]apimodel.RoleResponse, 0, len(roles))
-	for _, r := range roles {
-		responses = append(responses, RoleToRoleResponse(r))
-	}
-	return responses
 }
 
 // PlantEntityToPlantAPIModelResponse maps a Plant entity to its API representation.
@@ -64,13 +64,30 @@ func PlantEntityToPlantAPIModelResponse(e entity.Plant) coreAPIModel.PlantRespon
 	}
 }
 
+// BUEntityToBUResponse maps a BusinessUnit entity to its API representation,
+// including the joined plant identifiers.
+func BUEntityToBUResponse(e entity.BusinessUnit) coreAPIModel.BUResponse {
+	return coreAPIModel.BUResponse{
+		UUID:        e.UUID,
+		PlantUUID:   e.PlantUUID,
+		PlantCode:   e.PlantCode,
+		PlantName:   e.PlantName,
+		Code:        e.Code,
+		Name:        e.Name,
+		Description: e.Description,
+		Status:      e.Status,
+		CreatedAt:   e.CreatedAt,
+		UpdatedAt:   e.UpdatedAt,
+	}
+}
+
 func BusinessUnitEntityToBusinessUnitAPIModelResponse(e entity.BusinessUnit) coreAPIModel.BusinessUnitResponse {
 	list := coreAPIModel.BusinessUnitResponse{
 
 		ID:          e.ID,
-		PlantID:     e.Plant.ID,
-		BuCode:      e.BuCode,
-		BuName:      e.BuName,
+		PlantID:     e.PlantID,
+		BuCode:      e.Code,
+		BuName:      e.Name,
 		Description: e.Description,
 		Status:      e.Status,
 	}

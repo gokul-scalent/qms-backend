@@ -19,13 +19,24 @@ type HomeRepo interface {
 type UserRepo interface {
 	CreateUser(ctx context.Context, user entity.User) (int, errors.Response)
 	PartialUpdateUser(ctx context.Context, user entity.User) errors.Response
+	UpdateUser(ctx context.Context, user entity.User) errors.Response
+	DeleteUser(ctx context.Context, userID int) errors.Response
 	GetUserbyID(ctx context.Context, userID int) (entity.User, errors.Response)
-	ListUser(ctx context.Context, filter *filters.ListFilter) (int, []entity.User, errors.Response)
+	ListUser(ctx context.Context, filter *filters.ListFilter) (int, int, []entity.User, errors.Response)
 	GetUserDetails(ctx context.Context, selectColumns []string, table string, whereColumn []string, args []interface{}) (*entity.User, errors.Response)
+	IsEmailExists(ctx context.Context, email string) (bool, errors.Response)
+	GetUserDetailsForLogin(ctx context.Context, email string) (*entity.User, errors.Response)
+
+	ImportUsers(ctx context.Context, users []entity.User, loggedInUserID int) (int, errors.Response)
 }
 
 type RolesRepo interface {
-	GetAllRoles(ctx context.Context) ([]entity.Role, errors.Response)
+	CreateRole(ctx context.Context, role entity.Role) (int, errors.Response)
+	PartialUpdateRole(ctx context.Context, role entity.Role) errors.Response
+	DeleteRole(ctx context.Context, roleID int) errors.Response
+	GetRolebyID(ctx context.Context, roleID int) (entity.Role, errors.Response)
+	ListRole(ctx context.Context, filter *filters.ListFilter) (int, []entity.Role, errors.Response)
+	GetRoleDetails(ctx context.Context, selectColumns []string, table string, whereColumn []string, args []interface{}) (*entity.Role, errors.Response)
 }
 
 // PlantRepo is the persistence contract for the plants table. The public
@@ -34,6 +45,7 @@ type PlantRepo interface {
 	// CreatePlant inserts the plant and returns its new id.
 	CreatePlant(ctx context.Context, plant entity.Plant) (int64, errors.Response)
 	GetPlantByID(ctx context.Context, id int64) (entity.Plant, errors.Response)
+	GetPlantByUUID(ctx context.Context, uuid string) (entity.Plant, errors.Response)
 	// PlantLocationExists reports whether the country, state and city exist and belong
 	// together (the state is in the country and the city is in the state).
 	PlantLocationExists(ctx context.Context, countryID, stateID, cityID int64) (bool, errors.Response)
@@ -44,13 +56,17 @@ type PlantRepo interface {
 	DeletePlant(ctx context.Context, id int64) errors.Response
 }
 
-type BusinessUnitRepo interface {
-	CreateBusinessUnit(ctx context.Context, businessUnit entity.BusinessUnit) (int, errors.Response)
-	PartialUpdateBusinessUnit(ctx context.Context, businessUnit entity.BusinessUnit) errors.Response
-	DeleteBusinessUnit(ctx context.Context, businessUnitID int) errors.Response
-	GetBusinessUnitbyID(ctx context.Context, businessUnitID int) (entity.BusinessUnit, errors.Response)
-	ListBusinessUnit(ctx context.Context, filter *filters.ListFilter) (int, []entity.BusinessUnit, errors.Response)
-	GetBusinessUnitDetails(ctx context.Context, selectColumns []string, table string, whereColumn []string, args []interface{}) (*entity.BusinessUnit, errors.Response)
+// BURepo is the persistence contract for the business_units table. The public
+// identifier is the uuid string; plantUUID on ListBUs scopes rows to a plant.
+type BURepo interface {
+	// CreateBU inserts the business unit (entity.UUID must be set) and returns its uuid.
+	CreateBU(ctx context.Context, bu entity.BusinessUnit) (string, errors.Response)
+	GetBUByUUID(ctx context.Context, uuid string) (entity.BusinessUnit, errors.Response)
+	// ListBUs returns the total matching count and one page of business units.
+	// plantUUID is optional; when set, only rows of that plant are returned.
+	ListBUs(ctx context.Context, filter *filters.ListFilter, plantUUID string) (int, []entity.BusinessUnit, errors.Response)
+	UpdateBU(ctx context.Context, uuid string, bu entity.BusinessUnit) errors.Response
+	DeleteBU(ctx context.Context, uuid string) errors.Response
 }
 
 type DepartmentRepo interface {

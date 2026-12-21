@@ -8,29 +8,49 @@ type LoginRequest struct {
 }
 
 type User struct {
-	UUID              string    `json:"uUID" binding:"required"`
-	Email             string    `json:"email" binding:"required"`
-	Password          string    `json:"password" binding:"required"`
-	IsPasswordSet     string    `json:"isPasswordSet" binding:"required"`
-	FirstName         string    `json:"firstName" binding:"omitempty"`
-	LastName          string    `json:"lastName" binding:"omitempty"`
-	Status            string    `json:"status" binding:"required"`
-	LastLoginAt       time.Time `json:"lastLoginAt" binding:"omitempty"`
-	SessionToken      string    `json:"sessionToken" binding:"omitempty"`
-	RegisteredFromUrl string    `json:"registeredFromUrl" binding:"omitempty"`
+	FirstName        string    `json:"firstName" binding:"required"`
+	LastName         string    `json:"lastName" binding:"omitempty"`
+	Mobile           string    `json:"mobile" binding:"omitempty"`
+	Email            string    `json:"email" binding:"omitempty"`
+	Password         string    `json:"password" binding:"omitempty"`
+	IsPasswordSet    string    `json:"isPasswordSet" binding:"required"`
+	ProfileImagePath string    `json:"profileImagePath" binding:"omitempty"`
+	Gender           string    `json:"gender" binding:"omitempty"`
+	Status           string    `json:"status" binding:"omitempty"`
+	RoleID           int       `json:"roleID" binding:"omitempty"`
+	RoleIDs          []int64   `json:"roleIds" binding:"omitempty,dive,gt=0"`
+	LastLoginAt      time.Time `json:"lastLoginAt" binding:"omitempty"`
+	SessionToken     string    `json:"sessionToken" binding:"omitempty"`
+	CreatedByID      int       `json:"createdByID" binding:"omitempty"`
 }
 
 type UpdateUserRequest struct {
-	UUID              string    `json:"uUID" binding:"omitempty"`
-	Email             string    `json:"email" binding:"omitempty"`
-	Password          string    `json:"password" binding:"omitempty"`
-	IsPasswordSet     string    `json:"isPasswordSet" binding:"omitempty"`
-	FirstName         string    `json:"firstName" binding:"omitempty"`
-	LastName          string    `json:"lastName" binding:"omitempty"`
-	Status            string    `json:"status" binding:"omitempty"`
-	LastLoginAt       time.Time `json:"lastLoginAt" binding:"omitempty"`
-	SessionToken      string    `json:"sessionToken" binding:"omitempty"`
-	RegisteredFromUrl string    `json:"registeredFromUrl" binding:"omitempty"`
+	FirstName        string    `json:"firstName" binding:"omitempty"`
+	LastName         string    `json:"lastName" binding:"omitempty"`
+	Mobile           string    `json:"mobile" binding:"omitempty"`
+	Email            string    `json:"email" binding:"omitempty"`
+	Password         string    `json:"password" binding:"omitempty"`
+	IsPasswordSet    string    `json:"isPasswordSet" binding:"omitempty"`
+	ProfileImagePath string    `json:"profileImagePath" binding:"omitempty"`
+	Gender           string    `json:"gender" binding:"omitempty"`
+	Status           string    `json:"status" binding:"omitempty"`
+	RoleID           int       `json:"roleID" binding:"omitempty"`
+	RoleIDs          []int64   `json:"roleIds" binding:"omitempty,dive,gt=0"`
+	LastLoginAt      time.Time `json:"lastLoginAt" binding:"omitempty"`
+	SessionToken     string    `json:"sessionToken" binding:"omitempty"`
+	CreatedByID      int       `json:"createdByID" binding:"omitempty"`
+}
+
+type Role struct {
+	Name   string `json:"name" binding:"required"`
+	Code   string `json:"code" binding:"required"`
+	Status string `json:"status" binding:"omitempty"`
+}
+
+type UpdateRoleRequest struct {
+	Name   string `json:"name" binding:"omitempty"`
+	Code   string `json:"code" binding:"omitempty"`
+	Status string `json:"status" binding:"omitempty"`
 }
 
 // PlantRequest is the body for creating or updating a plant.
@@ -45,16 +65,17 @@ type PlantRequest struct {
 	Status       string `json:"status" binding:"omitempty,oneof=ACTIVE INACTIVE"`
 }
 
-type BusinessUnit struct {
-	PlantID     int64  `json:"plantID" binding:"required"`
-	BuCode      string `json:"buCode" binding:"omitempty"`
-	BuName      string `json:"buName" binding:"required"`
+// BURequest is the body for creating or updating a business unit.
+type BURequest struct {
+	PlantUUID   string `json:"plantUuid" binding:"required,uuid"`
+	Code        string `json:"code" binding:"required,max=50"`
+	Name        string `json:"name" binding:"required,max=150"`
 	Description string `json:"description" binding:"omitempty"`
-	Status      string `json:"status" binding:"required"`
+	Status      string `json:"status" binding:"omitempty,oneof=ACTIVE INACTIVE"`
 }
 
 type UpdateBusinessUnitRequest struct {
-	PlantID     int64  `json:"plantID" binding:"omitempty"`
+	PlantID     string `json:"plantID" binding:"omitempty"`
 	BuCode      string `json:"buCode" binding:"omitempty"`
 	BuName      string `json:"buName" binding:"omitempty"`
 	Description string `json:"description" binding:"omitempty"`

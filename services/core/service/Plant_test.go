@@ -41,6 +41,10 @@ func (f *fakePlantRepo) DeletePlant(ctx context.Context, id int64) errors.Respon
 	return f.deleteFn(ctx, id)
 }
 
+func (f *fakePlantRepo) GetPlantByUUID(_ context.Context, _ string) (entity.Plant, errors.Response) {
+	return entity.Plant{}, nil
+}
+
 func newPlantSvc(t *testing.T, repo *fakePlantRepo) *PlantServiceImpl {
 	t.Helper()
 	svc, err := NewPlantServiceImpl(repo)

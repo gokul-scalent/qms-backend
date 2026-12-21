@@ -9,22 +9,37 @@ import (
 )
 
 func UserModelToUserEntity(m model.User) entity.User {
-	e := entity.User{
+	return entity.User{
+		ID:               m.ID,
+		FirstName:        m.FirstName,
+		LastName:         m.LastName.String,
+		Mobile:           m.Mobile.String,
+		Email:            m.Email.String,
+		Password:         m.Password.String,
+		IsPasswordSet:    m.IsPasswordSet,
+		ProfileImagePath: m.ProfileImagePath.String,
+		Gender:           m.Gender.String,
+		Status:           m.Status.String,
+		Role:             []entity.Role{},
+		LastLoginAt:      m.LastLoginAt.Time,
+		SessionToken:     m.SessionToken.String,
+		CreatedByID:      int(m.CreatedByID.Int64),
+		CreatedAt:        m.CreatedAt.Time,
+		UpdatedAt:        m.UpdatedAt.Time,
+		DeletedAt:        m.DeletedAt.Time,
+	}
+}
 
-		ID:                m.ID.String,
-		UUID:              m.UUID.String,
-		Email:             m.Email,
-		Password:          m.Password,
-		IsPasswordSet:     m.IsPasswordSet,
-		FirstName:         m.FirstName.String,
-		LastName:          m.LastName.String,
-		Status:            m.Status,
-		LastLoginAt:       m.LastLoginAt.Time,
-		SessionToken:      m.SessionToken.String,
-		RegisteredFromUrl: m.RegisteredFromUrl.String,
-		CreatedAt:         m.CreatedAt,
-		UpdatedAt:         m.UpdatedAt.Time,
-		DeletedAt:         m.DeletedAt.Time,
+func RoleModelToRoleEntity(m model.Role) entity.Role {
+	e := entity.Role{
+
+		ID:        m.ID,
+		Name:      m.Name,
+		Code:      m.Code,
+		Status:    m.Status.String,
+		CreatedAt: m.CreatedAt.Time,
+		UpdatedAt: m.UpdatedAt.Time,
+		DeletedAt: m.DeletedAt.Time,
 	}
 	return e
 }
@@ -55,20 +70,23 @@ func PlantModelToPlantEntity(m model.Plant) entity.Plant {
 	}
 }
 
-func BusinessUnitModelToBusinessUnitEntity(m model.BusinessUnit) entity.BusinessUnit {
-	e := entity.BusinessUnit{
-
+// BUModelToBUEntity maps a business_units row (joined with plants) to a
+// BusinessUnit entity, trimming strings and unwrapping NULL columns.
+func BUModelToBUEntity(m model.BusinessUnit) entity.BusinessUnit {
+	return entity.BusinessUnit{
 		ID:          m.ID,
-		Plant:       entity.Plant{ID: m.PlantID},
-		BuCode:      m.BuCode,
-		BuName:      m.BuName,
-		Description: m.Description.String,
-		Status:      m.Status,
+		UUID:        strings.TrimSpace(m.UUID),
+		PlantID:     m.PlantID,
+		PlantUUID:   strings.TrimSpace(m.PlantUUID),
+		PlantCode:   strings.TrimSpace(m.PlantCode),
+		PlantName:   strings.TrimSpace(m.PlantName),
+		Code:        strings.TrimSpace(m.Code),
+		Name:        strings.TrimSpace(m.Name),
+		Description: strings.TrimSpace(m.Description.String),
+		Status:      strings.TrimSpace(m.Status),
 		CreatedAt:   m.CreatedAt,
-		UpdatedAt:   m.UpdatedAt.Time,
-		DeletedAt:   m.DeletedAt.Time,
+		UpdatedAt:   m.UpdatedAt,
 	}
-	return e
 }
 
 func DepartmentModelToDepartmentEntity(m model.Department) entity.Department {
