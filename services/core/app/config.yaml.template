@@ -8,7 +8,7 @@ db:
   host: "localhost"
   user: "root"
   pass: "password"
-  name: "falcondb"
+  name: "qms_db"
 cache:
   host: "localhost" # Correct container name
   port: 6379 # Use the correct exposed port
