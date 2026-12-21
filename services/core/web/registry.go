@@ -74,35 +74,35 @@ func (h CoreHandlerRegistry) registerRoutes() (*gin.Engine, error) {
 	businessUnitRouter.PATCH("/:id", h.PartialUpdateBusinessUnitHandler)
 	businessUnitRouter.DELETE("/:id", h.DeleteBusinessUnitHandler)
 	businessUnitRouter.GET("/:id", h.GetBusinessUnitbyIDHandler)
-	businessUnitRouter.GET("/", h.ListBusinessUnitHandler)
+	businessUnitRouter.GET("/list", h.ListBusinessUnitHandler)
 
 	departmentRouter := coreRouter.Group("/department")
 	departmentRouter.POST("/", h.CreateDepartmentHandler)
 	departmentRouter.PATCH("/:id", h.PartialUpdateDepartmentHandler)
 	departmentRouter.DELETE("/:id", h.DeleteDepartmentHandler)
 	departmentRouter.GET("/:id", h.GetDepartmentbyIDHandler)
-	departmentRouter.GET("/", h.ListDepartmentHandler)
+	departmentRouter.GET("/list", h.ListDepartmentHandler)
 
 	documentCategoryMasterRouter := coreRouter.Group("/document-category-master")
 	documentCategoryMasterRouter.POST("/", h.CreateDocumentCategoryMasterHandler)
 	documentCategoryMasterRouter.PATCH("/:id", h.PartialUpdateDocumentCategoryMasterHandler)
 	documentCategoryMasterRouter.DELETE("/:id", h.DeleteDocumentCategoryMasterHandler)
 	documentCategoryMasterRouter.GET("/:id", h.GetDocumentCategoryMasterbyIDHandler)
-	documentCategoryMasterRouter.GET("/", h.ListDocumentCategoryMasterHandler)
+	documentCategoryMasterRouter.GET("/list", h.ListDocumentCategoryMasterHandler)
 
 	manufacturingLineRouter := coreRouter.Group("/manufacturing-line")
 	manufacturingLineRouter.POST("/", h.CreateManufacturingLineHandler)
 	manufacturingLineRouter.PATCH("/:id", h.PartialUpdateManufacturingLineHandler)
 	manufacturingLineRouter.DELETE("/:id", h.DeleteManufacturingLineHandler)
 	manufacturingLineRouter.GET("/:id", h.GetManufacturingLinebyIDHandler)
-	manufacturingLineRouter.GET("/", h.ListManufacturingLineHandler)
+	manufacturingLineRouter.GET("/list", h.ListManufacturingLineHandler)
 
 	productRouter := coreRouter.Group("/product")
 	productRouter.POST("/", h.CreateProductHandler)
 	productRouter.PATCH("/:id", h.PartialUpdateProductHandler)
 	productRouter.DELETE("/:id", h.DeleteProductHandler)
 	productRouter.GET("/:id", h.GetProductbyIDHandler)
-	productRouter.GET("/", h.ListProductHandler)
+	productRouter.GET("/list", h.ListProductHandler)
 
 	//-----==-----==DO NOT ADD CODE BELOW THIS LINE------
 	return router, nil

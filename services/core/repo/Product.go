@@ -2,10 +2,12 @@ package repo
 
 import (
 	"context"
+	"fmt"
 	"strconv"
 	"strings"
 	"time"
 
+	"github.com/go-sql-driver/mysql"
 	"github.com/jmoiron/sqlx"
 	"github.com/scalent.io/qms-backend/entity"
 	commonConstants "github.com/scalent.io/qms-backend/entity/commonConstants"
@@ -37,6 +39,13 @@ func (r *ProductRepoImpl) CreateProduct(ctx context.Context, product entity.Prod
 	result, err := r.db.Exec(query, product.Plant.ID, product.BuID, product.ProductName, product.ProductSerialNo, product.PartNo, product.ProductDescription, product.Status, product.BatchNo)
 	if err != nil {
 		log.Error(err.Error(), reqID)
+		if mysqlErr, ok := err.(*mysql.MySQLError); ok {
+			if mysqlErr.Number == 1062 {
+				return 0, errors.ResponseBadRequestError(
+					fmt.Sprintf("Product with name '%s' already exists", product.ProductName),
+				)
+			}
+		}
 		return 0, errors.ResponseInternalServerError(errors.INTERNAL_SERVER_ERROR)
 	}
 
