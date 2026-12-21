@@ -51,10 +51,13 @@ func (h CoreHandlerRegistry) registerRoutes() (*gin.Engine, error) {
 	router.GET("/auth/microsoft/callback", h.MicorsoftCallbackHandler) //this is callback handler for microsoft
 
 	coreRouter := router.Group("/qms-core")
+
 	coreRouter.GET("/home", h.HomeHandler)
 	coreRouter.GET("/user/microsoft/login", h.GenerateLoginLinkHandler)
 
 	coreRouter.Use(h.Options.Middleware.Access())
+
+	coreRouter.GET("/auth/me", h.GetCurrentUserHandler)
 
 	roleRouter := coreRouter.Group("/role")
 	roleRouter.POST("/", h.CreateRoleHandler)
