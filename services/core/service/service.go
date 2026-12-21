@@ -39,4 +39,13 @@ type PlantService interface {
 	DeletePlant(ctx context.Context, id int64) errors.Response
 }
 
+// BUService holds the BU Master business rules. The public identifier is the uuid string.
+type BUService interface {
+	CreateBU(ctx context.Context, bu entity.BusinessUnit) (entity.BusinessUnit, errors.Response)
+	GetBUByUUID(ctx context.Context, uuid string) (entity.BusinessUnit, errors.Response)
+	ListBUs(ctx context.Context, filter *filters.ListFilter, plantUUID string) (int, []entity.BusinessUnit, errors.Response)
+	UpdateBU(ctx context.Context, uuid string, bu entity.BusinessUnit) (entity.BusinessUnit, errors.Response)
+	DeleteBU(ctx context.Context, uuid string) errors.Response
+}
+
 //-----==-----==DO NOT ADD CODE BELOW THIS LINE------

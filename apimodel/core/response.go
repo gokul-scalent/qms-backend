@@ -51,4 +51,25 @@ type PlantListResponse struct {
 	Plants             []PlantResponse `json:"plants"`
 }
 
+// BUResponse exposes the business unit's public uuid plus its plant's
+// uuid, code and name; numeric ids are not exposed.
+type BUResponse struct {
+	UUID        string    `json:"uuid"`
+	PlantUUID   string    `json:"plantUuid"`
+	PlantCode   string    `json:"plantCode"`
+	PlantName   string    `json:"plantName"`
+	Code        string    `json:"code"`
+	Name        string    `json:"name"`
+	Description string    `json:"description"`
+	Status      string    `json:"status"`
+	CreatedAt   time.Time `json:"createdAt"`
+	UpdatedAt   time.Time `json:"updatedAt"`
+}
+
+type BUListResponse struct {
+	TotalRecords       int          `json:"totalRecords"`
+	NoOfRecordsPerPage int          `json:"noOfRecordsPerPage"`
+	BusinessUnits      []BUResponse `json:"businessUnits"`
+}
+
 //-----==-----==DO NOT ADD CODE BELOW THIS LINE------

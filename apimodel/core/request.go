@@ -45,4 +45,13 @@ type PlantRequest struct {
 	Status       string `json:"status" binding:"omitempty,oneof=ACTIVE INACTIVE"`
 }
 
+// BURequest is the body for creating or updating a business unit.
+type BURequest struct {
+	PlantUUID   string `json:"plantUuid" binding:"required,uuid"`
+	Code        string `json:"code" binding:"required,max=50"`
+	Name        string `json:"name" binding:"required,max=150"`
+	Description string `json:"description" binding:"omitempty"`
+	Status      string `json:"status" binding:"omitempty,oneof=ACTIVE INACTIVE"`
+}
+
 //-----==-----==DO NOT ADD CODE BELOW THIS LINE------
