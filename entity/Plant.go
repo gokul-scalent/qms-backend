@@ -2,23 +2,21 @@ package entity
 
 import "time"
 
-// Plant is the domain representation of a plant. ID is internal only;
-// UUID is the public identifier used by the API.
+// Plant is the domain representation of a plant. ID is the public identifier.
+// The country, state and city names are filled when a plant is read.
 type Plant struct {
-	ID            int64
-	UUID          string
-	PlantCode     string
-	PlantName     string
-	Description   string
-	Address       string
-	Country       string
-	State         string
-	City          string
-	Pincode       string
-	ContactPerson string
-	ContactEmail  string
-	ContactNumber string
-	Status        string
-	CreatedAt     time.Time
-	UpdatedAt     time.Time
+	ID           int
+	PlantName    string
+	AddressLine1 string
+	AddressLine2 string
+	CountryID    int64
+	CountryName  string
+	StateID      int64
+	StateName    string
+	CityID       int64
+	CityName     string
+	Pincode      string
+	Status       string
+	CreatedAt    time.Time
+	UpdatedAt    *time.Time
 }

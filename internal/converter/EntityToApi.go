@@ -45,25 +45,91 @@ func RoleEntityToRoleAPIModelResponse(e entity.Role) coreAPIModel.RoleResponse {
 }
 
 // PlantEntityToPlantAPIModelResponse maps a Plant entity to its API representation.
-// The numeric ID is not exposed; the UUID is the public identifier.
 func PlantEntityToPlantAPIModelResponse(e entity.Plant) coreAPIModel.PlantResponse {
 	return coreAPIModel.PlantResponse{
-		UUID:          e.UUID,
-		PlantCode:     e.PlantCode,
-		PlantName:     e.PlantName,
-		Description:   e.Description,
-		Address:       e.Address,
-		Country:       e.Country,
-		State:         e.State,
-		City:          e.City,
-		Pincode:       e.Pincode,
-		ContactPerson: e.ContactPerson,
-		ContactEmail:  e.ContactEmail,
-		ContactNumber: e.ContactNumber,
-		Status:        e.Status,
-		CreatedAt:     e.CreatedAt,
-		UpdatedAt:     e.UpdatedAt,
+		ID:           e.ID,
+		PlantName:    e.PlantName,
+		AddressLine1: e.AddressLine1,
+		AddressLine2: e.AddressLine2,
+		CountryID:    e.CountryID,
+		CountryName:  e.CountryName,
+		StateID:      e.StateID,
+		StateName:    e.StateName,
+		CityID:       e.CityID,
+		CityName:     e.CityName,
+		Pincode:      e.Pincode,
+		Status:       e.Status,
+		CreatedAt:    e.CreatedAt,
+		UpdatedAt:    e.UpdatedAt,
 	}
+}
+
+// BUEntityToBUResponse maps a BusinessUnit entity to its API representation,
+// including the joined plant identifiers.
+func BUEntityToBUResponse(e entity.BusinessUnit) coreAPIModel.BUResponse {
+	return coreAPIModel.BUResponse{
+		UUID:        e.UUID,
+		PlantUUID:   e.PlantUUID,
+		PlantCode:   e.PlantCode,
+		PlantName:   e.PlantName,
+		Code:        e.Code,
+		Name:        e.Name,
+		Description: e.Description,
+		Status:      e.Status,
+		CreatedAt:   e.CreatedAt,
+		UpdatedAt:   e.UpdatedAt,
+	}
+}
+
+func DepartmentEntityToDepartmentAPIModelResponse(e entity.Department) coreAPIModel.DepartmentResponse {
+	list := coreAPIModel.DepartmentResponse{
+
+		ID:             e.ID,
+		UUID:           e.UUID,
+		DepartmentName: e.DepartmentName,
+		Status:         e.Status,
+	}
+	return list
+}
+
+func DocumentCategoryMasterEntityToDocumentCategoryMasterAPIModelResponse(e entity.DocumentCategoryMaster) coreAPIModel.DocumentCategoryMasterResponse {
+	list := coreAPIModel.DocumentCategoryMasterResponse{
+
+		ID:           e.ID,
+		UUID:         e.UUID,
+		Level:        e.Level,
+		CategoryName: e.CategoryName,
+		Status:       e.Status,
+	}
+	return list
+}
+
+func ManufacturingLineEntityToManufacturingLineAPIModelResponse(e entity.ManufacturingLine) coreAPIModel.ManufacturingLineResponse {
+	list := coreAPIModel.ManufacturingLineResponse{
+
+		ID:     e.ID,
+		UUID:   e.UUID,
+		Name:   e.Name,
+		Status: e.Status,
+	}
+	return list
+}
+
+func ProductEntityToProductAPIModelResponse(e entity.Product) coreAPIModel.ProductResponse {
+	list := coreAPIModel.ProductResponse{
+
+		ID:                 e.ID,
+		UUID:               e.UUID,
+		PlantID:            e.Plant.ID,
+		BuID:               e.BuID,
+		ProductName:        e.ProductName,
+		ProductSerialNo:    e.ProductSerialNo,
+		PartNo:             e.PartNo,
+		ProductDescription: e.ProductDescription,
+		Status:             e.Status,
+		BatchNo:            e.BatchNo,
+	}
+	return list
 }
 
 //-----==-----==DO NOT ADD CODE BELOW THIS LINE------

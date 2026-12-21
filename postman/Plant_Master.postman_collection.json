@@ -1,7 +1,7 @@
 {
   "info": {
     "name": "Plant Master",
-    "description": "Plant Master CRUD. Run in order: request 01 stores plant_uuid/plant_id; request 22 deletes it. Set auth_token in the environment; it is sent in the `token` header.",
+    "description": "Plant Master CRUD. Set country_id, state_id and city_id in the environment to a matching country, state and city that exist in the database. Run in order: request 01 stores plant_id; request 23 deletes it. Set auth_token in the environment; it is sent in the `token` header.",
     "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
   },
   "item": [
@@ -13,11 +13,10 @@
           "script": {
             "type": "text/javascript",
             "exec": [
-              "// {{plant_code}} must be unique per run (max 50 chars)",
-              "const code = 'PLT' + Date.now().toString().slice(-8) + Math.floor(Math.random() * 100).toString().padStart(2, '0');",
-              "pm.collectionVariables.set('plant_code', code);",
-              "pm.environment.set('plant_code', code);",
-              ""
+              "// {{plant_name}} is unique per run (max 150 chars)",
+              "const name = 'Postman Plant ' + Date.now().toString().slice(-8);",
+              "pm.collectionVariables.set('plant_name', name);",
+              "pm.environment.set('plant_name', name);"
             ]
           }
         },
@@ -33,25 +32,25 @@
               "  pm.expect(json).to.have.property('message');",
               "  pm.expect(json.code).to.eql(pm.response.code);",
               "});",
-              "const REQUIRED = ['uuid','plantCode','plantName','description','address','country','state','city','pincode','contactPerson','contactEmail','contactNumber','status','createdAt','updatedAt'];",
+              "const REQUIRED = [\"id\", \"plantName\", \"addressLine1\", \"addressLine2\", \"countryId\", \"countryName\", \"stateId\", \"stateName\", \"cityId\", \"cityName\", \"pincode\", \"status\", \"createdAt\", \"updatedAt\"];",
+              "const GONE = [\"uuid\", \"plantCode\", \"description\", \"address\", \"country\", \"state\", \"city\", \"contactPerson\", \"contactEmail\", \"contactNumber\"];",
               "function checkPlant(p) {",
               "  REQUIRED.forEach(function (f) { pm.expect(p, f).to.have.property(f); });",
-              "  pm.expect(p).to.not.have.property('id');",
+              "  GONE.forEach(function (f) { pm.expect(p, f).to.not.have.property(f); });",
               "}",
               "pm.test('status code is 201', function () { pm.response.to.have.status(201); });",
               "pm.test('status is SUCCESS', function () { pm.expect(json.status).to.eql('SUCCESS'); });",
               "const p = json.data;",
               "pm.test('data has all plant fields', function () { checkPlant(p); });",
               "pm.test('plant echoes request', function () {",
-              "  pm.expect(p.plantCode).to.eql(pm.collectionVariables.get('plant_code'));",
+              "  pm.expect(p.plantName).to.eql(pm.collectionVariables.get('plant_name'));",
               "  pm.expect(p.status).to.eql('ACTIVE');",
-              "  pm.expect(p.uuid).to.match(/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i);",
+              "  pm.expect(p.id).to.be.a('number');",
+              "  pm.expect(p.countryName).to.be.a('string').and.not.empty;",
+              "  pm.expect(p.updatedAt).to.eql(null);",
               "});",
-              "// no numeric id is exposed: plant_id mirrors the uuid",
-              "pm.collectionVariables.set('plant_uuid', p.uuid);",
-              "pm.collectionVariables.set('plant_id', p.uuid);",
-              "pm.environment.set('plant_uuid', p.uuid);",
-              "pm.environment.set('plant_id', p.uuid);"
+              "pm.collectionVariables.set('plant_id', p.id);",
+              "pm.environment.set('plant_id', p.id);"
             ]
           }
         }
@@ -85,7 +84,7 @@
         },
         "body": {
           "mode": "raw",
-          "raw": "{\n  \"plantCode\": \"{{plant_code}}\",\n  \"plantName\": \"Raychem RPG Chennai Plant\",\n  \"description\": \"Cable accessories manufacturing plant\",\n  \"address\": \"Plot 12, SIPCOT Industrial Park\",\n  \"country\": \"India\",\n  \"state\": \"Tamil Nadu\",\n  \"city\": \"Chennai\",\n  \"pincode\": \"602105\",\n  \"contactPerson\": \"Ravi Kumar\",\n  \"contactEmail\": \"ravi.kumar@example.com\",\n  \"contactNumber\": \"+91-9876543210\",\n  \"status\": \"ACTIVE\"\n}",
+          "raw": "{\n  \"plantName\": \"{{plant_name}}\",\n  \"addressLine1\": \"Plot 12, Industrial Area\",\n  \"addressLine2\": \"Phase 2\",\n  \"countryId\": {{country_id}}, \"stateId\": {{state_id}}, \"cityId\": {{city_id}},\n  \"pincode\": \"411001\",\n  \"status\": \"ACTIVE\"\n}",
           "options": {
             "raw": {
               "language": "json"
@@ -95,7 +94,7 @@
       }
     },
     {
-      "name": "02 Create Plant - duplicate code (409)",
+      "name": "02 Create Plant - minimal body",
       "event": [
         {
           "listen": "test",
@@ -109,9 +108,20 @@
               "  pm.expect(json).to.have.property('message');",
               "  pm.expect(json.code).to.eql(pm.response.code);",
               "});",
-              "pm.test('status code is 409', function () { pm.response.to.have.status(409); });",
-              "pm.test('status is FAILED', function () { pm.expect(json.status).to.eql('FAILED'); });",
-              "pm.test('message is a string without SQL text', function () { pm.expect(json.message).to.be.a('string'); pm.expect(JSON.stringify(json).toLowerCase()).to.not.include('duplicate entry'); });"
+              "const REQUIRED = [\"id\", \"plantName\", \"addressLine1\", \"addressLine2\", \"countryId\", \"countryName\", \"stateId\", \"stateName\", \"cityId\", \"cityName\", \"pincode\", \"status\", \"createdAt\", \"updatedAt\"];",
+              "const GONE = [\"uuid\", \"plantCode\", \"description\", \"address\", \"country\", \"state\", \"city\", \"contactPerson\", \"contactEmail\", \"contactNumber\"];",
+              "function checkPlant(p) {",
+              "  REQUIRED.forEach(function (f) { pm.expect(p, f).to.have.property(f); });",
+              "  GONE.forEach(function (f) { pm.expect(p, f).to.not.have.property(f); });",
+              "}",
+              "pm.test('status code is 201', function () { pm.response.to.have.status(201); });",
+              "pm.test('status is SUCCESS', function () { pm.expect(json.status).to.eql('SUCCESS'); });",
+              "pm.test('optional fields empty, status ACTIVE', function () {",
+              "  checkPlant(json.data);",
+              "  pm.expect(json.data.addressLine1).to.eql('');",
+              "  pm.expect(json.data.status).to.eql('ACTIVE');",
+              "});",
+              "pm.collectionVariables.set('plant_id_minimal', json.data.id);"
             ]
           }
         }
@@ -145,7 +155,7 @@
         },
         "body": {
           "mode": "raw",
-          "raw": "{\n  \"plantCode\": \"{{plant_code}}\",\n  \"plantName\": \"Raychem RPG Chennai Plant\",\n  \"description\": \"Cable accessories manufacturing plant\",\n  \"address\": \"Plot 12, SIPCOT Industrial Park\",\n  \"country\": \"India\",\n  \"state\": \"Tamil Nadu\",\n  \"city\": \"Chennai\",\n  \"pincode\": \"602105\",\n  \"contactPerson\": \"Ravi Kumar\",\n  \"contactEmail\": \"ravi.kumar@example.com\",\n  \"contactNumber\": \"+91-9876543210\",\n  \"status\": \"ACTIVE\"\n}",
+          "raw": "{\n  \"plantName\": \"{{plant_name}} minimal\",\n  \"countryId\": {{country_id}}, \"stateId\": {{state_id}}, \"cityId\": {{city_id}}\n}",
           "options": {
             "raw": {
               "language": "json"
@@ -171,7 +181,12 @@
               "});",
               "pm.test('status code is 400', function () { pm.response.to.have.status(400); });",
               "pm.test('status is FAILED', function () { pm.expect(json.status).to.eql('FAILED'); });",
-              "pm.test('message lists field errors', function () { pm.expect(json.message).to.be.an('array').that.is.not.empty; pm.expect(json.message[0]).to.have.property('Field'); pm.expect(json.message[0]).to.have.property('Msg'); });"
+              "pm.test('no internals leaked', function () { pm.expect(pm.response.text().toLowerCase()).to.not.match(/select |insert |mysql|constraint|goroutine/); });",
+              "pm.test('field errors for plantName, countryId, stateId, cityId', function () {",
+              "  pm.expect(json.message).to.be.an('array');",
+              "  const fields = json.message.map(function (m) { return m.Field; });",
+              "  ['plantName','countryId','stateId','cityId'].forEach(function (f) { pm.expect(fields).to.include(f); });",
+              "});"
             ]
           }
         }
@@ -205,7 +220,7 @@
         },
         "body": {
           "mode": "raw",
-          "raw": "{\n  \"description\": \"no code or name\"\n}",
+          "raw": "{\n  \"addressLine1\": \"no name or location\"\n}",
           "options": {
             "raw": {
               "language": "json"
@@ -215,7 +230,7 @@
       }
     },
     {
-      "name": "04 Create Plant - invalid email and status (400)",
+      "name": "04 Create Plant - invalid status, pincode and ids (400)",
       "event": [
         {
           "listen": "test",
@@ -231,7 +246,7 @@
               "});",
               "pm.test('status code is 400', function () { pm.response.to.have.status(400); });",
               "pm.test('status is FAILED', function () { pm.expect(json.status).to.eql('FAILED'); });",
-              "pm.test('message lists field errors', function () { pm.expect(json.message).to.be.an('array').that.is.not.empty; });"
+              "pm.test('no internals leaked', function () { pm.expect(pm.response.text().toLowerCase()).to.not.match(/select |insert |mysql|constraint|goroutine/); });"
             ]
           }
         }
@@ -265,7 +280,7 @@
         },
         "body": {
           "mode": "raw",
-          "raw": "{\n  \"plantCode\": \"PLT-BAD\",\n  \"plantName\": \"Raychem RPG Chennai Plant\",\n  \"description\": \"Cable accessories manufacturing plant\",\n  \"address\": \"Plot 12, SIPCOT Industrial Park\",\n  \"country\": \"India\",\n  \"state\": \"Tamil Nadu\",\n  \"city\": \"Chennai\",\n  \"pincode\": \"602105\",\n  \"contactPerson\": \"Ravi Kumar\",\n  \"contactEmail\": \"not-an-email\",\n  \"contactNumber\": \"+91-9876543210\",\n  \"status\": \"UNKNOWN\"\n}",
+          "raw": "{\n  \"plantName\": \"x\",\n  \"countryId\": 0,\n  \"stateId\": -1,\n  \"cityId\": 1,\n  \"pincode\": \"1234567\",\n  \"status\": \"DELETED\"\n}",
           "options": {
             "raw": {
               "language": "json"
@@ -290,7 +305,8 @@
               "  pm.expect(json.code).to.eql(pm.response.code);",
               "});",
               "pm.test('status code is 400', function () { pm.response.to.have.status(400); });",
-              "pm.test('status is FAILED', function () { pm.expect(json.status).to.eql('FAILED'); });"
+              "pm.test('status is FAILED', function () { pm.expect(json.status).to.eql('FAILED'); });",
+              "pm.test('no internals leaked', function () { pm.expect(pm.response.text().toLowerCase()).to.not.match(/select |insert |mysql|constraint|goroutine/); });"
             ]
           }
         }
@@ -324,7 +340,7 @@
         },
         "body": {
           "mode": "raw",
-          "raw": "{\"plantCode\": ",
+          "raw": "{ \"plantName\": ",
           "options": {
             "raw": {
               "language": "json"
@@ -334,7 +350,7 @@
       }
     },
     {
-      "name": "06 List Plants - default (page 1)",
+      "name": "06 Create Plant - city not in state (400)",
       "event": [
         {
           "listen": "test",
@@ -348,30 +364,25 @@
               "  pm.expect(json).to.have.property('message');",
               "  pm.expect(json.code).to.eql(pm.response.code);",
               "});",
-              "const REQUIRED = ['uuid','plantCode','plantName','description','address','country','state','city','pincode','contactPerson','contactEmail','contactNumber','status','createdAt','updatedAt'];",
-              "function checkPlant(p) {",
-              "  REQUIRED.forEach(function (f) { pm.expect(p, f).to.have.property(f); });",
-              "  pm.expect(p).to.not.have.property('id');",
-              "}",
-              "pm.test('status code is 200', function () { pm.response.to.have.status(200); });",
-              "pm.test('status is SUCCESS', function () { pm.expect(json.status).to.eql('SUCCESS'); });",
-              "pm.test('data has pagination fields', function () {",
-              "  pm.expect(json.data).to.have.property('totalRecords');",
-              "  pm.expect(json.data).to.have.property('noOfRecordsPerPage');",
-              "  pm.expect(json.data).to.have.property('plants').that.is.an('array');",
-              "  pm.expect(json.data.plants.length).to.be.at.most(json.data.noOfRecordsPerPage);",
-              "});",
-              "if (json.data.plants.length) { pm.test('list items have plant fields', function () { checkPlant(json.data.plants[0]); }); }"
+              "pm.test('status code is 400', function () { pm.response.to.have.status(400); });",
+              "pm.test('status is FAILED', function () { pm.expect(json.status).to.eql('FAILED'); });",
+              "pm.test('no internals leaked', function () { pm.expect(pm.response.text().toLowerCase()).to.not.match(/select |insert |mysql|constraint|goroutine/); });",
+              "pm.test('mentions the location', function () { pm.expect(String(json.message)).to.include('country, state and city'); });"
             ]
           }
         }
       ],
       "request": {
-        "method": "GET",
+        "method": "POST",
         "header": [
           {
             "key": "token",
             "value": "{{auth_token}}",
+            "type": "text"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json",
             "type": "text"
           }
         ],
@@ -387,11 +398,20 @@
             "plants",
             ""
           ]
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"plantName\": \"{{plant_name}} mismatch\",\n  \"countryId\": {{country_id}},\n  \"stateId\": {{state_id}},\n  \"cityId\": 987654321\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
         }
       }
     },
     {
-      "name": "07 List Plants - search by code",
+      "name": "07 List Plants - default (page 1)",
       "event": [
         {
           "listen": "test",
@@ -405,21 +425,21 @@
               "  pm.expect(json).to.have.property('message');",
               "  pm.expect(json.code).to.eql(pm.response.code);",
               "});",
-              "const REQUIRED = ['uuid','plantCode','plantName','description','address','country','state','city','pincode','contactPerson','contactEmail','contactNumber','status','createdAt','updatedAt'];",
+              "const REQUIRED = [\"id\", \"plantName\", \"addressLine1\", \"addressLine2\", \"countryId\", \"countryName\", \"stateId\", \"stateName\", \"cityId\", \"cityName\", \"pincode\", \"status\", \"createdAt\", \"updatedAt\"];",
+              "const GONE = [\"uuid\", \"plantCode\", \"description\", \"address\", \"country\", \"state\", \"city\", \"contactPerson\", \"contactEmail\", \"contactNumber\"];",
               "function checkPlant(p) {",
               "  REQUIRED.forEach(function (f) { pm.expect(p, f).to.have.property(f); });",
-              "  pm.expect(p).to.not.have.property('id');",
+              "  GONE.forEach(function (f) { pm.expect(p, f).to.not.have.property(f); });",
               "}",
               "pm.test('status code is 200', function () { pm.response.to.have.status(200); });",
               "pm.test('status is SUCCESS', function () { pm.expect(json.status).to.eql('SUCCESS'); });",
-              "pm.test('data has pagination fields', function () {",
-              "  pm.expect(json.data).to.have.property('totalRecords');",
-              "  pm.expect(json.data).to.have.property('noOfRecordsPerPage');",
-              "  pm.expect(json.data).to.have.property('plants').that.is.an('array');",
-              "  pm.expect(json.data.plants.length).to.be.at.most(json.data.noOfRecordsPerPage);",
-              "});",
-              "if (json.data.plants.length) { pm.test('list items have plant fields', function () { checkPlant(json.data.plants[0]); }); }",
-              "pm.test('search finds the created plant', function () { pm.expect(json.data.plants.map(function (p) { return p.uuid; })).to.include(pm.collectionVariables.get('plant_uuid')); });"
+              "const d = json.data;",
+              "pm.test('list shape', function () {",
+              "  pm.expect(d).to.have.property('totalRecords');",
+              "  pm.expect(d.noOfRecordsPerPage).to.eql(10);",
+              "  pm.expect(d.plants).to.be.an('array');",
+              "  d.plants.forEach(checkPlant);",
+              "});"
             ]
           }
         }
@@ -431,10 +451,85 @@
             "key": "token",
             "value": "{{auth_token}}",
             "type": "text"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json",
+            "type": "text"
           }
         ],
         "url": {
-          "raw": "{{base_url}}/qms-core/api/v1/plants/?page=1&search={{plant_code}}",
+          "raw": "{{base_url}}/qms-core/api/v1/plants/?page=1",
+          "host": [
+            "{{base_url}}"
+          ],
+          "path": [
+            "qms-core",
+            "api",
+            "v1",
+            "plants",
+            ""
+          ],
+          "query": [
+            {
+              "key": "page",
+              "value": "1"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "08 List Plants - search by name",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "const json = pm.response.json();",
+              "pm.test('envelope has code, status, message', function () {",
+              "  pm.expect(json).to.have.property('code');",
+              "  pm.expect(json).to.have.property('status');",
+              "  pm.expect(json).to.have.property('message');",
+              "  pm.expect(json.code).to.eql(pm.response.code);",
+              "});",
+              "const REQUIRED = [\"id\", \"plantName\", \"addressLine1\", \"addressLine2\", \"countryId\", \"countryName\", \"stateId\", \"stateName\", \"cityId\", \"cityName\", \"pincode\", \"status\", \"createdAt\", \"updatedAt\"];",
+              "const GONE = [\"uuid\", \"plantCode\", \"description\", \"address\", \"country\", \"state\", \"city\", \"contactPerson\", \"contactEmail\", \"contactNumber\"];",
+              "function checkPlant(p) {",
+              "  REQUIRED.forEach(function (f) { pm.expect(p, f).to.have.property(f); });",
+              "  GONE.forEach(function (f) { pm.expect(p, f).to.not.have.property(f); });",
+              "}",
+              "pm.test('status code is 200', function () { pm.response.to.have.status(200); });",
+              "pm.test('status is SUCCESS', function () { pm.expect(json.status).to.eql('SUCCESS'); });",
+              "const d = json.data;",
+              "pm.test('list shape', function () {",
+              "  pm.expect(d).to.have.property('totalRecords');",
+              "  pm.expect(d.noOfRecordsPerPage).to.eql(10);",
+              "  pm.expect(d.plants).to.be.an('array');",
+              "  d.plants.forEach(checkPlant);",
+              "});",
+              "pm.test('finds the created plant', function () { pm.expect(json.data.plants.map(function (p) { return p.id; })).to.include(pm.collectionVariables.get('plant_id')); });"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "token",
+            "value": "{{auth_token}}",
+            "type": "text"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json",
+            "type": "text"
+          }
+        ],
+        "url": {
+          "raw": "{{base_url}}/qms-core/api/v1/plants/?page=1&search={{plant_name}}",
           "host": [
             "{{base_url}}"
           ],
@@ -452,14 +547,14 @@
             },
             {
               "key": "search",
-              "value": "{{plant_code}}"
+              "value": "{{plant_name}}"
             }
           ]
         }
       }
     },
     {
-      "name": "08 List Plants - filter status ACTIVE",
+      "name": "09 List Plants - filter status ACTIVE",
       "event": [
         {
           "listen": "test",
@@ -473,21 +568,22 @@
               "  pm.expect(json).to.have.property('message');",
               "  pm.expect(json.code).to.eql(pm.response.code);",
               "});",
-              "const REQUIRED = ['uuid','plantCode','plantName','description','address','country','state','city','pincode','contactPerson','contactEmail','contactNumber','status','createdAt','updatedAt'];",
+              "const REQUIRED = [\"id\", \"plantName\", \"addressLine1\", \"addressLine2\", \"countryId\", \"countryName\", \"stateId\", \"stateName\", \"cityId\", \"cityName\", \"pincode\", \"status\", \"createdAt\", \"updatedAt\"];",
+              "const GONE = [\"uuid\", \"plantCode\", \"description\", \"address\", \"country\", \"state\", \"city\", \"contactPerson\", \"contactEmail\", \"contactNumber\"];",
               "function checkPlant(p) {",
               "  REQUIRED.forEach(function (f) { pm.expect(p, f).to.have.property(f); });",
-              "  pm.expect(p).to.not.have.property('id');",
+              "  GONE.forEach(function (f) { pm.expect(p, f).to.not.have.property(f); });",
               "}",
               "pm.test('status code is 200', function () { pm.response.to.have.status(200); });",
               "pm.test('status is SUCCESS', function () { pm.expect(json.status).to.eql('SUCCESS'); });",
-              "pm.test('data has pagination fields', function () {",
-              "  pm.expect(json.data).to.have.property('totalRecords');",
-              "  pm.expect(json.data).to.have.property('noOfRecordsPerPage');",
-              "  pm.expect(json.data).to.have.property('plants').that.is.an('array');",
-              "  pm.expect(json.data.plants.length).to.be.at.most(json.data.noOfRecordsPerPage);",
+              "const d = json.data;",
+              "pm.test('list shape', function () {",
+              "  pm.expect(d).to.have.property('totalRecords');",
+              "  pm.expect(d.noOfRecordsPerPage).to.eql(10);",
+              "  pm.expect(d.plants).to.be.an('array');",
+              "  d.plants.forEach(checkPlant);",
               "});",
-              "if (json.data.plants.length) { pm.test('list items have plant fields', function () { checkPlant(json.data.plants[0]); }); }",
-              "pm.test('all items are ACTIVE', function () { json.data.plants.forEach(function (p) { pm.expect(p.status).to.eql('ACTIVE'); }); });"
+              "pm.test('every plant is ACTIVE', function () { json.data.plants.forEach(function (p) { pm.expect(p.status).to.eql('ACTIVE'); }); });"
             ]
           }
         }
@@ -498,6 +594,11 @@
           {
             "key": "token",
             "value": "{{auth_token}}",
+            "type": "text"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json",
             "type": "text"
           }
         ],
@@ -527,7 +628,7 @@
       }
     },
     {
-      "name": "09 List Plants - filter name like + status",
+      "name": "10 List Plants - filter by country, name like",
       "event": [
         {
           "listen": "test",
@@ -541,20 +642,22 @@
               "  pm.expect(json).to.have.property('message');",
               "  pm.expect(json.code).to.eql(pm.response.code);",
               "});",
-              "const REQUIRED = ['uuid','plantCode','plantName','description','address','country','state','city','pincode','contactPerson','contactEmail','contactNumber','status','createdAt','updatedAt'];",
+              "const REQUIRED = [\"id\", \"plantName\", \"addressLine1\", \"addressLine2\", \"countryId\", \"countryName\", \"stateId\", \"stateName\", \"cityId\", \"cityName\", \"pincode\", \"status\", \"createdAt\", \"updatedAt\"];",
+              "const GONE = [\"uuid\", \"plantCode\", \"description\", \"address\", \"country\", \"state\", \"city\", \"contactPerson\", \"contactEmail\", \"contactNumber\"];",
               "function checkPlant(p) {",
               "  REQUIRED.forEach(function (f) { pm.expect(p, f).to.have.property(f); });",
-              "  pm.expect(p).to.not.have.property('id');",
+              "  GONE.forEach(function (f) { pm.expect(p, f).to.not.have.property(f); });",
               "}",
               "pm.test('status code is 200', function () { pm.response.to.have.status(200); });",
               "pm.test('status is SUCCESS', function () { pm.expect(json.status).to.eql('SUCCESS'); });",
-              "pm.test('data has pagination fields', function () {",
-              "  pm.expect(json.data).to.have.property('totalRecords');",
-              "  pm.expect(json.data).to.have.property('noOfRecordsPerPage');",
-              "  pm.expect(json.data).to.have.property('plants').that.is.an('array');",
-              "  pm.expect(json.data.plants.length).to.be.at.most(json.data.noOfRecordsPerPage);",
+              "const d = json.data;",
+              "pm.test('list shape', function () {",
+              "  pm.expect(d).to.have.property('totalRecords');",
+              "  pm.expect(d.noOfRecordsPerPage).to.eql(10);",
+              "  pm.expect(d.plants).to.be.an('array');",
+              "  d.plants.forEach(checkPlant);",
               "});",
-              "if (json.data.plants.length) { pm.test('list items have plant fields', function () { checkPlant(json.data.plants[0]); }); }"
+              "pm.test('every plant is in the country', function () { json.data.plants.forEach(function (p) { pm.expect(String(p.countryId)).to.eql(String(pm.collectionVariables.get('country_id'))); }); });"
             ]
           }
         }
@@ -566,10 +669,15 @@
             "key": "token",
             "value": "{{auth_token}}",
             "type": "text"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json",
+            "type": "text"
           }
         ],
         "url": {
-          "raw": "{{base_url}}/qms-core/api/v1/plants/?page=1&filtersJSON=[{\"field\":\"PlantName\",\"condition\":\"like\",\"filterValues\":[\"Raychem\"]},{\"field\":\"Status\",\"condition\":\"in\",\"filterValues\":[\"ACTIVE\",\"INACTIVE\"]}]",
+          "raw": "{{base_url}}/qms-core/api/v1/plants/?page=1&filtersJSON=[{\"field\":\"CountryID\",\"condition\":\"eq\",\"filterValues\":[\"{{country_id}}\"]},{\"field\":\"PlantName\",\"condition\":\"like\",\"filterValues\":[\"Postman\"]}]",
           "host": [
             "{{base_url}}"
           ],
@@ -587,14 +695,14 @@
             },
             {
               "key": "filtersJSON",
-              "value": "[{\"field\":\"PlantName\",\"condition\":\"like\",\"filterValues\":[\"Raychem\"]},{\"field\":\"Status\",\"condition\":\"in\",\"filterValues\":[\"ACTIVE\",\"INACTIVE\"]}]"
+              "value": "[{\"field\":\"CountryID\",\"condition\":\"eq\",\"filterValues\":[\"{{country_id}}\"]},{\"field\":\"PlantName\",\"condition\":\"like\",\"filterValues\":[\"Postman\"]}]"
             }
           ]
         }
       }
     },
     {
-      "name": "10 List Plants - pagination page 2",
+      "name": "11 List Plants - pagination page 2",
       "event": [
         {
           "listen": "test",
@@ -608,20 +716,21 @@
               "  pm.expect(json).to.have.property('message');",
               "  pm.expect(json.code).to.eql(pm.response.code);",
               "});",
-              "const REQUIRED = ['uuid','plantCode','plantName','description','address','country','state','city','pincode','contactPerson','contactEmail','contactNumber','status','createdAt','updatedAt'];",
+              "const REQUIRED = [\"id\", \"plantName\", \"addressLine1\", \"addressLine2\", \"countryId\", \"countryName\", \"stateId\", \"stateName\", \"cityId\", \"cityName\", \"pincode\", \"status\", \"createdAt\", \"updatedAt\"];",
+              "const GONE = [\"uuid\", \"plantCode\", \"description\", \"address\", \"country\", \"state\", \"city\", \"contactPerson\", \"contactEmail\", \"contactNumber\"];",
               "function checkPlant(p) {",
               "  REQUIRED.forEach(function (f) { pm.expect(p, f).to.have.property(f); });",
-              "  pm.expect(p).to.not.have.property('id');",
+              "  GONE.forEach(function (f) { pm.expect(p, f).to.not.have.property(f); });",
               "}",
               "pm.test('status code is 200', function () { pm.response.to.have.status(200); });",
               "pm.test('status is SUCCESS', function () { pm.expect(json.status).to.eql('SUCCESS'); });",
-              "pm.test('data has pagination fields', function () {",
-              "  pm.expect(json.data).to.have.property('totalRecords');",
-              "  pm.expect(json.data).to.have.property('noOfRecordsPerPage');",
-              "  pm.expect(json.data).to.have.property('plants').that.is.an('array');",
-              "  pm.expect(json.data.plants.length).to.be.at.most(json.data.noOfRecordsPerPage);",
-              "});",
-              "if (json.data.plants.length) { pm.test('list items have plant fields', function () { checkPlant(json.data.plants[0]); }); }"
+              "const d = json.data;",
+              "pm.test('list shape', function () {",
+              "  pm.expect(d).to.have.property('totalRecords');",
+              "  pm.expect(d.noOfRecordsPerPage).to.eql(10);",
+              "  pm.expect(d.plants).to.be.an('array');",
+              "  d.plants.forEach(checkPlant);",
+              "});"
             ]
           }
         }
@@ -632,6 +741,11 @@
           {
             "key": "token",
             "value": "{{auth_token}}",
+            "type": "text"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json",
             "type": "text"
           }
         ],
@@ -657,7 +771,7 @@
       }
     },
     {
-      "name": "11 List Plants - sort by name ascending",
+      "name": "12 List Plants - sort by name ascending",
       "event": [
         {
           "listen": "test",
@@ -671,21 +785,21 @@
               "  pm.expect(json).to.have.property('message');",
               "  pm.expect(json.code).to.eql(pm.response.code);",
               "});",
-              "const REQUIRED = ['uuid','plantCode','plantName','description','address','country','state','city','pincode','contactPerson','contactEmail','contactNumber','status','createdAt','updatedAt'];",
+              "const REQUIRED = [\"id\", \"plantName\", \"addressLine1\", \"addressLine2\", \"countryId\", \"countryName\", \"stateId\", \"stateName\", \"cityId\", \"cityName\", \"pincode\", \"status\", \"createdAt\", \"updatedAt\"];",
+              "const GONE = [\"uuid\", \"plantCode\", \"description\", \"address\", \"country\", \"state\", \"city\", \"contactPerson\", \"contactEmail\", \"contactNumber\"];",
               "function checkPlant(p) {",
               "  REQUIRED.forEach(function (f) { pm.expect(p, f).to.have.property(f); });",
-              "  pm.expect(p).to.not.have.property('id');",
+              "  GONE.forEach(function (f) { pm.expect(p, f).to.not.have.property(f); });",
               "}",
               "pm.test('status code is 200', function () { pm.response.to.have.status(200); });",
               "pm.test('status is SUCCESS', function () { pm.expect(json.status).to.eql('SUCCESS'); });",
-              "pm.test('data has pagination fields', function () {",
-              "  pm.expect(json.data).to.have.property('totalRecords');",
-              "  pm.expect(json.data).to.have.property('noOfRecordsPerPage');",
-              "  pm.expect(json.data).to.have.property('plants').that.is.an('array');",
-              "  pm.expect(json.data.plants.length).to.be.at.most(json.data.noOfRecordsPerPage);",
-              "});",
-              "if (json.data.plants.length) { pm.test('list items have plant fields', function () { checkPlant(json.data.plants[0]); }); }",
-              "pm.test('items sorted by plantName asc', function () { const n = json.data.plants.map(function (p) { return p.plantName; }); pm.expect(n.length).to.be.above(0); });"
+              "const d = json.data;",
+              "pm.test('list shape', function () {",
+              "  pm.expect(d).to.have.property('totalRecords');",
+              "  pm.expect(d.noOfRecordsPerPage).to.eql(10);",
+              "  pm.expect(d.plants).to.be.an('array');",
+              "  d.plants.forEach(checkPlant);",
+              "});"
             ]
           }
         }
@@ -696,6 +810,11 @@
           {
             "key": "token",
             "value": "{{auth_token}}",
+            "type": "text"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json",
             "type": "text"
           }
         ],
@@ -725,7 +844,7 @@
       }
     },
     {
-      "name": "12 List Plants - sort by createdAt descending",
+      "name": "13 List Plants - sort by createdAt descending",
       "event": [
         {
           "listen": "test",
@@ -739,20 +858,21 @@
               "  pm.expect(json).to.have.property('message');",
               "  pm.expect(json.code).to.eql(pm.response.code);",
               "});",
-              "const REQUIRED = ['uuid','plantCode','plantName','description','address','country','state','city','pincode','contactPerson','contactEmail','contactNumber','status','createdAt','updatedAt'];",
+              "const REQUIRED = [\"id\", \"plantName\", \"addressLine1\", \"addressLine2\", \"countryId\", \"countryName\", \"stateId\", \"stateName\", \"cityId\", \"cityName\", \"pincode\", \"status\", \"createdAt\", \"updatedAt\"];",
+              "const GONE = [\"uuid\", \"plantCode\", \"description\", \"address\", \"country\", \"state\", \"city\", \"contactPerson\", \"contactEmail\", \"contactNumber\"];",
               "function checkPlant(p) {",
               "  REQUIRED.forEach(function (f) { pm.expect(p, f).to.have.property(f); });",
-              "  pm.expect(p).to.not.have.property('id');",
+              "  GONE.forEach(function (f) { pm.expect(p, f).to.not.have.property(f); });",
               "}",
               "pm.test('status code is 200', function () { pm.response.to.have.status(200); });",
               "pm.test('status is SUCCESS', function () { pm.expect(json.status).to.eql('SUCCESS'); });",
-              "pm.test('data has pagination fields', function () {",
-              "  pm.expect(json.data).to.have.property('totalRecords');",
-              "  pm.expect(json.data).to.have.property('noOfRecordsPerPage');",
-              "  pm.expect(json.data).to.have.property('plants').that.is.an('array');",
-              "  pm.expect(json.data.plants.length).to.be.at.most(json.data.noOfRecordsPerPage);",
-              "});",
-              "if (json.data.plants.length) { pm.test('list items have plant fields', function () { checkPlant(json.data.plants[0]); }); }"
+              "const d = json.data;",
+              "pm.test('list shape', function () {",
+              "  pm.expect(d).to.have.property('totalRecords');",
+              "  pm.expect(d.noOfRecordsPerPage).to.eql(10);",
+              "  pm.expect(d.plants).to.be.an('array');",
+              "  d.plants.forEach(checkPlant);",
+              "});"
             ]
           }
         }
@@ -763,6 +883,11 @@
           {
             "key": "token",
             "value": "{{auth_token}}",
+            "type": "text"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json",
             "type": "text"
           }
         ],
@@ -792,7 +917,7 @@
       }
     },
     {
-      "name": "13 List Plants - invalid page (400)",
+      "name": "14 List Plants - invalid page (400)",
       "event": [
         {
           "listen": "test",
@@ -806,8 +931,15 @@
               "  pm.expect(json).to.have.property('message');",
               "  pm.expect(json.code).to.eql(pm.response.code);",
               "});",
+              "const REQUIRED = [\"id\", \"plantName\", \"addressLine1\", \"addressLine2\", \"countryId\", \"countryName\", \"stateId\", \"stateName\", \"cityId\", \"cityName\", \"pincode\", \"status\", \"createdAt\", \"updatedAt\"];",
+              "const GONE = [\"uuid\", \"plantCode\", \"description\", \"address\", \"country\", \"state\", \"city\", \"contactPerson\", \"contactEmail\", \"contactNumber\"];",
+              "function checkPlant(p) {",
+              "  REQUIRED.forEach(function (f) { pm.expect(p, f).to.have.property(f); });",
+              "  GONE.forEach(function (f) { pm.expect(p, f).to.not.have.property(f); });",
+              "}",
               "pm.test('status code is 400', function () { pm.response.to.have.status(400); });",
-              "pm.test('status is FAILED', function () { pm.expect(json.status).to.eql('FAILED'); });"
+              "pm.test('status is FAILED', function () { pm.expect(json.status).to.eql('FAILED'); });",
+              "pm.test('no internals leaked', function () { pm.expect(pm.response.text().toLowerCase()).to.not.match(/select |insert |mysql|constraint|goroutine/); });"
             ]
           }
         }
@@ -818,6 +950,11 @@
           {
             "key": "token",
             "value": "{{auth_token}}",
+            "type": "text"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json",
             "type": "text"
           }
         ],
@@ -843,7 +980,7 @@
       }
     },
     {
-      "name": "14 List Plants - malformed filtersJSON (400)",
+      "name": "15 List Plants - malformed filtersJSON (400)",
       "event": [
         {
           "listen": "test",
@@ -857,8 +994,15 @@
               "  pm.expect(json).to.have.property('message');",
               "  pm.expect(json.code).to.eql(pm.response.code);",
               "});",
+              "const REQUIRED = [\"id\", \"plantName\", \"addressLine1\", \"addressLine2\", \"countryId\", \"countryName\", \"stateId\", \"stateName\", \"cityId\", \"cityName\", \"pincode\", \"status\", \"createdAt\", \"updatedAt\"];",
+              "const GONE = [\"uuid\", \"plantCode\", \"description\", \"address\", \"country\", \"state\", \"city\", \"contactPerson\", \"contactEmail\", \"contactNumber\"];",
+              "function checkPlant(p) {",
+              "  REQUIRED.forEach(function (f) { pm.expect(p, f).to.have.property(f); });",
+              "  GONE.forEach(function (f) { pm.expect(p, f).to.not.have.property(f); });",
+              "}",
               "pm.test('status code is 400', function () { pm.response.to.have.status(400); });",
-              "pm.test('status is FAILED', function () { pm.expect(json.status).to.eql('FAILED'); });"
+              "pm.test('status is FAILED', function () { pm.expect(json.status).to.eql('FAILED'); });",
+              "pm.test('no internals leaked', function () { pm.expect(pm.response.text().toLowerCase()).to.not.match(/select |insert |mysql|constraint|goroutine/); });"
             ]
           }
         }
@@ -869,6 +1013,11 @@
           {
             "key": "token",
             "value": "{{auth_token}}",
+            "type": "text"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json",
             "type": "text"
           }
         ],
@@ -894,7 +1043,7 @@
       }
     },
     {
-      "name": "15 Get Plant by UUID",
+      "name": "16 Get Plant by ID",
       "event": [
         {
           "listen": "test",
@@ -908,14 +1057,18 @@
               "  pm.expect(json).to.have.property('message');",
               "  pm.expect(json.code).to.eql(pm.response.code);",
               "});",
-              "const REQUIRED = ['uuid','plantCode','plantName','description','address','country','state','city','pincode','contactPerson','contactEmail','contactNumber','status','createdAt','updatedAt'];",
+              "const REQUIRED = [\"id\", \"plantName\", \"addressLine1\", \"addressLine2\", \"countryId\", \"countryName\", \"stateId\", \"stateName\", \"cityId\", \"cityName\", \"pincode\", \"status\", \"createdAt\", \"updatedAt\"];",
+              "const GONE = [\"uuid\", \"plantCode\", \"description\", \"address\", \"country\", \"state\", \"city\", \"contactPerson\", \"contactEmail\", \"contactNumber\"];",
               "function checkPlant(p) {",
               "  REQUIRED.forEach(function (f) { pm.expect(p, f).to.have.property(f); });",
-              "  pm.expect(p).to.not.have.property('id');",
+              "  GONE.forEach(function (f) { pm.expect(p, f).to.not.have.property(f); });",
               "}",
               "pm.test('status code is 200', function () { pm.response.to.have.status(200); });",
               "pm.test('status is SUCCESS', function () { pm.expect(json.status).to.eql('SUCCESS'); });",
-              "pm.test('plant matches created record', function () { checkPlant(json.data); pm.expect(json.data.uuid).to.eql(pm.collectionVariables.get('plant_uuid')); pm.expect(json.data.plantCode).to.eql(pm.collectionVariables.get('plant_code')); });"
+              "pm.test('returns the created plant', function () {",
+              "  checkPlant(json.data);",
+              "  pm.expect(json.data.id).to.eql(pm.collectionVariables.get('plant_id'));",
+              "});"
             ]
           }
         }
@@ -927,10 +1080,15 @@
             "key": "token",
             "value": "{{auth_token}}",
             "type": "text"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json",
+            "type": "text"
           }
         ],
         "url": {
-          "raw": "{{base_url}}/qms-core/api/v1/plants/{{plant_uuid}}",
+          "raw": "{{base_url}}/qms-core/api/v1/plants/{{plant_id}}",
           "host": [
             "{{base_url}}"
           ],
@@ -939,13 +1097,13 @@
             "api",
             "v1",
             "plants",
-            "{{plant_uuid}}"
+            "{{plant_id}}"
           ]
         }
       }
     },
     {
-      "name": "16 Get Plant - invalid uuid (400)",
+      "name": "17 Get Plant - invalid id (400)",
       "event": [
         {
           "listen": "test",
@@ -960,7 +1118,8 @@
               "  pm.expect(json.code).to.eql(pm.response.code);",
               "});",
               "pm.test('status code is 400', function () { pm.response.to.have.status(400); });",
-              "pm.test('status is FAILED', function () { pm.expect(json.status).to.eql('FAILED'); });"
+              "pm.test('status is FAILED', function () { pm.expect(json.status).to.eql('FAILED'); });",
+              "pm.test('no internals leaked', function () { pm.expect(pm.response.text().toLowerCase()).to.not.match(/select |insert |mysql|constraint|goroutine/); });"
             ]
           }
         }
@@ -972,10 +1131,15 @@
             "key": "token",
             "value": "{{auth_token}}",
             "type": "text"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json",
+            "type": "text"
           }
         ],
         "url": {
-          "raw": "{{base_url}}/qms-core/api/v1/plants/not-a-uuid",
+          "raw": "{{base_url}}/qms-core/api/v1/plants/not-a-number",
           "host": [
             "{{base_url}}"
           ],
@@ -984,13 +1148,13 @@
             "api",
             "v1",
             "plants",
-            "not-a-uuid"
+            "not-a-number"
           ]
         }
       }
     },
     {
-      "name": "17 Get Plant - unknown uuid (404)",
+      "name": "18 Get Plant - unknown id (404)",
       "event": [
         {
           "listen": "test",
@@ -1005,7 +1169,8 @@
               "  pm.expect(json.code).to.eql(pm.response.code);",
               "});",
               "pm.test('status code is 404', function () { pm.response.to.have.status(404); });",
-              "pm.test('status is FAILED', function () { pm.expect(json.status).to.eql('FAILED'); });"
+              "pm.test('status is FAILED', function () { pm.expect(json.status).to.eql('FAILED'); });",
+              "pm.test('no internals leaked', function () { pm.expect(pm.response.text().toLowerCase()).to.not.match(/select |insert |mysql|constraint|goroutine/); });"
             ]
           }
         }
@@ -1017,10 +1182,15 @@
             "key": "token",
             "value": "{{auth_token}}",
             "type": "text"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json",
+            "type": "text"
           }
         ],
         "url": {
-          "raw": "{{base_url}}/qms-core/api/v1/plants/00000000-0000-4000-8000-000000000000",
+          "raw": "{{base_url}}/qms-core/api/v1/plants/987654321",
           "host": [
             "{{base_url}}"
           ],
@@ -1029,13 +1199,13 @@
             "api",
             "v1",
             "plants",
-            "00000000-0000-4000-8000-000000000000"
+            "987654321"
           ]
         }
       }
     },
     {
-      "name": "18 Update Plant (PUT)",
+      "name": "19 Update Plant (PUT)",
       "event": [
         {
           "listen": "test",
@@ -1049,19 +1219,20 @@
               "  pm.expect(json).to.have.property('message');",
               "  pm.expect(json.code).to.eql(pm.response.code);",
               "});",
-              "const REQUIRED = ['uuid','plantCode','plantName','description','address','country','state','city','pincode','contactPerson','contactEmail','contactNumber','status','createdAt','updatedAt'];",
+              "const REQUIRED = [\"id\", \"plantName\", \"addressLine1\", \"addressLine2\", \"countryId\", \"countryName\", \"stateId\", \"stateName\", \"cityId\", \"cityName\", \"pincode\", \"status\", \"createdAt\", \"updatedAt\"];",
+              "const GONE = [\"uuid\", \"plantCode\", \"description\", \"address\", \"country\", \"state\", \"city\", \"contactPerson\", \"contactEmail\", \"contactNumber\"];",
               "function checkPlant(p) {",
               "  REQUIRED.forEach(function (f) { pm.expect(p, f).to.have.property(f); });",
-              "  pm.expect(p).to.not.have.property('id');",
+              "  GONE.forEach(function (f) { pm.expect(p, f).to.not.have.property(f); });",
               "}",
               "pm.test('status code is 200', function () { pm.response.to.have.status(200); });",
               "pm.test('status is SUCCESS', function () { pm.expect(json.status).to.eql('SUCCESS'); });",
-              "pm.test('plant reflects update', function () {",
+              "pm.test('updated values returned, updatedAt set', function () {",
               "  checkPlant(json.data);",
-              "  pm.expect(json.data.uuid).to.eql(pm.collectionVariables.get('plant_uuid'));",
-              "  pm.expect(json.data.plantName).to.eql('Raychem RPG Chennai Plant - Unit 2');",
-              "  pm.expect(json.data.city).to.eql('Kancheepuram');",
+              "  pm.expect(json.data.plantName).to.eql(pm.collectionVariables.get('plant_name') + ' Updated');",
               "  pm.expect(json.data.status).to.eql('INACTIVE');",
+              "  pm.expect(json.data.addressLine2).to.eql('');",
+              "  pm.expect(json.data.updatedAt).to.be.a('string');",
               "});"
             ]
           }
@@ -1082,7 +1253,7 @@
           }
         ],
         "url": {
-          "raw": "{{base_url}}/qms-core/api/v1/plants/{{plant_uuid}}",
+          "raw": "{{base_url}}/qms-core/api/v1/plants/{{plant_id}}",
           "host": [
             "{{base_url}}"
           ],
@@ -1091,12 +1262,12 @@
             "api",
             "v1",
             "plants",
-            "{{plant_uuid}}"
+            "{{plant_id}}"
           ]
         },
         "body": {
           "mode": "raw",
-          "raw": "{\n  \"plantCode\": \"{{plant_code}}\",\n  \"plantName\": \"Raychem RPG Chennai Plant - Unit 2\",\n  \"description\": \"Cable accessories manufacturing plant\",\n  \"address\": \"Plot 12, SIPCOT Industrial Park\",\n  \"country\": \"India\",\n  \"state\": \"Tamil Nadu\",\n  \"city\": \"Kancheepuram\",\n  \"pincode\": \"602105\",\n  \"contactPerson\": \"Ravi Kumar\",\n  \"contactEmail\": \"ravi.kumar@example.com\",\n  \"contactNumber\": \"+91-9876543210\",\n  \"status\": \"INACTIVE\"\n}",
+          "raw": "{\n  \"plantName\": \"{{plant_name}} Updated\",\n  \"addressLine1\": \"Plot 14, Industrial Area\",\n  \"addressLine2\": \"\",\n  \"countryId\": {{country_id}}, \"stateId\": {{state_id}}, \"cityId\": {{city_id}},\n  \"pincode\": \"411002\",\n  \"status\": \"INACTIVE\"\n}",
           "options": {
             "raw": {
               "language": "json"
@@ -1106,7 +1277,7 @@
       }
     },
     {
-      "name": "19 Update Plant - missing required fields (400)",
+      "name": "20 Update Plant - missing required fields (400)",
       "event": [
         {
           "listen": "test",
@@ -1122,7 +1293,7 @@
               "});",
               "pm.test('status code is 400', function () { pm.response.to.have.status(400); });",
               "pm.test('status is FAILED', function () { pm.expect(json.status).to.eql('FAILED'); });",
-              "pm.test('message lists field errors', function () { pm.expect(json.message).to.be.an('array').that.is.not.empty; });"
+              "pm.test('no internals leaked', function () { pm.expect(pm.response.text().toLowerCase()).to.not.match(/select |insert |mysql|constraint|goroutine/); });"
             ]
           }
         }
@@ -1142,7 +1313,7 @@
           }
         ],
         "url": {
-          "raw": "{{base_url}}/qms-core/api/v1/plants/{{plant_uuid}}",
+          "raw": "{{base_url}}/qms-core/api/v1/plants/{{plant_id}}",
           "host": [
             "{{base_url}}"
           ],
@@ -1151,12 +1322,12 @@
             "api",
             "v1",
             "plants",
-            "{{plant_uuid}}"
+            "{{plant_id}}"
           ]
         },
         "body": {
           "mode": "raw",
-          "raw": "{\n  \"description\": \"no code or name\"\n}",
+          "raw": "{\n  \"addressLine1\": \"x\"\n}",
           "options": {
             "raw": {
               "language": "json"
@@ -1166,7 +1337,7 @@
       }
     },
     {
-      "name": "20 Update Plant - invalid uuid (400)",
+      "name": "21 Update Plant - invalid id (400)",
       "event": [
         {
           "listen": "test",
@@ -1181,7 +1352,8 @@
               "  pm.expect(json.code).to.eql(pm.response.code);",
               "});",
               "pm.test('status code is 400', function () { pm.response.to.have.status(400); });",
-              "pm.test('status is FAILED', function () { pm.expect(json.status).to.eql('FAILED'); });"
+              "pm.test('status is FAILED', function () { pm.expect(json.status).to.eql('FAILED'); });",
+              "pm.test('no internals leaked', function () { pm.expect(pm.response.text().toLowerCase()).to.not.match(/select |insert |mysql|constraint|goroutine/); });"
             ]
           }
         }
@@ -1201,7 +1373,7 @@
           }
         ],
         "url": {
-          "raw": "{{base_url}}/qms-core/api/v1/plants/not-a-uuid",
+          "raw": "{{base_url}}/qms-core/api/v1/plants/not-a-number",
           "host": [
             "{{base_url}}"
           ],
@@ -1210,12 +1382,12 @@
             "api",
             "v1",
             "plants",
-            "not-a-uuid"
+            "not-a-number"
           ]
         },
         "body": {
           "mode": "raw",
-          "raw": "{\n  \"plantCode\": \"{{plant_code}}\",\n  \"plantName\": \"Raychem RPG Chennai Plant\",\n  \"description\": \"Cable accessories manufacturing plant\",\n  \"address\": \"Plot 12, SIPCOT Industrial Park\",\n  \"country\": \"India\",\n  \"state\": \"Tamil Nadu\",\n  \"city\": \"Chennai\",\n  \"pincode\": \"602105\",\n  \"contactPerson\": \"Ravi Kumar\",\n  \"contactEmail\": \"ravi.kumar@example.com\",\n  \"contactNumber\": \"+91-9876543210\",\n  \"status\": \"ACTIVE\"\n}",
+          "raw": "{\n  \"plantName\": \"{{plant_name}} Updated\",\n  \"addressLine1\": \"Plot 14, Industrial Area\",\n  \"addressLine2\": \"\",\n  \"countryId\": {{country_id}}, \"stateId\": {{state_id}}, \"cityId\": {{city_id}},\n  \"pincode\": \"411002\",\n  \"status\": \"INACTIVE\"\n}",
           "options": {
             "raw": {
               "language": "json"
@@ -1225,7 +1397,7 @@
       }
     },
     {
-      "name": "21 Update Plant - unknown uuid (404)",
+      "name": "22 Update Plant - unknown id (404)",
       "event": [
         {
           "listen": "test",
@@ -1240,7 +1412,8 @@
               "  pm.expect(json.code).to.eql(pm.response.code);",
               "});",
               "pm.test('status code is 404', function () { pm.response.to.have.status(404); });",
-              "pm.test('status is FAILED', function () { pm.expect(json.status).to.eql('FAILED'); });"
+              "pm.test('status is FAILED', function () { pm.expect(json.status).to.eql('FAILED'); });",
+              "pm.test('no internals leaked', function () { pm.expect(pm.response.text().toLowerCase()).to.not.match(/select |insert |mysql|constraint|goroutine/); });"
             ]
           }
         }
@@ -1260,7 +1433,7 @@
           }
         ],
         "url": {
-          "raw": "{{base_url}}/qms-core/api/v1/plants/00000000-0000-4000-8000-000000000000",
+          "raw": "{{base_url}}/qms-core/api/v1/plants/987654321",
           "host": [
             "{{base_url}}"
           ],
@@ -1269,12 +1442,12 @@
             "api",
             "v1",
             "plants",
-            "00000000-0000-4000-8000-000000000000"
+            "987654321"
           ]
         },
         "body": {
           "mode": "raw",
-          "raw": "{\n  \"plantCode\": \"PLT-NOPE\",\n  \"plantName\": \"Raychem RPG Chennai Plant\",\n  \"description\": \"Cable accessories manufacturing plant\",\n  \"address\": \"Plot 12, SIPCOT Industrial Park\",\n  \"country\": \"India\",\n  \"state\": \"Tamil Nadu\",\n  \"city\": \"Chennai\",\n  \"pincode\": \"602105\",\n  \"contactPerson\": \"Ravi Kumar\",\n  \"contactEmail\": \"ravi.kumar@example.com\",\n  \"contactNumber\": \"+91-9876543210\",\n  \"status\": \"ACTIVE\"\n}",
+          "raw": "{\n  \"plantName\": \"{{plant_name}} Updated\",\n  \"addressLine1\": \"Plot 14, Industrial Area\",\n  \"addressLine2\": \"\",\n  \"countryId\": {{country_id}}, \"stateId\": {{state_id}}, \"cityId\": {{city_id}},\n  \"pincode\": \"411002\",\n  \"status\": \"INACTIVE\"\n}",
           "options": {
             "raw": {
               "language": "json"
@@ -1284,7 +1457,7 @@
       }
     },
     {
-      "name": "22 Delete Plant",
+      "name": "23 Delete Plant",
       "event": [
         {
           "listen": "test",
@@ -1300,7 +1473,7 @@
               "});",
               "pm.test('status code is 200', function () { pm.response.to.have.status(200); });",
               "pm.test('status is SUCCESS', function () { pm.expect(json.status).to.eql('SUCCESS'); });",
-              "pm.test('message confirms deletion', function () { pm.expect(json.message).to.be.a('string').and.not.empty; });"
+              "pm.test('no data returned', function () { pm.expect(json.data == null).to.eql(true); });"
             ]
           }
         }
@@ -1312,10 +1485,15 @@
             "key": "token",
             "value": "{{auth_token}}",
             "type": "text"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json",
+            "type": "text"
           }
         ],
         "url": {
-          "raw": "{{base_url}}/qms-core/api/v1/plants/{{plant_uuid}}",
+          "raw": "{{base_url}}/qms-core/api/v1/plants/{{plant_id}}",
           "host": [
             "{{base_url}}"
           ],
@@ -1324,13 +1502,13 @@
             "api",
             "v1",
             "plants",
-            "{{plant_uuid}}"
+            "{{plant_id}}"
           ]
         }
       }
     },
     {
-      "name": "23 Get Plant after delete (404)",
+      "name": "24 Get Plant after delete (404)",
       "event": [
         {
           "listen": "test",
@@ -1345,7 +1523,8 @@
               "  pm.expect(json.code).to.eql(pm.response.code);",
               "});",
               "pm.test('status code is 404', function () { pm.response.to.have.status(404); });",
-              "pm.test('status is FAILED', function () { pm.expect(json.status).to.eql('FAILED'); });"
+              "pm.test('status is FAILED', function () { pm.expect(json.status).to.eql('FAILED'); });",
+              "pm.test('no internals leaked', function () { pm.expect(pm.response.text().toLowerCase()).to.not.match(/select |insert |mysql|constraint|goroutine/); });"
             ]
           }
         }
@@ -1357,10 +1536,15 @@
             "key": "token",
             "value": "{{auth_token}}",
             "type": "text"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json",
+            "type": "text"
           }
         ],
         "url": {
-          "raw": "{{base_url}}/qms-core/api/v1/plants/{{plant_uuid}}",
+          "raw": "{{base_url}}/qms-core/api/v1/plants/{{plant_id}}",
           "host": [
             "{{base_url}}"
           ],
@@ -1369,13 +1553,13 @@
             "api",
             "v1",
             "plants",
-            "{{plant_uuid}}"
+            "{{plant_id}}"
           ]
         }
       }
     },
     {
-      "name": "24 Delete Plant again (404)",
+      "name": "25 Delete Plant again (404)",
       "event": [
         {
           "listen": "test",
@@ -1390,7 +1574,8 @@
               "  pm.expect(json.code).to.eql(pm.response.code);",
               "});",
               "pm.test('status code is 404', function () { pm.response.to.have.status(404); });",
-              "pm.test('status is FAILED', function () { pm.expect(json.status).to.eql('FAILED'); });"
+              "pm.test('status is FAILED', function () { pm.expect(json.status).to.eql('FAILED'); });",
+              "pm.test('no internals leaked', function () { pm.expect(pm.response.text().toLowerCase()).to.not.match(/select |insert |mysql|constraint|goroutine/); });"
             ]
           }
         }
@@ -1402,10 +1587,15 @@
             "key": "token",
             "value": "{{auth_token}}",
             "type": "text"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json",
+            "type": "text"
           }
         ],
         "url": {
-          "raw": "{{base_url}}/qms-core/api/v1/plants/{{plant_uuid}}",
+          "raw": "{{base_url}}/qms-core/api/v1/plants/{{plant_id}}",
           "host": [
             "{{base_url}}"
           ],
@@ -1414,7 +1604,57 @@
             "api",
             "v1",
             "plants",
-            "{{plant_uuid}}"
+            "{{plant_id}}"
+          ]
+        }
+      }
+    },
+    {
+      "name": "26 Delete minimal Plant (cleanup)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "const json = pm.response.json();",
+              "pm.test('envelope has code, status, message', function () {",
+              "  pm.expect(json).to.have.property('code');",
+              "  pm.expect(json).to.have.property('status');",
+              "  pm.expect(json).to.have.property('message');",
+              "  pm.expect(json.code).to.eql(pm.response.code);",
+              "});",
+              "pm.test('status code is 200', function () { pm.response.to.have.status(200); });",
+              "pm.test('status is SUCCESS', function () { pm.expect(json.status).to.eql('SUCCESS'); });"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "DELETE",
+        "header": [
+          {
+            "key": "token",
+            "value": "{{auth_token}}",
+            "type": "text"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json",
+            "type": "text"
+          }
+        ],
+        "url": {
+          "raw": "{{base_url}}/qms-core/api/v1/plants/{{plant_id_minimal}}",
+          "host": [
+            "{{base_url}}"
+          ],
+          "path": [
+            "qms-core",
+            "api",
+            "v1",
+            "plants",
+            "{{plant_id_minimal}}"
           ]
         }
       }
@@ -1434,12 +1674,24 @@
       "value": ""
     },
     {
-      "key": "plant_uuid",
+      "key": "plant_id_minimal",
       "value": ""
     },
     {
-      "key": "plant_code",
+      "key": "plant_name",
       "value": ""
+    },
+    {
+      "key": "country_id",
+      "value": "1"
+    },
+    {
+      "key": "state_id",
+      "value": "1"
+    },
+    {
+      "key": "city_id",
+      "value": "1"
     }
   ]
 }

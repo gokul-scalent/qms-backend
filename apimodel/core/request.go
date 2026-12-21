@@ -55,18 +55,77 @@ type UpdateRoleRequest struct {
 
 // PlantRequest is the body for creating or updating a plant.
 type PlantRequest struct {
-	PlantCode     string `json:"plantCode" binding:"required,max=50"`
-	PlantName     string `json:"plantName" binding:"required,max=150"`
-	Description   string `json:"description" binding:"omitempty"`
-	Address       string `json:"address" binding:"omitempty,max=255"`
-	Country       string `json:"country" binding:"omitempty,max=100"`
-	State         string `json:"state" binding:"omitempty,max=100"`
-	City          string `json:"city" binding:"omitempty,max=100"`
-	Pincode       string `json:"pincode" binding:"omitempty,max=20"`
-	ContactPerson string `json:"contactPerson" binding:"omitempty,max=150"`
-	ContactEmail  string `json:"contactEmail" binding:"omitempty,email,max=150"`
-	ContactNumber string `json:"contactNumber" binding:"omitempty,max=30"`
-	Status        string `json:"status" binding:"omitempty,oneof=ACTIVE INACTIVE"`
+	PlantName    string `json:"plantName" binding:"required,max=150"`
+	AddressLine1 string `json:"addressLine1" binding:"omitempty,max=255"`
+	AddressLine2 string `json:"addressLine2" binding:"omitempty,max=255"`
+	CountryID    int64  `json:"countryId" binding:"required,gt=0"`
+	StateID      int64  `json:"stateId" binding:"required,gt=0"`
+	CityID       int64  `json:"cityId" binding:"required,gt=0"`
+	Pincode      string `json:"pincode" binding:"omitempty,max=6"`
+	Status       string `json:"status" binding:"omitempty,oneof=ACTIVE INACTIVE"`
+}
+
+// BURequest is the body for creating or updating a business unit.
+type BURequest struct {
+	PlantUUID   string `json:"plantUuid" binding:"required,uuid"`
+	Code        string `json:"code" binding:"required,max=50"`
+	Name        string `json:"name" binding:"required,max=150"`
+	Description string `json:"description" binding:"omitempty"`
+	Status      string `json:"status" binding:"omitempty,oneof=ACTIVE INACTIVE"`
+}
+
+type Department struct {
+	DepartmentName string `json:"departmentName" binding:"required"`
+	Status         string `json:"status" binding:"required"`
+}
+
+type UpdateDepartmentRequest struct {
+	DepartmentName string `json:"departmentName" binding:"omitempty"`
+	Status         string `json:"status" binding:"omitempty"`
+}
+
+type DocumentCategoryMaster struct {
+	Level        string `json:"level" binding:"required"`
+	CategoryName string `json:"categoryName" binding:"required"`
+	Status       string `json:"status" binding:"required"`
+}
+
+type UpdateDocumentCategoryMasterRequest struct {
+	Level        string `json:"level" binding:"omitempty"`
+	CategoryName string `json:"categoryName" binding:"omitempty"`
+	Status       string `json:"status" binding:"omitempty"`
+}
+
+type ManufacturingLine struct {
+	Name   string `json:"name" binding:"required"`
+	Status string `json:"status" binding:"required"`
+}
+
+type UpdateManufacturingLineRequest struct {
+	Name   string `json:"name" binding:"omitempty"`
+	Status string `json:"status" binding:"omitempty"`
+}
+
+type Product struct {
+	PlantID            int    `json:"plantID" binding:"required"`
+	BuID               int    `json:"buID" binding:"required"`
+	ProductName        string `json:"productName" binding:"required"`
+	ProductSerialNo    string `json:"productSerialNo" binding:"omitempty"`
+	PartNo             string `json:"partNo" binding:"omitempty"`
+	ProductDescription string `json:"productDescription" binding:"omitempty"`
+	Status             string `json:"status" binding:"required"`
+	BatchNo            string `json:"batchNo" binding:"omitempty"`
+}
+
+type UpdateProductRequest struct {
+	PlantID            int    `json:"plantID" binding:"omitempty"`
+	BuID               int    `json:"buID" binding:"omitempty"`
+	ProductName        string `json:"productName" binding:"omitempty"`
+	ProductSerialNo    string `json:"productSerialNo" binding:"omitempty"`
+	PartNo             string `json:"partNo" binding:"omitempty"`
+	ProductDescription string `json:"productDescription" binding:"omitempty"`
+	Status             string `json:"status" binding:"omitempty"`
+	BatchNo            string `json:"batchNo" binding:"omitempty"`
 }
 
 //-----==-----==DO NOT ADD CODE BELOW THIS LINE------

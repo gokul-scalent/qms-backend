@@ -2,13 +2,13 @@ package web
 
 import (
 	"encoding/json"
+	"math"
 	"net/http"
 	"strconv"
 	"strings"
 	"unicode/utf8"
 
 	"github.com/gin-gonic/gin"
-	"github.com/google/uuid"
 	"github.com/scalent.io/qms-backend/apimodel"
 	coreAPIModel "github.com/scalent.io/qms-backend/apimodel/core"
 	commonConstants "github.com/scalent.io/qms-backend/entity/commonConstants"
@@ -49,30 +49,24 @@ func bindPlantRequest(c *gin.Context, reqID string) (*coreAPIModel.PlantRequest,
 		return nil, false
 	}
 
-	var missing []apimodel.InvalidValidationError
-	if strings.TrimSpace(req.PlantCode) == "" {
-		missing = append(missing, apimodel.InvalidValidationError{Field: "plantCode", Msg: "plantCode is required"})
-	}
 	if strings.TrimSpace(req.PlantName) == "" {
-		missing = append(missing, apimodel.InvalidValidationError{Field: "plantName", Msg: "plantName is required"})
-	}
-	if len(missing) > 0 {
 		log.Error("core>web>plant: required fields empty after trim", reqID)
-		plantValidationFailed(c, missing)
+		plantValidationFailed(c, []apimodel.InvalidValidationError{{Field: "plantName", Msg: "plantName is required"}})
 		return nil, false
 	}
 	return req, true
 }
 
-// parsePlantUUID reads and validates the :uuid path parameter.
-func parsePlantUUID(c *gin.Context, reqID string) (string, bool) {
-	raw := strings.TrimSpace(c.Param("uuid"))
-	if _, err := uuid.Parse(raw); err != nil {
-		log.Error("core>web>plant: invalid plant uuid", reqID)
-		httpUtils.ErrorResponse(c, errors.ResponseBadRequestError("invalid plant uuid"), nil)
-		return "", false
+// parsePlantID reads and validates the :id path parameter (a positive 32-bit integer,
+// the range of the plants.id column).
+func parsePlantID(c *gin.Context, reqID string) (int64, bool) {
+	id, err := strconv.ParseInt(strings.TrimSpace(c.Param("id")), 10, 64)
+	if err != nil || id < 1 || id > math.MaxUint32 {
+		log.Error("core>web>plant: invalid plant id", reqID)
+		httpUtils.ErrorResponse(c, errors.ResponseBadRequestError("invalid plant id"), nil)
+		return 0, false
 	}
-	return raw, true
+	return id, true
 }
 
 func (h CoreHandlerRegistry) CreatePlantHandler(c *gin.Context) {
@@ -95,16 +89,16 @@ func (h CoreHandlerRegistry) CreatePlantHandler(c *gin.Context) {
 	httpUtils.DataResponse(c, http.StatusCreated, "plant created successfully", converter.PlantEntityToPlantAPIModelResponse(plant))
 }
 
-func (h CoreHandlerRegistry) GetPlantByUUIDHandler(c *gin.Context) {
+func (h CoreHandlerRegistry) GetPlantByIDHandler(c *gin.Context) {
 	reqID, _ := context.GetRequestIDFromContext(c.Request.Context())
 	log.Info("core>web>plant: get plant started", reqID)
 
-	plantUUID, ok := parsePlantUUID(c, reqID)
+	plantID, ok := parsePlantID(c, reqID)
 	if !ok {
 		return
 	}
 
-	plant, errResp := h.Options.PlantService.GetPlantByUUID(c.Request.Context(), plantUUID)
+	plant, errResp := h.Options.PlantService.GetPlantByID(c.Request.Context(), plantID)
 	if errResp != nil {
 		log.Error(errResp.Error(), reqID)
 		httpUtils.ErrorResponse(c, errResp, nil)
@@ -198,7 +192,7 @@ func (h CoreHandlerRegistry) UpdatePlantHandler(c *gin.Context) {
 	reqID, _ := context.GetRequestIDFromContext(c.Request.Context())
 	log.Info("core>web>plant: update plant started", reqID)
 
-	plantUUID, ok := parsePlantUUID(c, reqID)
+	plantID, ok := parsePlantID(c, reqID)
 	if !ok {
 		return
 	}
@@ -208,7 +202,7 @@ func (h CoreHandlerRegistry) UpdatePlantHandler(c *gin.Context) {
 		return
 	}
 
-	plant, errResp := h.Options.PlantService.UpdatePlant(c.Request.Context(), plantUUID, converter.PlantAPIToPlantEntity(req))
+	plant, errResp := h.Options.PlantService.UpdatePlant(c.Request.Context(), plantID, converter.PlantAPIToPlantEntity(req))
 	if errResp != nil {
 		log.Error(errResp.Error(), reqID)
 		httpUtils.ErrorResponse(c, errResp, nil)
@@ -223,12 +217,12 @@ func (h CoreHandlerRegistry) DeletePlantHandler(c *gin.Context) {
 	reqID, _ := context.GetRequestIDFromContext(c.Request.Context())
 	log.Info("core>web>plant: delete plant started", reqID)
 
-	plantUUID, ok := parsePlantUUID(c, reqID)
+	plantID, ok := parsePlantID(c, reqID)
 	if !ok {
 		return
 	}
 
-	if errResp := h.Options.PlantService.DeletePlant(c.Request.Context(), plantUUID); errResp != nil {
+	if errResp := h.Options.PlantService.DeletePlant(c.Request.Context(), plantID); errResp != nil {
 		log.Error(errResp.Error(), reqID)
 		httpUtils.ErrorResponse(c, errResp, nil)
 		return

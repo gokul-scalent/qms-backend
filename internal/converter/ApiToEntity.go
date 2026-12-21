@@ -123,22 +123,129 @@ func UpdateRoleAPIRequestToRoleEntity(request *coreAPIModel.UpdateRoleRequest) e
 }
 
 // PlantAPIToPlantEntity maps a plant request to a Plant entity, trimming whitespace
-// from every string field. ID and UUID are set by the service, not the client.
+// from every string field. ID is taken from the path by the handler, not the body.
 func PlantAPIToPlantEntity(request *coreAPIModel.PlantRequest) entity.Plant {
 	return entity.Plant{
-		PlantCode:     strings.TrimSpace(request.PlantCode),
-		PlantName:     strings.TrimSpace(request.PlantName),
-		Description:   strings.TrimSpace(request.Description),
-		Address:       strings.TrimSpace(request.Address),
-		Country:       strings.TrimSpace(request.Country),
-		State:         strings.TrimSpace(request.State),
-		City:          strings.TrimSpace(request.City),
-		Pincode:       strings.TrimSpace(request.Pincode),
-		ContactPerson: strings.TrimSpace(request.ContactPerson),
-		ContactEmail:  strings.TrimSpace(request.ContactEmail),
-		ContactNumber: strings.TrimSpace(request.ContactNumber),
-		Status:        strings.TrimSpace(request.Status),
+		PlantName:    strings.TrimSpace(request.PlantName),
+		AddressLine1: strings.TrimSpace(request.AddressLine1),
+		AddressLine2: strings.TrimSpace(request.AddressLine2),
+		CountryID:    request.CountryID,
+		StateID:      request.StateID,
+		CityID:       request.CityID,
+		Pincode:      strings.TrimSpace(request.Pincode),
+		Status:       strings.TrimSpace(request.Status),
 	}
+}
+
+// BUAPIToBUEntity maps a BU request to a BusinessUnit entity, trimming
+// whitespace from the string fields. ID, UUID and PlantID are set by the
+// service, not the client.
+func BUAPIToBUEntity(request *coreAPIModel.BURequest) entity.BusinessUnit {
+	return entity.BusinessUnit{
+		PlantUUID:   strings.TrimSpace(request.PlantUUID),
+		Code:        strings.TrimSpace(request.Code),
+		Name:        strings.TrimSpace(request.Name),
+		Description: strings.TrimSpace(request.Description),
+		Status:      strings.TrimSpace(request.Status),
+	}
+}
+
+func DepartmentAPIToDepartmentEntity(request *coreAPIModel.Department) entity.Department {
+	e := entity.Department{
+
+		// UUID:           request.UUID,
+		DepartmentName: request.DepartmentName,
+		Status:         request.Status,
+	}
+
+	return e
+}
+func UpdateDepartmentAPIRequestToDepartmentEntity(request *coreAPIModel.UpdateDepartmentRequest) entity.Department {
+	e := entity.Department{
+
+		// UUID:           request.UUID,
+		DepartmentName: request.DepartmentName,
+		Status:         request.Status,
+	}
+
+	return e
+}
+
+func DocumentCategoryMasterAPIToDocumentCategoryMasterEntity(request *coreAPIModel.DocumentCategoryMaster) entity.DocumentCategoryMaster {
+	e := entity.DocumentCategoryMaster{
+
+		// UUID:         request.UUID,
+		Level:        request.Level,
+		CategoryName: request.CategoryName,
+		Status:       request.Status,
+	}
+
+	return e
+}
+func UpdateDocumentCategoryMasterAPIRequestToDocumentCategoryMasterEntity(request *coreAPIModel.UpdateDocumentCategoryMasterRequest) entity.DocumentCategoryMaster {
+	e := entity.DocumentCategoryMaster{
+
+		// UUID:         request.UUID,
+		Level:        request.Level,
+		CategoryName: request.CategoryName,
+		Status:       request.Status,
+	}
+
+	return e
+}
+
+func ManufacturingLineAPIToManufacturingLineEntity(request *coreAPIModel.ManufacturingLine) entity.ManufacturingLine {
+	e := entity.ManufacturingLine{
+
+		// UUID:   request.UUID,
+		Name:   request.Name,
+		Status: request.Status,
+	}
+
+	return e
+}
+func UpdateManufacturingLineAPIRequestToManufacturingLineEntity(request *coreAPIModel.UpdateManufacturingLineRequest) entity.ManufacturingLine {
+	e := entity.ManufacturingLine{
+
+		// UUID:   request.UUID,
+		Name:   request.Name,
+		Status: request.Status,
+	}
+
+	return e
+}
+
+func ProductAPIToProductEntity(request *coreAPIModel.Product) entity.Product {
+	e := entity.Product{
+
+		// UUID:               request.UUID,
+		Plant:              entity.Plant{ID: request.PlantID},
+		BuID:               request.BuID,
+		ProductName:        request.ProductName,
+		ProductSerialNo:    request.ProductSerialNo,
+		PartNo:             request.PartNo,
+		ProductDescription: request.ProductDescription,
+		Status:             request.Status,
+		BatchNo:            request.BatchNo,
+	}
+
+	return e
+}
+func UpdateProductAPIRequestToProductEntity(request *coreAPIModel.UpdateProductRequest) entity.Product {
+	e := entity.Product{
+
+		// UUID:               request.UUID,
+		Plant:              entity.Plant{ID: request.PlantID},
+		BuID:               request.BuID,
+		ProductName:        request.ProductName,
+		ProductSerialNo:    request.ProductSerialNo,
+		PartNo:             request.PartNo,
+		ProductDescription: request.ProductDescription,
+		Status:             request.Status,
+		BatchNo:            request.BatchNo,
+	}
+
+	return e
 }
 
 //-----==-----==DO NOT ADD CODE BELOW THIS LINE------
