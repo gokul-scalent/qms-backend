@@ -153,7 +153,7 @@ func BUAPIToBUEntity(request *coreAPIModel.BURequest) entity.BusinessUnit {
 func DepartmentAPIToDepartmentEntity(request *coreAPIModel.Department) entity.Department {
 	e := entity.Department{
 
-		UUID:           request.UUID,
+		// UUID:           request.UUID,
 		DepartmentName: request.DepartmentName,
 		Status:         request.Status,
 	}
@@ -163,7 +163,7 @@ func DepartmentAPIToDepartmentEntity(request *coreAPIModel.Department) entity.De
 func UpdateDepartmentAPIRequestToDepartmentEntity(request *coreAPIModel.UpdateDepartmentRequest) entity.Department {
 	e := entity.Department{
 
-		UUID:           request.UUID,
+		// UUID:           request.UUID,
 		DepartmentName: request.DepartmentName,
 		Status:         request.Status,
 	}
@@ -174,7 +174,7 @@ func UpdateDepartmentAPIRequestToDepartmentEntity(request *coreAPIModel.UpdateDe
 func DocumentCategoryMasterAPIToDocumentCategoryMasterEntity(request *coreAPIModel.DocumentCategoryMaster) entity.DocumentCategoryMaster {
 	e := entity.DocumentCategoryMaster{
 
-		UUID:         request.UUID,
+		// UUID:         request.UUID,
 		Level:        request.Level,
 		CategoryName: request.CategoryName,
 		Status:       request.Status,
@@ -185,7 +185,7 @@ func DocumentCategoryMasterAPIToDocumentCategoryMasterEntity(request *coreAPIMod
 func UpdateDocumentCategoryMasterAPIRequestToDocumentCategoryMasterEntity(request *coreAPIModel.UpdateDocumentCategoryMasterRequest) entity.DocumentCategoryMaster {
 	e := entity.DocumentCategoryMaster{
 
-		UUID:         request.UUID,
+		// UUID:         request.UUID,
 		Level:        request.Level,
 		CategoryName: request.CategoryName,
 		Status:       request.Status,
@@ -197,7 +197,7 @@ func UpdateDocumentCategoryMasterAPIRequestToDocumentCategoryMasterEntity(reques
 func ManufacturingLineAPIToManufacturingLineEntity(request *coreAPIModel.ManufacturingLine) entity.ManufacturingLine {
 	e := entity.ManufacturingLine{
 
-		UUID:   request.UUID,
+		// UUID:   request.UUID,
 		Name:   request.Name,
 		Status: request.Status,
 	}
@@ -207,7 +207,7 @@ func ManufacturingLineAPIToManufacturingLineEntity(request *coreAPIModel.Manufac
 func UpdateManufacturingLineAPIRequestToManufacturingLineEntity(request *coreAPIModel.UpdateManufacturingLineRequest) entity.ManufacturingLine {
 	e := entity.ManufacturingLine{
 
-		UUID:   request.UUID,
+		// UUID:   request.UUID,
 		Name:   request.Name,
 		Status: request.Status,
 	}
@@ -218,7 +218,7 @@ func UpdateManufacturingLineAPIRequestToManufacturingLineEntity(request *coreAPI
 func ProductAPIToProductEntity(request *coreAPIModel.Product) entity.Product {
 	e := entity.Product{
 
-		UUID:               request.UUID,
+		// UUID:               request.UUID,
 		Plant:              entity.Plant{ID: request.PlantID},
 		BuID:               request.BuID,
 		ProductName:        request.ProductName,
@@ -234,7 +234,7 @@ func ProductAPIToProductEntity(request *coreAPIModel.Product) entity.Product {
 func UpdateProductAPIRequestToProductEntity(request *coreAPIModel.UpdateProductRequest) entity.Product {
 	e := entity.Product{
 
-		UUID:               request.UUID,
+		// UUID:               request.UUID,
 		Plant:              entity.Plant{ID: request.PlantID},
 		BuID:               request.BuID,
 		ProductName:        request.ProductName,

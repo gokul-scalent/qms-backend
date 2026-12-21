@@ -109,7 +109,7 @@ type DepartmentListResponse struct {
 }
 
 type DocumentCategoryMasterResponse struct {
-	ID           int    `json:"ID"`
+	ID           int    `json:"-"`
 	UUID         string `json:"uUID"`
 	Level        string `json:"level"`
 	CategoryName string `json:"categoryName"`
@@ -123,7 +123,7 @@ type DocumentCategoryMasterListResponse struct {
 }
 
 type ManufacturingLineResponse struct {
-	ID     int    `json:"ID"`
+	ID     int    `json:"-"`
 	UUID   string `json:"uUID"`
 	Name   string `json:"name"`
 	Status string `json:"status"`
@@ -136,7 +136,7 @@ type ManufacturingLineListResponse struct {
 }
 
 type ProductResponse struct {
-	ID                 int    `json:"ID"`
+	ID                 int    `json:"-"`
 	UUID               string `json:"uUID"`
 	PlantID            int    `json:"plantID"`
 	BuID               int    `json:"buID"`

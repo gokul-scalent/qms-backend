@@ -75,45 +75,38 @@ type BURequest struct {
 }
 
 type Department struct {
-	UUID           string `json:"uUID" binding:"required"`
 	DepartmentName string `json:"departmentName" binding:"required"`
 	Status         string `json:"status" binding:"required"`
 }
 
 type UpdateDepartmentRequest struct {
-	UUID           string `json:"uUID" binding:"omitempty"`
 	DepartmentName string `json:"departmentName" binding:"omitempty"`
 	Status         string `json:"status" binding:"omitempty"`
 }
 
 type DocumentCategoryMaster struct {
-	UUID         string `json:"uUID" binding:"required"`
 	Level        string `json:"level" binding:"required"`
 	CategoryName string `json:"categoryName" binding:"required"`
 	Status       string `json:"status" binding:"required"`
 }
 
 type UpdateDocumentCategoryMasterRequest struct {
-	UUID         string `json:"uUID" binding:"omitempty"`
 	Level        string `json:"level" binding:"omitempty"`
 	CategoryName string `json:"categoryName" binding:"omitempty"`
 	Status       string `json:"status" binding:"omitempty"`
 }
 
 type ManufacturingLine struct {
-	UUID   string `json:"uUID" binding:"required"`
 	Name   string `json:"name" binding:"required"`
 	Status string `json:"status" binding:"required"`
 }
 
 type UpdateManufacturingLineRequest struct {
-	UUID   string `json:"uUID" binding:"omitempty"`
 	Name   string `json:"name" binding:"omitempty"`
 	Status string `json:"status" binding:"omitempty"`
 }
 
 type Product struct {
-	UUID               string `json:"uUID" binding:"required"`
 	PlantID            int    `json:"plantID" binding:"required"`
 	BuID               int    `json:"buID" binding:"required"`
 	ProductName        string `json:"productName" binding:"required"`
@@ -125,7 +118,6 @@ type Product struct {
 }
 
 type UpdateProductRequest struct {
-	UUID               string `json:"uUID" binding:"omitempty"`
 	PlantID            int    `json:"plantID" binding:"omitempty"`
 	BuID               int    `json:"buID" binding:"omitempty"`
 	ProductName        string `json:"productName" binding:"omitempty"`
