@@ -108,4 +108,20 @@ func ManufacturingLineEntityToManufacturingLineAPIModelResponse(e entity.Manufac
 	return list
 }
 
+func ProductEntityToProductAPIModelResponse(e entity.Product) coreAPIModel.ProductResponse {
+	list := coreAPIModel.ProductResponse{
+
+		ID:                 e.ID,
+		PlantID:            e.Plant.ID,
+		BuID:               e.BuID,
+		ProductName:        e.ProductName,
+		ProductSerialNo:    e.ProductSerialNo,
+		PartNo:             e.PartNo,
+		ProductDescription: e.ProductDescription,
+		Status:             e.Status,
+		BatchNo:            e.BatchNo,
+	}
+	return list
+}
+
 //-----==-----==DO NOT ADD CODE BELOW THIS LINE------

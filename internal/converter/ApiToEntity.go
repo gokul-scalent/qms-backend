@@ -178,4 +178,35 @@ func UpdateManufacturingLineAPIRequestToManufacturingLineEntity(request *coreAPI
 	return e
 }
 
+func ProductAPIToProductEntity(request *coreAPIModel.Product) entity.Product {
+	e := entity.Product{
+
+		Plant:              entity.Plant{ID: request.PlantID},
+		BuID:               request.BuID,
+		ProductName:        request.ProductName,
+		ProductSerialNo:    request.ProductSerialNo,
+		PartNo:             request.PartNo,
+		ProductDescription: request.ProductDescription,
+		Status:             request.Status,
+		BatchNo:            request.BatchNo,
+	}
+
+	return e
+}
+func UpdateProductAPIRequestToProductEntity(request *coreAPIModel.UpdateProductRequest) entity.Product {
+	e := entity.Product{
+
+		Plant:              entity.Plant{ID: request.PlantID},
+		BuID:               request.BuID,
+		ProductName:        request.ProductName,
+		ProductSerialNo:    request.ProductSerialNo,
+		PartNo:             request.PartNo,
+		ProductDescription: request.ProductDescription,
+		Status:             request.Status,
+		BatchNo:            request.BatchNo,
+	}
+
+	return e
+}
+
 //-----==-----==DO NOT ADD CODE BELOW THIS LINE------

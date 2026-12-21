@@ -20,6 +20,7 @@ type CoreHandlerRegistryOptions struct {
 	DepartmentService             coreService.DepartmentService
 	DocumentCategoryMasterService coreService.DocumentCategoryMasterService
 	ManufacturingLineService      coreService.ManufacturingLineService
+	ProductService                coreService.ProductService
 }
 
 type CoreHandlerRegistry struct {
@@ -95,6 +96,13 @@ func (h CoreHandlerRegistry) registerRoutes() (*gin.Engine, error) {
 	manufacturingLineRouter.DELETE("/:id", h.DeleteManufacturingLineHandler)
 	manufacturingLineRouter.GET("/:id", h.GetManufacturingLinebyIDHandler)
 	manufacturingLineRouter.GET("/", h.ListManufacturingLineHandler)
+
+	productRouter := coreRouter.Group("/product")
+	productRouter.POST("/", h.CreateProductHandler)
+	productRouter.PATCH("/:id", h.PartialUpdateProductHandler)
+	productRouter.DELETE("/:id", h.DeleteProductHandler)
+	productRouter.GET("/:id", h.GetProductbyIDHandler)
+	productRouter.GET("/", h.ListProductHandler)
 
 	//-----==-----==DO NOT ADD CODE BELOW THIS LINE------
 	return router, nil

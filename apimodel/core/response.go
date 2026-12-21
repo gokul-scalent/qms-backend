@@ -103,4 +103,22 @@ type ManufacturingLineListResponse struct {
 	ManufacturingLine  []ManufacturingLineResponse
 }
 
+type ProductResponse struct {
+	ID                 int    `json:"ID"`
+	PlantID            int64  `json:"plantID"`
+	BuID               int    `json:"buID"`
+	ProductName        string `json:"productName"`
+	ProductSerialNo    string `json:"productSerialNo"`
+	PartNo             string `json:"partNo"`
+	ProductDescription string `json:"productDescription"`
+	Status             string `json:"status"`
+	BatchNo            string `json:"batchNo"`
+}
+
+type ProductListResponse struct {
+	TotalRecords       int `json:"totalRecords"`
+	NoOfRecordsPerPage int `json:"noOfRecordsPerPage"`
+	Product            []ProductResponse
+}
+
 //-----==-----==DO NOT ADD CODE BELOW THIS LINE------

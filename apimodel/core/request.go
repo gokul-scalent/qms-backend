@@ -93,4 +93,26 @@ type UpdateManufacturingLineRequest struct {
 	Status string `json:"status" binding:"omitempty"`
 }
 
+type Product struct {
+	PlantID            int64  `json:"plantID" binding:"required"`
+	BuID               int    `json:"buID" binding:"required"`
+	ProductName        string `json:"productName" binding:"required"`
+	ProductSerialNo    string `json:"productSerialNo" binding:"required"`
+	PartNo             string `json:"partNo" binding:"omitempty"`
+	ProductDescription string `json:"productDescription" binding:"omitempty"`
+	Status             string `json:"status" binding:"required"`
+	BatchNo            string `json:"batchNo" binding:"omitempty"`
+}
+
+type UpdateProductRequest struct {
+	PlantID            int64  `json:"plantID" binding:"omitempty"`
+	BuID               int    `json:"buID" binding:"omitempty"`
+	ProductName        string `json:"productName" binding:"omitempty"`
+	ProductSerialNo    string `json:"productSerialNo" binding:"omitempty"`
+	PartNo             string `json:"partNo" binding:"omitempty"`
+	ProductDescription string `json:"productDescription" binding:"omitempty"`
+	Status             string `json:"status" binding:"omitempty"`
+	BatchNo            string `json:"batchNo" binding:"omitempty"`
+}
+
 //-----==-----==DO NOT ADD CODE BELOW THIS LINE------
