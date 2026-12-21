@@ -128,6 +128,8 @@ func ProductEntityToProductAPIModelResponse(e entity.Product) coreAPIModel.Produ
 		ProductDescription: e.ProductDescription,
 		Status:             e.Status,
 		BatchNo:            e.BatchNo,
+		PlantName:          e.Plant.PlantName,
+		BuName:             e.BuName,
 	}
 	return list
 }

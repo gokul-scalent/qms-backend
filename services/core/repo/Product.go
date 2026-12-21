@@ -144,7 +144,17 @@ func (r *ProductRepoImpl) GetProductbyID(ctx context.Context, productID string) 
 	reqID, _ := qmsContext.GetRequestIDFromContext(ctx)
 	log.Info("core>repo>product: GetProductbyID started for product id "+productID, reqID)
 
-	query := "SELECT * FROM products WHERE products.uuid=? AND products.deleted_at IS NULL"
+	query := `
+    SELECT 
+        products.*,
+        plants.plant_name AS plant_name,
+        business_units.name AS bu_name
+    		FROM products
+    	LEFT JOIN plants ON plants.id = products.plant_id
+    	LEFT JOIN business_units ON business_units.id = products.bu_id
+    	WHERE products.uuid = ?
+    	  AND products.deleted_at IS NULL
+	`
 
 	productModel := model.Product{}
 	productEntity := entity.Product{}
@@ -165,7 +175,15 @@ func (r *ProductRepoImpl) ListProduct(ctx context.Context, filter *filters.ListF
 	reqID, _ := qmsContext.GetRequestIDFromContext(ctx)
 	log.Info("core>repo>product: ListProduct started", reqID)
 
-	queryStatement := "SELECT * FROM products "
+	queryStatement := `
+    SELECT 
+        products.*,
+        plants.plant_name AS plant_name,
+        business_units.name AS bu_name
+    FROM products
+    LEFT JOIN plants ON plants.id = products.plant_id
+    LEFT JOIN business_units ON business_units.id = products.bu_id
+	`
 
 	modelmap := model.ProductModelMap
 
