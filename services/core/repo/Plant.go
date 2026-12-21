@@ -13,7 +13,7 @@ import (
 	"github.com/scalent.io/qms-backend/entity/filters"
 	"github.com/scalent.io/qms-backend/internal/converter"
 	"github.com/scalent.io/qms-backend/model"
-	falconContext "github.com/scalent.io/qms-backend/pkg/context"
+	qmsContext "github.com/scalent.io/qms-backend/pkg/context"
 	"github.com/scalent.io/qms-backend/pkg/errors"
 	filterPkg "github.com/scalent.io/qms-backend/pkg/filter"
 	"github.com/scalent.io/qms-backend/pkg/log"
@@ -46,7 +46,7 @@ func NewPlantRepoImpl(db *sqlx.DB) (*PlantRepoImpl, error) {
 // CreatePlant inserts a plant and returns its new id. An unknown country, state or
 // city returns 400.
 func (r *PlantRepoImpl) CreatePlant(ctx context.Context, plant entity.Plant) (int64, errors.Response) {
-	reqID, _ := falconContext.GetRequestIDFromContext(ctx)
+	reqID, _ := qmsContext.GetRequestIDFromContext(ctx)
 	log.Info("core>repo>plant: CreatePlant started", reqID)
 	res, err := r.db.ExecContext(ctx,
 		"INSERT INTO plants (plant_name, address_line_1, address_line_2, country_id, state_id, city_id, pincode, status) VALUES (?, ?, ?, ?, ?, ?, ?, ?)",
@@ -68,7 +68,7 @@ func (r *PlantRepoImpl) CreatePlant(ctx context.Context, plant entity.Plant) (in
 
 // GetPlantByID returns a non-deleted plant by id.
 func (r *PlantRepoImpl) GetPlantByID(ctx context.Context, id int64) (entity.Plant, errors.Response) {
-	reqID, _ := falconContext.GetRequestIDFromContext(ctx)
+	reqID, _ := qmsContext.GetRequestIDFromContext(ctx)
 	log.Info("core>repo>plant: GetPlantByID started", reqID)
 	var m model.Plant
 	err := r.db.GetContext(ctx, &m, plantSelect+" WHERE p.id = ? AND p.deleted_at IS NULL", id)
@@ -85,7 +85,7 @@ func (r *PlantRepoImpl) GetPlantByID(ctx context.Context, id int64) (entity.Plan
 
 // GetPlantByUUID returns a non-deleted plant by uuid.
 func (r *PlantRepoImpl) GetPlantByUUID(ctx context.Context, uuid string) (entity.Plant, errors.Response) {
-	reqID, _ := falconContext.GetRequestIDFromContext(ctx)
+	reqID, _ := qmsContext.GetRequestIDFromContext(ctx)
 	log.Info("core>repo>plant: GetPlantByUUID started", reqID)
 	var m model.Plant
 	err := r.db.GetContext(ctx, &m, plantSelect+" WHERE p.uuid = ? AND p.deleted_at IS NULL", uuid)
@@ -103,7 +103,7 @@ func (r *PlantRepoImpl) GetPlantByUUID(ctx context.Context, uuid string) (entity
 // PlantLocationExists reports whether the city is in the state, the state is in the
 // country, and all three exist (a soft-deleted state does not count).
 func (r *PlantRepoImpl) PlantLocationExists(ctx context.Context, countryID, stateID, cityID int64) (bool, errors.Response) {
-	reqID, _ := falconContext.GetRequestIDFromContext(ctx)
+	reqID, _ := qmsContext.GetRequestIDFromContext(ctx)
 	log.Info("core>repo>plant: PlantLocationExists started", reqID)
 	var count int
 	err := r.db.GetContext(ctx, &count,
@@ -127,7 +127,7 @@ var plantLikeEscaper = strings.NewReplacer(`\`, `\\`, `%`, `\%`, `_`, `\_`)
 // matches the filters and search. Filters and sort fields come only from
 // model.PlantModelMap; all values are bound as parameters.
 func (r *PlantRepoImpl) ListPlants(ctx context.Context, filter *filters.ListFilter) (int, []entity.Plant, errors.Response) {
-	reqID, _ := falconContext.GetRequestIDFromContext(ctx)
+	reqID, _ := qmsContext.GetRequestIDFromContext(ctx)
 	log.Info("core>repo>plant: ListPlants started", reqID)
 	conditions := []string{"p.deleted_at IS NULL"}
 	args := []interface{}{}
@@ -178,7 +178,7 @@ func (r *PlantRepoImpl) ListPlants(ctx context.Context, filter *filters.ListFilt
 // reports 0 affected rows for unchanged values, so a missing row is confirmed
 // with an existence check before returning 404.
 func (r *PlantRepoImpl) UpdatePlant(ctx context.Context, id int64, plant entity.Plant) errors.Response {
-	reqID, _ := falconContext.GetRequestIDFromContext(ctx)
+	reqID, _ := qmsContext.GetRequestIDFromContext(ctx)
 	log.Info("core>repo>plant: UpdatePlant started", reqID)
 	res, err := r.db.ExecContext(ctx,
 		"UPDATE plants SET plant_name = ?, address_line_1 = ?, address_line_2 = ?, country_id = ?, state_id = ?, city_id = ?, pincode = ?, status = ? WHERE id = ? AND deleted_at IS NULL",
@@ -212,7 +212,7 @@ func (r *PlantRepoImpl) UpdatePlant(ctx context.Context, id int64, plant entity.
 // DeletePlant soft deletes a plant by setting deleted_at. Returns 404 when no
 // non-deleted row matches.
 func (r *PlantRepoImpl) DeletePlant(ctx context.Context, id int64) errors.Response {
-	reqID, _ := falconContext.GetRequestIDFromContext(ctx)
+	reqID, _ := qmsContext.GetRequestIDFromContext(ctx)
 	log.Info("core>repo>plant: DeletePlant started", reqID)
 	res, err := r.db.ExecContext(ctx, "UPDATE plants SET deleted_at = CURRENT_TIMESTAMP WHERE id = ? AND deleted_at IS NULL", id)
 	if err != nil {

@@ -8,7 +8,7 @@ import "time"
 type BusinessUnit struct {
 	ID          int64
 	UUID        string
-	PlantID     int64
+	PlantID     int
 	PlantUUID   string
 	PlantCode   string
 	PlantName   string

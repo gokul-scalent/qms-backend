@@ -14,7 +14,7 @@ import (
 	"github.com/scalent.io/qms-backend/entity/filters"
 	"github.com/scalent.io/qms-backend/internal/converter"
 	"github.com/scalent.io/qms-backend/model"
-	falconContext "github.com/scalent.io/qms-backend/pkg/context"
+	qmsContext "github.com/scalent.io/qms-backend/pkg/context"
 	"github.com/scalent.io/qms-backend/pkg/errors"
 	filterPkg "github.com/scalent.io/qms-backend/pkg/filter"
 	"github.com/scalent.io/qms-backend/pkg/log"
@@ -31,7 +31,7 @@ func NewManufacturingLineRepoImpl(db *sqlx.DB) (*ManufacturingLineRepoImpl, erro
 }
 
 func (r *ManufacturingLineRepoImpl) CreateManufacturingLine(ctx context.Context, manufacturingLine entity.ManufacturingLine) (int, errors.Response) {
-	reqID, _ := falconContext.GetRequestIDFromContext(ctx)
+	reqID, _ := qmsContext.GetRequestIDFromContext(ctx)
 	log.Info("core>repo>manufacturingLine: CreateManufacturingLine started", reqID)
 
 	query := "INSERT INTO manufacturing_lines (uuid, name, status) VALUES(?, ?, ?)"
@@ -60,7 +60,7 @@ func (r *ManufacturingLineRepoImpl) CreateManufacturingLine(ctx context.Context,
 }
 
 func (r *ManufacturingLineRepoImpl) PartialUpdateManufacturingLine(ctx context.Context, manufacturingLine entity.ManufacturingLine) errors.Response {
-	reqID, _ := falconContext.GetRequestIDFromContext(ctx)
+	reqID, _ := qmsContext.GetRequestIDFromContext(ctx)
 	log.Info("core>repo>manufacturingLine:  PartialUpdateManufacturingLine started for manufacturing line id "+strconv.Itoa(manufacturingLine.ID), reqID)
 
 	columns := []string{}
@@ -95,7 +95,7 @@ func (r *ManufacturingLineRepoImpl) PartialUpdateManufacturingLine(ctx context.C
 }
 
 func (r *ManufacturingLineRepoImpl) DeleteManufacturingLine(ctx context.Context, manufacturingLineID int) errors.Response {
-	reqID, _ := falconContext.GetRequestIDFromContext(ctx)
+	reqID, _ := qmsContext.GetRequestIDFromContext(ctx)
 	log.Info("core>repo>manufacturingLine: DeleteManufacturingLine started for manufacturing line id "+strconv.Itoa(manufacturingLineID), reqID)
 
 	query := "UPDATE manufacturing_lines SET deleted_at = ? WHERE id = ?"
@@ -111,7 +111,7 @@ func (r *ManufacturingLineRepoImpl) DeleteManufacturingLine(ctx context.Context,
 }
 
 func (r *ManufacturingLineRepoImpl) GetManufacturingLinebyID(ctx context.Context, manufacturingLineID int) (entity.ManufacturingLine, errors.Response) {
-	reqID, _ := falconContext.GetRequestIDFromContext(ctx)
+	reqID, _ := qmsContext.GetRequestIDFromContext(ctx)
 	log.Info("core>repo>manufacturingLine: GetManufacturingLinebyID started for manufacturing line id "+strconv.Itoa(manufacturingLineID), reqID)
 
 	query := "SELECT * FROM manufacturing_lines WHERE manufacturing_lines.id=? AND manufacturing_lines.deleted_at IS NULL"
@@ -132,7 +132,7 @@ func (r *ManufacturingLineRepoImpl) GetManufacturingLinebyID(ctx context.Context
 }
 
 func (r *ManufacturingLineRepoImpl) ListManufacturingLine(ctx context.Context, filter *filters.ListFilter) (int, []entity.ManufacturingLine, errors.Response) {
-	reqID, _ := falconContext.GetRequestIDFromContext(ctx)
+	reqID, _ := qmsContext.GetRequestIDFromContext(ctx)
 	log.Info("core>repo>manufacturingLine: ListManufacturingLine started", reqID)
 
 	queryStatement := "SELECT * FROM manufacturing_lines "
@@ -200,7 +200,7 @@ func (r *ManufacturingLineRepoImpl) ListManufacturingLine(ctx context.Context, f
 }
 
 func (r *ManufacturingLineRepoImpl) GetManufacturingLineDetails(ctx context.Context, selectColumns []string, table string, whereColumn []string, args []interface{}) (*entity.ManufacturingLine, errors.Response) {
-	reqID, _ := falconContext.GetRequestIDFromContext(ctx)
+	reqID, _ := qmsContext.GetRequestIDFromContext(ctx)
 	log.Info("core>repo>manufacturingLine: GetManufacturingLineDetails started", reqID)
 
 	selectStr := strings.Join(selectColumns, ", ")

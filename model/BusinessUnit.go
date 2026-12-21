@@ -10,7 +10,7 @@ import (
 type BusinessUnit struct {
 	ID          int64          `db:"id"`
 	UUID        string         `db:"uuid"`
-	PlantID     int64          `db:"plant_id"`
+	PlantID     int            `db:"plant_id"`
 	Code        string         `db:"code"`
 	Name        string         `db:"name"`
 	Description sql.NullString `db:"description"`

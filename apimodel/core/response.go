@@ -52,7 +52,7 @@ type ImportUsersResponse struct {
 
 // PlantResponse is the API representation of a plant. UpdatedAt is null until the plant is updated.
 type PlantResponse struct {
-	ID           int64      `json:"id"`
+	ID           int        `json:"id"`
 	PlantName    string     `json:"plantName"`
 	AddressLine1 string     `json:"addressLine1"`
 	AddressLine2 string     `json:"addressLine2"`
@@ -133,6 +133,25 @@ type ManufacturingLineListResponse struct {
 	TotalRecords       int `json:"totalRecords"`
 	NoOfRecordsPerPage int `json:"noOfRecordsPerPage"`
 	ManufacturingLine  []ManufacturingLineResponse
+}
+
+type ProductResponse struct {
+	ID                 int    `json:"ID"`
+	UUID               string `json:"uUID"`
+	PlantID            int    `json:"plantID"`
+	BuID               int    `json:"buID"`
+	ProductName        string `json:"productName"`
+	ProductSerialNo    string `json:"productSerialNo"`
+	PartNo             string `json:"partNo"`
+	ProductDescription string `json:"productDescription"`
+	Status             string `json:"status"`
+	BatchNo            string `json:"batchNo"`
+}
+
+type ProductListResponse struct {
+	TotalRecords       int `json:"totalRecords"`
+	NoOfRecordsPerPage int `json:"noOfRecordsPerPage"`
+	Product            []ProductResponse
 }
 
 //-----==-----==DO NOT ADD CODE BELOW THIS LINE------

@@ -110,4 +110,18 @@ type ManufacturingLineRepo interface {
 	GetManufacturingLineDetails(ctx context.Context, selectColumns []string, table string, whereColumn []string, args []interface{}) (*entity.ManufacturingLine, errors.Response)
 }
 
+type ProductRepo interface {
+	CreateProduct(ctx context.Context, product entity.Product) (int, errors.Response)
+
+	PartialUpdateProduct(ctx context.Context, product entity.Product) errors.Response
+
+	DeleteProduct(ctx context.Context, productID int) errors.Response
+
+	GetProductbyID(ctx context.Context, productID int) (entity.Product, errors.Response)
+
+	ListProduct(ctx context.Context, filter *filters.ListFilter) (int, []entity.Product, errors.Response)
+
+	GetProductDetails(ctx context.Context, selectColumns []string, table string, whereColumn []string, args []interface{}) (*entity.Product, errors.Response)
+}
+
 //-----==-----==DO NOT ADD CODE BELOW THIS LINE------

@@ -8,7 +8,7 @@ import (
 // Plant is a row of the plants table joined with the names of its country,
 // state and city.
 type Plant struct {
-	ID           int64          `db:"id"`
+	ID           int            `db:"id"`
 	PlantName    string         `db:"plant_name"`
 	AddressLine1 sql.NullString `db:"address_line_1"`
 	AddressLine2 sql.NullString `db:"address_line_2"`

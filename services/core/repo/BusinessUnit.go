@@ -13,7 +13,7 @@ import (
 	"github.com/scalent.io/qms-backend/entity/filters"
 	"github.com/scalent.io/qms-backend/internal/converter"
 	"github.com/scalent.io/qms-backend/model"
-	falconContext "github.com/scalent.io/qms-backend/pkg/context"
+	qmsContext "github.com/scalent.io/qms-backend/pkg/context"
 	"github.com/scalent.io/qms-backend/pkg/errors"
 	filterPkg "github.com/scalent.io/qms-backend/pkg/filter"
 	"github.com/scalent.io/qms-backend/pkg/log"
@@ -47,7 +47,7 @@ func NewBURepoImpl(db *sqlx.DB) (*BURepoImpl, error) {
 // CreateBU inserts a business unit and returns its uuid. A duplicate active
 // code returns 409.
 func (r *BURepoImpl) CreateBU(ctx context.Context, bu entity.BusinessUnit) (string, errors.Response) {
-	reqID, _ := falconContext.GetRequestIDFromContext(ctx)
+	reqID, _ := qmsContext.GetRequestIDFromContext(ctx)
 	log.Info("core>repo>bu: CreateBU started", reqID)
 
 	_, err := r.db.ExecContext(ctx,
@@ -64,7 +64,7 @@ func (r *BURepoImpl) CreateBU(ctx context.Context, bu entity.BusinessUnit) (stri
 
 // GetBUByUUID returns a non-deleted business unit by its public uuid.
 func (r *BURepoImpl) GetBUByUUID(ctx context.Context, uuid string) (entity.BusinessUnit, errors.Response) {
-	reqID, _ := falconContext.GetRequestIDFromContext(ctx)
+	reqID, _ := qmsContext.GetRequestIDFromContext(ctx)
 	log.Info("core>repo>bu: GetBUByUUID started", reqID)
 
 	var m model.BusinessUnit
@@ -85,7 +85,7 @@ func (r *BURepoImpl) GetBUByUUID(ctx context.Context, uuid string) (entity.Busin
 // that matches the filters, search and optional plant scope. Filters and sort
 // fields come only from model.BUModelMap; all values are bound as parameters.
 func (r *BURepoImpl) ListBUs(ctx context.Context, filter *filters.ListFilter, plantUUID string) (int, []entity.BusinessUnit, errors.Response) {
-	reqID, _ := falconContext.GetRequestIDFromContext(ctx)
+	reqID, _ := qmsContext.GetRequestIDFromContext(ctx)
 	log.Info("core>repo>bu: ListBUs started", reqID)
 
 	conditions := []string{"bu.deleted_at IS NULL"}
@@ -151,7 +151,7 @@ func (r *BURepoImpl) ListBUs(ctx context.Context, filter *filters.ListFilter, pl
 // reports 0 affected rows for unchanged values, so a missing row is confirmed
 // with an existence check before returning 404.
 func (r *BURepoImpl) UpdateBU(ctx context.Context, uuid string, bu entity.BusinessUnit) errors.Response {
-	reqID, _ := falconContext.GetRequestIDFromContext(ctx)
+	reqID, _ := qmsContext.GetRequestIDFromContext(ctx)
 	log.Info("core>repo>bu: UpdateBU started", reqID)
 
 	res, err := r.db.ExecContext(ctx,
@@ -186,7 +186,7 @@ func (r *BURepoImpl) UpdateBU(ctx context.Context, uuid string, bu entity.Busine
 // DeleteBU soft deletes a business unit by setting deleted_at. Returns 404
 // when no non-deleted row matches.
 func (r *BURepoImpl) DeleteBU(ctx context.Context, uuid string) errors.Response {
-	reqID, _ := falconContext.GetRequestIDFromContext(ctx)
+	reqID, _ := qmsContext.GetRequestIDFromContext(ctx)
 	log.Info("core>repo>bu: DeleteBU started", reqID)
 
 	res, err := r.db.ExecContext(ctx, "UPDATE business_units SET deleted_at = CURRENT_TIMESTAMP WHERE uuid = ? AND deleted_at IS NULL", uuid)

@@ -2,12 +2,13 @@ package service
 
 import (
 	"context"
+	"strconv"
+
 	"github.com/scalent.io/qms-backend/entity"
 	"github.com/scalent.io/qms-backend/entity/filters"
-	falconContext "github.com/scalent.io/qms-backend/pkg/context"
+	qmsContext "github.com/scalent.io/qms-backend/pkg/context"
 	"github.com/scalent.io/qms-backend/pkg/errors"
 	"github.com/scalent.io/qms-backend/pkg/log"
-	"strconv"
 )
 
 type DocumentCategoryMasterServiceImpl struct {
@@ -21,7 +22,7 @@ func NewDocumentCategoryMasterServiceImpl(documentCategoryMasterRepo DocumentCat
 }
 
 func (s *DocumentCategoryMasterServiceImpl) CreateDocumentCategoryMaster(ctx context.Context, documentCategoryMaster entity.DocumentCategoryMaster) (int, errors.Response) {
-	reqID, _ := falconContext.GetRequestIDFromContext(ctx)
+	reqID, _ := qmsContext.GetRequestIDFromContext(ctx)
 	log.Info("core>service>documentCategoryMaster: create document category master started", reqID)
 
 	documentCategoryMasterID, errResp := s.documentCategoryMasterRepo.CreateDocumentCategoryMaster(ctx, documentCategoryMaster)
@@ -35,7 +36,7 @@ func (s *DocumentCategoryMasterServiceImpl) CreateDocumentCategoryMaster(ctx con
 }
 
 func (s *DocumentCategoryMasterServiceImpl) PartialUpdateDocumentCategoryMaster(ctx context.Context, documentCategoryMaster entity.DocumentCategoryMaster) errors.Response {
-	reqID, _ := falconContext.GetRequestIDFromContext(ctx)
+	reqID, _ := qmsContext.GetRequestIDFromContext(ctx)
 	log.Info("core>service>documentCategoryMaster: partila update document category master started for document category master id "+strconv.Itoa(documentCategoryMaster.ID), reqID)
 
 	errResp := s.documentCategoryMasterRepo.PartialUpdateDocumentCategoryMaster(ctx, documentCategoryMaster)
@@ -49,7 +50,7 @@ func (s *DocumentCategoryMasterServiceImpl) PartialUpdateDocumentCategoryMaster(
 }
 
 func (s *DocumentCategoryMasterServiceImpl) DeleteDocumentCategoryMaster(ctx context.Context, documentCategoryMasterID int) errors.Response {
-	reqID, _ := falconContext.GetRequestIDFromContext(ctx)
+	reqID, _ := qmsContext.GetRequestIDFromContext(ctx)
 	log.Info("core>service>documentCategoryMaster: delete document category master started for document category master id "+strconv.Itoa(documentCategoryMasterID), reqID)
 
 	errResp := s.documentCategoryMasterRepo.DeleteDocumentCategoryMaster(ctx, documentCategoryMasterID)
@@ -63,7 +64,7 @@ func (s *DocumentCategoryMasterServiceImpl) DeleteDocumentCategoryMaster(ctx con
 }
 
 func (s *DocumentCategoryMasterServiceImpl) GetDocumentCategoryMasterbyID(ctx context.Context, documentCategoryMasterID int) (entity.DocumentCategoryMaster, errors.Response) {
-	reqID, _ := falconContext.GetRequestIDFromContext(ctx)
+	reqID, _ := qmsContext.GetRequestIDFromContext(ctx)
 	log.Info("core>service>documentCategoryMaster: get document category master started for document category master id "+strconv.Itoa(documentCategoryMasterID), reqID)
 
 	documentCategoryMaster, errResp := s.documentCategoryMasterRepo.GetDocumentCategoryMasterbyID(ctx, documentCategoryMasterID)
@@ -77,7 +78,7 @@ func (s *DocumentCategoryMasterServiceImpl) GetDocumentCategoryMasterbyID(ctx co
 }
 
 func (s *DocumentCategoryMasterServiceImpl) ListDocumentCategoryMaster(ctx context.Context, filter *filters.ListFilter) (int, []entity.DocumentCategoryMaster, errors.Response) {
-	reqID, _ := falconContext.GetRequestIDFromContext(ctx)
+	reqID, _ := qmsContext.GetRequestIDFromContext(ctx)
 	log.Info("core>service>documentCategoryMaster: document category master list started", reqID)
 
 	totalRecords, documentCategoryMastersEntity, errResp := s.documentCategoryMasterRepo.ListDocumentCategoryMaster(ctx, filter)

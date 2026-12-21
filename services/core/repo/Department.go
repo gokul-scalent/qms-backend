@@ -14,7 +14,7 @@ import (
 	"github.com/scalent.io/qms-backend/entity/filters"
 	"github.com/scalent.io/qms-backend/internal/converter"
 	"github.com/scalent.io/qms-backend/model"
-	falconContext "github.com/scalent.io/qms-backend/pkg/context"
+	qmsContext "github.com/scalent.io/qms-backend/pkg/context"
 	"github.com/scalent.io/qms-backend/pkg/errors"
 	filterPkg "github.com/scalent.io/qms-backend/pkg/filter"
 	"github.com/scalent.io/qms-backend/pkg/log"
@@ -31,7 +31,7 @@ func NewDepartmentRepoImpl(db *sqlx.DB) (*DepartmentRepoImpl, error) {
 }
 
 func (r *DepartmentRepoImpl) CreateDepartment(ctx context.Context, department entity.Department) (int, errors.Response) {
-	reqID, _ := falconContext.GetRequestIDFromContext(ctx)
+	reqID, _ := qmsContext.GetRequestIDFromContext(ctx)
 	log.Info("core>repo>department: CreateDepartment started", reqID)
 
 	query := "INSERT INTO departments (uuid, department_name, status) VALUES(?, ?, ?)"
@@ -59,7 +59,7 @@ func (r *DepartmentRepoImpl) CreateDepartment(ctx context.Context, department en
 }
 
 func (r *DepartmentRepoImpl) PartialUpdateDepartment(ctx context.Context, department entity.Department) errors.Response {
-	reqID, _ := falconContext.GetRequestIDFromContext(ctx)
+	reqID, _ := qmsContext.GetRequestIDFromContext(ctx)
 	log.Info("core>repo>department:  PartialUpdateDepartment started for department id "+strconv.Itoa(department.ID), reqID)
 
 	columns := []string{}
@@ -99,7 +99,7 @@ func (r *DepartmentRepoImpl) PartialUpdateDepartment(ctx context.Context, depart
 }
 
 func (r *DepartmentRepoImpl) DeleteDepartment(ctx context.Context, departmentID int) errors.Response {
-	reqID, _ := falconContext.GetRequestIDFromContext(ctx)
+	reqID, _ := qmsContext.GetRequestIDFromContext(ctx)
 	log.Info("core>repo>department: DeleteDepartment started for department id "+strconv.Itoa(departmentID), reqID)
 
 	query := "UPDATE departments SET deleted_at = ? WHERE id = ?"
@@ -115,7 +115,7 @@ func (r *DepartmentRepoImpl) DeleteDepartment(ctx context.Context, departmentID 
 }
 
 func (r *DepartmentRepoImpl) GetDepartmentbyID(ctx context.Context, departmentID int) (entity.Department, errors.Response) {
-	reqID, _ := falconContext.GetRequestIDFromContext(ctx)
+	reqID, _ := qmsContext.GetRequestIDFromContext(ctx)
 	log.Info("core>repo>department: GetDepartmentbyID started for department id "+strconv.Itoa(departmentID), reqID)
 
 	query := "SELECT * FROM departments WHERE departments.id=? AND departments.deleted_at IS NULL"
@@ -136,7 +136,7 @@ func (r *DepartmentRepoImpl) GetDepartmentbyID(ctx context.Context, departmentID
 }
 
 func (r *DepartmentRepoImpl) ListDepartment(ctx context.Context, filter *filters.ListFilter) (int, []entity.Department, errors.Response) {
-	reqID, _ := falconContext.GetRequestIDFromContext(ctx)
+	reqID, _ := qmsContext.GetRequestIDFromContext(ctx)
 	log.Info("core>repo>department: ListDepartment started", reqID)
 
 	queryStatement := "SELECT * FROM departments "
@@ -204,7 +204,7 @@ func (r *DepartmentRepoImpl) ListDepartment(ctx context.Context, filter *filters
 }
 
 func (r *DepartmentRepoImpl) GetDepartmentDetails(ctx context.Context, selectColumns []string, table string, whereColumn []string, args []interface{}) (*entity.Department, errors.Response) {
-	reqID, _ := falconContext.GetRequestIDFromContext(ctx)
+	reqID, _ := qmsContext.GetRequestIDFromContext(ctx)
 	log.Info("core>repo>department: GetDepartmentDetails started", reqID)
 
 	selectStr := strings.Join(selectColumns, ", ")

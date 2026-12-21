@@ -2,12 +2,13 @@ package service
 
 import (
 	"context"
+	"strconv"
+
 	"github.com/scalent.io/qms-backend/entity"
 	"github.com/scalent.io/qms-backend/entity/filters"
-	falconContext "github.com/scalent.io/qms-backend/pkg/context"
+	qmsContext "github.com/scalent.io/qms-backend/pkg/context"
 	"github.com/scalent.io/qms-backend/pkg/errors"
 	"github.com/scalent.io/qms-backend/pkg/log"
-	"strconv"
 )
 
 type ManufacturingLineServiceImpl struct {
@@ -21,7 +22,7 @@ func NewManufacturingLineServiceImpl(manufacturingLineRepo ManufacturingLineRepo
 }
 
 func (s *ManufacturingLineServiceImpl) CreateManufacturingLine(ctx context.Context, manufacturingLine entity.ManufacturingLine) (int, errors.Response) {
-	reqID, _ := falconContext.GetRequestIDFromContext(ctx)
+	reqID, _ := qmsContext.GetRequestIDFromContext(ctx)
 	log.Info("core>service>manufacturingLine: create manufacturing line started", reqID)
 
 	manufacturingLineID, errResp := s.manufacturingLineRepo.CreateManufacturingLine(ctx, manufacturingLine)
@@ -35,7 +36,7 @@ func (s *ManufacturingLineServiceImpl) CreateManufacturingLine(ctx context.Conte
 }
 
 func (s *ManufacturingLineServiceImpl) PartialUpdateManufacturingLine(ctx context.Context, manufacturingLine entity.ManufacturingLine) errors.Response {
-	reqID, _ := falconContext.GetRequestIDFromContext(ctx)
+	reqID, _ := qmsContext.GetRequestIDFromContext(ctx)
 	log.Info("core>service>manufacturingLine: partila update manufacturing line started for manufacturing line id "+strconv.Itoa(manufacturingLine.ID), reqID)
 
 	errResp := s.manufacturingLineRepo.PartialUpdateManufacturingLine(ctx, manufacturingLine)
@@ -49,7 +50,7 @@ func (s *ManufacturingLineServiceImpl) PartialUpdateManufacturingLine(ctx contex
 }
 
 func (s *ManufacturingLineServiceImpl) DeleteManufacturingLine(ctx context.Context, manufacturingLineID int) errors.Response {
-	reqID, _ := falconContext.GetRequestIDFromContext(ctx)
+	reqID, _ := qmsContext.GetRequestIDFromContext(ctx)
 	log.Info("core>service>manufacturingLine: delete manufacturing line started for manufacturing line id "+strconv.Itoa(manufacturingLineID), reqID)
 
 	errResp := s.manufacturingLineRepo.DeleteManufacturingLine(ctx, manufacturingLineID)
@@ -63,7 +64,7 @@ func (s *ManufacturingLineServiceImpl) DeleteManufacturingLine(ctx context.Conte
 }
 
 func (s *ManufacturingLineServiceImpl) GetManufacturingLinebyID(ctx context.Context, manufacturingLineID int) (entity.ManufacturingLine, errors.Response) {
-	reqID, _ := falconContext.GetRequestIDFromContext(ctx)
+	reqID, _ := qmsContext.GetRequestIDFromContext(ctx)
 	log.Info("core>service>manufacturingLine: get manufacturing line started for manufacturing line id "+strconv.Itoa(manufacturingLineID), reqID)
 
 	manufacturingLine, errResp := s.manufacturingLineRepo.GetManufacturingLinebyID(ctx, manufacturingLineID)
@@ -77,7 +78,7 @@ func (s *ManufacturingLineServiceImpl) GetManufacturingLinebyID(ctx context.Cont
 }
 
 func (s *ManufacturingLineServiceImpl) ListManufacturingLine(ctx context.Context, filter *filters.ListFilter) (int, []entity.ManufacturingLine, errors.Response) {
-	reqID, _ := falconContext.GetRequestIDFromContext(ctx)
+	reqID, _ := qmsContext.GetRequestIDFromContext(ctx)
 	log.Info("core>service>manufacturingLine: manufacturing line list started", reqID)
 
 	totalRecords, manufacturingLinesEntity, errResp := s.manufacturingLineRepo.ListManufacturingLine(ctx, filter)

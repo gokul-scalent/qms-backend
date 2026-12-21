@@ -132,4 +132,24 @@ func ManufacturingLineModelToManufacturingLineEntity(m model.ManufacturingLine) 
 	return e
 }
 
+func ProductModelToProductEntity(m model.Product) entity.Product {
+	e := entity.Product{
+
+		ID:                 m.ID,
+		UUID:               m.UUID.String,
+		Plant:              entity.Plant{ID: m.PlantID},
+		BuID:               m.BuID,
+		ProductName:        m.ProductName,
+		ProductSerialNo:    m.ProductSerialNo.String,
+		PartNo:             m.PartNo.String,
+		ProductDescription: m.ProductDescription.String,
+		Status:             m.Status,
+		CreatedAt:          m.CreatedAt,
+		UpdatedAt:          m.UpdatedAt.Time,
+		DeletedAt:          m.DeletedAt.Time,
+		BatchNo:            m.BatchNo.String,
+	}
+	return e
+}
+
 //-----==-----==DO NOT ADD CODE BELOW THIS LINE------
