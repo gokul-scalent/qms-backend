@@ -76,12 +76,12 @@ func (r *ManufacturingLineRepoImpl) PartialUpdateManufacturingLine(ctx context.C
 		args = append(args, manufacturingLine.Status)
 	}
 
-	args = append(args, manufacturingLine.ID)
+	args = append(args, manufacturingLine.UUID)
 
 	columnStr := strings.Join(columns, ", ")
 
 	if columnStr != "" {
-		query := "UPDATE manufacturing_lines SET " + columnStr + " WHERE  id=?  AND manufacturing_lines.deleted_at IS NULL"
+		query := "UPDATE manufacturing_lines SET " + columnStr + " WHERE  uuid=?  AND manufacturing_lines.deleted_at IS NULL"
 
 		_, err := r.db.Exec(query, args...)
 		if err != nil {
@@ -94,11 +94,11 @@ func (r *ManufacturingLineRepoImpl) PartialUpdateManufacturingLine(ctx context.C
 	return nil
 }
 
-func (r *ManufacturingLineRepoImpl) DeleteManufacturingLine(ctx context.Context, manufacturingLineID int) errors.Response {
+func (r *ManufacturingLineRepoImpl) DeleteManufacturingLine(ctx context.Context, manufacturingLineID string) errors.Response {
 	reqID, _ := qmsContext.GetRequestIDFromContext(ctx)
-	log.Info("core>repo>manufacturingLine: DeleteManufacturingLine started for manufacturing line id "+strconv.Itoa(manufacturingLineID), reqID)
+	log.Info("core>repo>manufacturingLine: DeleteManufacturingLine started for manufacturing line id "+manufacturingLineID, reqID)
 
-	query := "UPDATE manufacturing_lines SET deleted_at = ? WHERE id = ?"
+	query := "UPDATE manufacturing_lines SET deleted_at = ? WHERE uuid = ?"
 
 	_, err := r.db.Exec(query, time.Now(), manufacturingLineID)
 	if err != nil {
@@ -106,15 +106,15 @@ func (r *ManufacturingLineRepoImpl) DeleteManufacturingLine(ctx context.Context,
 		return errors.ResponseInternalServerError(errors.INTERNAL_SERVER_ERROR)
 	}
 
-	log.Info("core>repo>manufacturingLine: DeleteManufacturingLine completed for manufacturing line id "+strconv.Itoa(manufacturingLineID), reqID)
+	log.Info("core>repo>manufacturingLine: DeleteManufacturingLine completed for manufacturing line id "+manufacturingLineID, reqID)
 	return nil
 }
 
-func (r *ManufacturingLineRepoImpl) GetManufacturingLinebyID(ctx context.Context, manufacturingLineID int) (entity.ManufacturingLine, errors.Response) {
+func (r *ManufacturingLineRepoImpl) GetManufacturingLinebyID(ctx context.Context, manufacturingLineID string) (entity.ManufacturingLine, errors.Response) {
 	reqID, _ := qmsContext.GetRequestIDFromContext(ctx)
-	log.Info("core>repo>manufacturingLine: GetManufacturingLinebyID started for manufacturing line id "+strconv.Itoa(manufacturingLineID), reqID)
+	log.Info("core>repo>manufacturingLine: GetManufacturingLinebyID started for manufacturing line id "+manufacturingLineID, reqID)
 
-	query := "SELECT * FROM manufacturing_lines WHERE manufacturing_lines.id=? AND manufacturing_lines.deleted_at IS NULL"
+	query := "SELECT * FROM manufacturing_lines WHERE manufacturing_lines.uuid=? AND manufacturing_lines.deleted_at IS NULL"
 
 	manufacturingLineModel := model.ManufacturingLine{}
 	manufacturingLineEntity := entity.ManufacturingLine{}
@@ -127,7 +127,7 @@ func (r *ManufacturingLineRepoImpl) GetManufacturingLinebyID(ctx context.Context
 
 	manufacturingLineEntity = converter.ManufacturingLineModelToManufacturingLineEntity(manufacturingLineModel)
 
-	log.Info("core>repo>manufacturingLine: GetManufacturingLinebyID completed for manufacturing line id "+strconv.Itoa(manufacturingLineID), reqID)
+	log.Info("core>repo>manufacturingLine: GetManufacturingLinebyID completed for manufacturing line id "+manufacturingLineID, reqID)
 	return manufacturingLineEntity, nil
 }
 

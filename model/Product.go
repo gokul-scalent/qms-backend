@@ -19,6 +19,8 @@ type Product struct {
 	UpdatedAt          sql.NullTime   `db:"updated_at"`
 	DeletedAt          sql.NullTime   `db:"deleted_at"`
 	BatchNo            sql.NullString `db:"batch_no"`
+	PlantName          string         `db:"plant_name"`
+	BuName             string         `db:"bu_name"`
 }
 
 var ProductModelMap = map[string]FieldStruct{
