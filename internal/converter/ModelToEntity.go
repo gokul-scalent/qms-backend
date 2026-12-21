@@ -89,4 +89,18 @@ func BUModelToBUEntity(m model.BusinessUnit) entity.BusinessUnit {
 	}
 }
 
+func DepartmentModelToDepartmentEntity(m model.Department) entity.Department {
+	e := entity.Department{
+
+		ID:             m.ID,
+		UUID:           m.UUID.String,
+		DepartmentName: m.DepartmentName,
+		Status:         m.Status,
+		CreatedAt:      m.CreatedAt,
+		UpdatedAt:      m.UpdatedAt.Time,
+		DeletedAt:      m.DeletedAt.Time,
+	}
+	return e
+}
+
 //-----==-----==DO NOT ADD CODE BELOW THIS LINE------

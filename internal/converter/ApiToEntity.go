@@ -150,4 +150,25 @@ func BUAPIToBUEntity(request *coreAPIModel.BURequest) entity.BusinessUnit {
 	}
 }
 
+func DepartmentAPIToDepartmentEntity(request *coreAPIModel.Department) entity.Department {
+	e := entity.Department{
+
+		UUID:           request.UUID,
+		DepartmentName: request.DepartmentName,
+		Status:         request.Status,
+	}
+
+	return e
+}
+func UpdateDepartmentAPIRequestToDepartmentEntity(request *coreAPIModel.UpdateDepartmentRequest) entity.Department {
+	e := entity.Department{
+
+		UUID:           request.UUID,
+		DepartmentName: request.DepartmentName,
+		Status:         request.Status,
+	}
+
+	return e
+}
+
 //-----==-----==DO NOT ADD CODE BELOW THIS LINE------

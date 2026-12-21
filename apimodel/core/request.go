@@ -74,4 +74,16 @@ type BURequest struct {
 	Status      string `json:"status" binding:"omitempty,oneof=ACTIVE INACTIVE"`
 }
 
+type Department struct {
+	UUID           string `json:"uUID" binding:"required"`
+	DepartmentName string `json:"departmentName" binding:"required"`
+	Status         string `json:"status" binding:"required"`
+}
+
+type UpdateDepartmentRequest struct {
+	UUID           string `json:"uUID" binding:"omitempty"`
+	DepartmentName string `json:"departmentName" binding:"omitempty"`
+	Status         string `json:"status" binding:"omitempty"`
+}
+
 //-----==-----==DO NOT ADD CODE BELOW THIS LINE------

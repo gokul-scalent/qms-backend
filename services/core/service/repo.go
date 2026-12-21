@@ -68,4 +68,18 @@ type BURepo interface {
 	DeleteBU(ctx context.Context, uuid string) errors.Response
 }
 
+type DepartmentRepo interface {
+	CreateDepartment(ctx context.Context, department entity.Department) (int, errors.Response)
+
+	PartialUpdateDepartment(ctx context.Context, department entity.Department) errors.Response
+
+	DeleteDepartment(ctx context.Context, departmentID int) errors.Response
+
+	GetDepartmentbyID(ctx context.Context, departmentID int) (entity.Department, errors.Response)
+
+	ListDepartment(ctx context.Context, filter *filters.ListFilter) (int, []entity.Department, errors.Response)
+
+	GetDepartmentDetails(ctx context.Context, selectColumns []string, table string, whereColumn []string, args []interface{}) (*entity.Department, errors.Response)
+}
+
 //-----==-----==DO NOT ADD CODE BELOW THIS LINE------
