@@ -118,4 +118,18 @@ func DocumentCategoryMasterModelToDocumentCategoryMasterEntity(m model.DocumentC
 	return e
 }
 
+func ManufacturingLineModelToManufacturingLineEntity(m model.ManufacturingLine) entity.ManufacturingLine {
+	e := entity.ManufacturingLine{
+
+		ID:        m.ID,
+		UUID:      m.UUID.String,
+		Name:      m.Name,
+		Status:    m.Status,
+		CreatedAt: m.CreatedAt,
+		UpdatedAt: m.UpdatedAt.Time,
+		DeletedAt: m.DeletedAt.Time,
+	}
+	return e
+}
+
 //-----==-----==DO NOT ADD CODE BELOW THIS LINE------

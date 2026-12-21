@@ -122,4 +122,17 @@ type DocumentCategoryMasterListResponse struct {
 	DocumentCategoryMaster []DocumentCategoryMasterResponse
 }
 
+type ManufacturingLineResponse struct {
+	ID     int    `json:"ID"`
+	UUID   string `json:"uUID"`
+	Name   string `json:"name"`
+	Status string `json:"status"`
+}
+
+type ManufacturingLineListResponse struct {
+	TotalRecords       int `json:"totalRecords"`
+	NoOfRecordsPerPage int `json:"noOfRecordsPerPage"`
+	ManufacturingLine  []ManufacturingLineResponse
+}
+
 //-----==-----==DO NOT ADD CODE BELOW THIS LINE------

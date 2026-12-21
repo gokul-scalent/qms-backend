@@ -79,4 +79,16 @@ type DocumentCategoryMasterService interface {
 	ListDocumentCategoryMaster(ctx context.Context, filter *filters.ListFilter) (int, []entity.DocumentCategoryMaster, errors.Response)
 }
 
+type ManufacturingLineService interface {
+	CreateManufacturingLine(ctx context.Context, manufacturingLine entity.ManufacturingLine) (int, errors.Response)
+
+	PartialUpdateManufacturingLine(ctx context.Context, manufacturingLine entity.ManufacturingLine) errors.Response
+
+	DeleteManufacturingLine(ctx context.Context, manufacturingLineID int) errors.Response
+
+	GetManufacturingLinebyID(ctx context.Context, manufacturingLineID int) (entity.ManufacturingLine, errors.Response)
+
+	ListManufacturingLine(ctx context.Context, filter *filters.ListFilter) (int, []entity.ManufacturingLine, errors.Response)
+}
+
 //-----==-----==DO NOT ADD CODE BELOW THIS LINE------

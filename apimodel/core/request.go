@@ -100,4 +100,16 @@ type UpdateDocumentCategoryMasterRequest struct {
 	Status       string `json:"status" binding:"omitempty"`
 }
 
+type ManufacturingLine struct {
+	UUID   string `json:"uUID" binding:"required"`
+	Name   string `json:"name" binding:"required"`
+	Status string `json:"status" binding:"required"`
+}
+
+type UpdateManufacturingLineRequest struct {
+	UUID   string `json:"uUID" binding:"omitempty"`
+	Name   string `json:"name" binding:"omitempty"`
+	Status string `json:"status" binding:"omitempty"`
+}
+
 //-----==-----==DO NOT ADD CODE BELOW THIS LINE------
