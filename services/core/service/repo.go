@@ -33,6 +33,7 @@ type PlantRepo interface {
 	// CreatePlant inserts the plant and returns its new id.
 	CreatePlant(ctx context.Context, plant entity.Plant) (int64, errors.Response)
 	GetPlantByID(ctx context.Context, id int64) (entity.Plant, errors.Response)
+	GetPlantByUUID(ctx context.Context, uuid string) (entity.Plant, errors.Response)
 	// PlantLocationExists reports whether the country, state and city exist and belong
 	// together (the state is in the country and the city is in the state).
 	PlantLocationExists(ctx context.Context, countryID, stateID, cityID int64) (bool, errors.Response)

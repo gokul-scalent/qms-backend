@@ -19,6 +19,9 @@ import (
 	"github.com/scalent.io/qms-backend/pkg/log"
 )
 
+// MySQL error number: 1062 is a duplicate key violation.
+const mysqlDuplicateEntry uint16 = 1062
+
 // buColumns is the explicit column list used by every business unit read.
 // The joined plant identifiers are aliased to the model's db tags.
 const buColumns = "bu.id, bu.uuid, bu.plant_id, bu.code, bu.name, bu.description, bu.status, bu.created_at, bu.updated_at, p.uuid AS plant_uuid, p.plant_code AS plant_code, p.plant_name AS plant_name"

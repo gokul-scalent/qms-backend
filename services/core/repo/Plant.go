@@ -83,6 +83,23 @@ func (r *PlantRepoImpl) GetPlantByID(ctx context.Context, id int64) (entity.Plan
 	return converter.PlantModelToPlantEntity(m), nil
 }
 
+// GetPlantByUUID returns a non-deleted plant by uuid.
+func (r *PlantRepoImpl) GetPlantByUUID(ctx context.Context, uuid string) (entity.Plant, errors.Response) {
+	reqID, _ := falconContext.GetRequestIDFromContext(ctx)
+	log.Info("core>repo>plant: GetPlantByUUID started", reqID)
+	var m model.Plant
+	err := r.db.GetContext(ctx, &m, plantSelect+" WHERE p.uuid = ? AND p.deleted_at IS NULL", uuid)
+	if err != nil {
+		log.Error("core>repo>plant: GetPlantByUUID failed: "+err.Error(), reqID)
+		if stdErrors.Is(err, sql.ErrNoRows) {
+			return entity.Plant{}, errors.ResponseNotFoundError(errors.NOT_FOUND_ERROR)
+		}
+		return entity.Plant{}, errors.ResponseInternalServerError(errors.INTERNAL_SERVER_ERROR)
+	}
+	log.Info("core>repo>plant: GetPlantByUUID completed", reqID)
+	return converter.PlantModelToPlantEntity(m), nil
+}
+
 // PlantLocationExists reports whether the city is in the state, the state is in the
 // country, and all three exist (a soft-deleted state does not count).
 func (r *PlantRepoImpl) PlantLocationExists(ctx context.Context, countryID, stateID, cityID int64) (bool, errors.Response) {
