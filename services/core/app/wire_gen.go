@@ -57,7 +57,10 @@ func initServer(config2 *CoreConfig) (*web.CoreHandlerRegistry, error) {
 	if err != nil {
 		return nil, err
 	}
-	rolesServiceImpl := service.NewRolesServiceImpl(rolesRepoImpl)
+	rolesServiceImpl, err := service.NewRolesServiceImpl(rolesRepoImpl)
+	if err != nil {
+		return nil, err
+	}
 	plantRepoImpl, err := repo.NewPlantRepoImpl(db)
 	if err != nil {
 		return nil, err

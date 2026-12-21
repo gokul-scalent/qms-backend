@@ -1,15 +1,13 @@
 package entity
 
-import (
-	"database/sql"
-	"time"
-)
+import "time"
 
 type Role struct {
-	ID          int64          `db:"id"`
-	Code        string         `db:"code"`
-	Name        string         `db:"name"`
-	Description sql.NullString `db:"description"`
-	CreatedAt   time.Time      `db:"created_at"`
-	UpdatedAt   time.Time      `db:"updated_at"`
+	ID        int
+	Name      string
+	Code      string
+	Status    string
+	CreatedAt time.Time
+	UpdatedAt time.Time
+	DeletedAt time.Time
 }
