@@ -2,6 +2,7 @@ package converter
 
 import (
 	"database/sql"
+	"reflect"
 	"testing"
 	"time"
 
@@ -19,49 +20,45 @@ func TestPlantAPIToPlantEntity(t *testing.T) {
 		{
 			name: "all fields mapped unchanged",
 			in: coreAPIModel.PlantRequest{
-				PlantCode: "P01", PlantName: "Pune", Description: "desc", Address: "addr",
-				Country: "India", State: "MH", City: "Pune", Pincode: "411001",
-				ContactPerson: "A B", ContactEmail: "a@b.com", ContactNumber: "999", Status: "ACTIVE",
+				PlantName: "Pune", AddressLine1: "Plot 1", AddressLine2: "MIDC",
+				CountryID: 1, StateID: 2, CityID: 3, Pincode: "411001", Status: "ACTIVE",
 			},
 			want: entity.Plant{
-				PlantCode: "P01", PlantName: "Pune", Description: "desc", Address: "addr",
-				Country: "India", State: "MH", City: "Pune", Pincode: "411001",
-				ContactPerson: "A B", ContactEmail: "a@b.com", ContactNumber: "999", Status: "ACTIVE",
+				PlantName: "Pune", AddressLine1: "Plot 1", AddressLine2: "MIDC",
+				CountryID: 1, StateID: 2, CityID: 3, Pincode: "411001", Status: "ACTIVE",
 			},
 		},
 		{
-			name: "whitespace trimmed on every field",
+			name: "whitespace trimmed on every string field",
 			in: coreAPIModel.PlantRequest{
-				PlantCode: "  P01 ", PlantName: "\tPune\n", Description: " desc ", Address: " addr ",
-				Country: " India ", State: " MH ", City: " Pune ", Pincode: " 411001 ",
-				ContactPerson: " A B ", ContactEmail: " a@b.com ", ContactNumber: " 999 ", Status: " ACTIVE ",
+				PlantName: "\tPune\n", AddressLine1: " Plot 1 ", AddressLine2: " MIDC ",
+				CountryID: 1, StateID: 2, CityID: 3, Pincode: " 41100 ", Status: " ACTIVE ",
 			},
 			want: entity.Plant{
-				PlantCode: "P01", PlantName: "Pune", Description: "desc", Address: "addr",
-				Country: "India", State: "MH", City: "Pune", Pincode: "411001",
-				ContactPerson: "A B", ContactEmail: "a@b.com", ContactNumber: "999", Status: "ACTIVE",
+				PlantName: "Pune", AddressLine1: "Plot 1", AddressLine2: "MIDC",
+				CountryID: 1, StateID: 2, CityID: 3, Pincode: "41100", Status: "ACTIVE",
 			},
 		},
 		{
 			name: "optional fields empty",
-			in:   coreAPIModel.PlantRequest{PlantCode: "P02", PlantName: "Chennai"},
-			want: entity.Plant{PlantCode: "P02", PlantName: "Chennai"},
+			in:   coreAPIModel.PlantRequest{PlantName: "Chennai", CountryID: 1, StateID: 2, CityID: 3},
+			want: entity.Plant{PlantName: "Chennai", CountryID: 1, StateID: 2, CityID: 3},
 		},
 		{
 			name: "whitespace-only optional fields become empty",
-			in:   coreAPIModel.PlantRequest{PlantCode: "P03", PlantName: "X", Description: "   ", Address: " \t "},
-			want: entity.Plant{PlantCode: "P03", PlantName: "X"},
+			in:   coreAPIModel.PlantRequest{PlantName: "X", AddressLine1: "   ", AddressLine2: " \t "},
+			want: entity.Plant{PlantName: "X"},
 		},
 	}
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
 			in := tt.in
 			got := PlantAPIToPlantEntity(&in)
-			if got != tt.want {
+			if !reflect.DeepEqual(got, tt.want) {
 				t.Fatalf("got %+v, want %+v", got, tt.want)
 			}
-			if got.ID != 0 || got.UUID != "" {
-				t.Fatalf("ID and UUID must not be set from request, got %d %q", got.ID, got.UUID)
+			if got.ID != 0 {
+				t.Fatalf("ID must not be set from the request, got %d", got.ID)
 			}
 		})
 	}
@@ -76,19 +73,24 @@ func TestPlantEntityToPlantAPIModelResponse(t *testing.T) {
 		want coreAPIModel.PlantResponse
 	}{
 		{
-			name: "all fields mapped, numeric id not exposed",
+			name: "all fields mapped, id exposed",
 			in: entity.Plant{
-				ID: 42, UUID: "u-1", PlantCode: "P01", PlantName: "Pune", Description: "desc",
-				Address: "addr", Country: "India", State: "MH", City: "Pune", Pincode: "411001",
-				ContactPerson: "A B", ContactEmail: "a@b.com", ContactNumber: "999", Status: "ACTIVE",
-				CreatedAt: created, UpdatedAt: updated,
+				ID: 42, PlantName: "Pune", AddressLine1: "Plot 1", AddressLine2: "MIDC",
+				CountryID: 1, CountryName: "India", StateID: 2, StateName: "Maharashtra",
+				CityID: 3, CityName: "Pune", Pincode: "411001", Status: "ACTIVE",
+				CreatedAt: created, UpdatedAt: &updated,
 			},
 			want: coreAPIModel.PlantResponse{
-				UUID: "u-1", PlantCode: "P01", PlantName: "Pune", Description: "desc",
-				Address: "addr", Country: "India", State: "MH", City: "Pune", Pincode: "411001",
-				ContactPerson: "A B", ContactEmail: "a@b.com", ContactNumber: "999", Status: "ACTIVE",
-				CreatedAt: created, UpdatedAt: updated,
+				ID: 42, PlantName: "Pune", AddressLine1: "Plot 1", AddressLine2: "MIDC",
+				CountryID: 1, CountryName: "India", StateID: 2, StateName: "Maharashtra",
+				CityID: 3, CityName: "Pune", Pincode: "411001", Status: "ACTIVE",
+				CreatedAt: created, UpdatedAt: &updated,
 			},
+		},
+		{
+			name: "never updated keeps updatedAt nil",
+			in:   entity.Plant{ID: 1, CreatedAt: created},
+			want: coreAPIModel.PlantResponse{ID: 1, CreatedAt: created},
 		},
 		{
 			name: "zero entity maps to zero response",
@@ -98,7 +100,7 @@ func TestPlantEntityToPlantAPIModelResponse(t *testing.T) {
 	}
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
-			if got := PlantEntityToPlantAPIModelResponse(tt.in); got != tt.want {
+			if got := PlantEntityToPlantAPIModelResponse(tt.in); !reflect.DeepEqual(got, tt.want) {
 				t.Fatalf("got %+v, want %+v", got, tt.want)
 			}
 		})
@@ -117,55 +119,44 @@ func TestPlantModelToPlantEntity(t *testing.T) {
 		{
 			name: "all columns populated",
 			in: model.Plant{
-				ID: 7, UUID: "u-1", PlantCode: "P01", PlantName: "Pune", Description: ns("desc"),
-				Address: ns("addr"), Country: ns("India"), State: ns("MH"), City: ns("Pune"),
-				Pincode: ns("411001"), ContactPerson: ns("A B"), ContactEmail: ns("a@b.com"),
-				ContactNumber: ns("999"), Status: "ACTIVE", CreatedAt: created, UpdatedAt: updated,
+				ID: 7, PlantName: "Pune", AddressLine1: ns("Plot 1"), AddressLine2: ns("MIDC"),
+				CountryID: 1, CountryName: "India", StateID: 2, StateName: "Maharashtra",
+				CityID: 3, CityName: "Pune", Pincode: ns("411001"), Status: "ACTIVE",
+				CreatedAt: created, UpdatedAt: sql.NullTime{Time: updated, Valid: true},
 			},
 			want: entity.Plant{
-				ID: 7, UUID: "u-1", PlantCode: "P01", PlantName: "Pune", Description: "desc",
-				Address: "addr", Country: "India", State: "MH", City: "Pune", Pincode: "411001",
-				ContactPerson: "A B", ContactEmail: "a@b.com", ContactNumber: "999", Status: "ACTIVE",
-				CreatedAt: created, UpdatedAt: updated,
+				ID: 7, PlantName: "Pune", AddressLine1: "Plot 1", AddressLine2: "MIDC",
+				CountryID: 1, CountryName: "India", StateID: 2, StateName: "Maharashtra",
+				CityID: 3, CityName: "Pune", Pincode: "411001", Status: "ACTIVE",
+				CreatedAt: created, UpdatedAt: &updated,
 			},
 		},
 		{
-			name: "NULL columns map to empty strings",
+			name: "NULL columns map to empty strings and a nil updatedAt",
 			in: model.Plant{
-				ID: 8, UUID: "u-2", PlantCode: "P02", PlantName: "Chennai", Status: "INACTIVE",
-				CreatedAt: created, UpdatedAt: updated,
+				ID: 8, PlantName: "Chennai", CountryID: 1, StateID: 2, CityID: 3,
+				Status: "INACTIVE", CreatedAt: created,
 			},
 			want: entity.Plant{
-				ID: 8, UUID: "u-2", PlantCode: "P02", PlantName: "Chennai", Status: "INACTIVE",
-				CreatedAt: created, UpdatedAt: updated,
+				ID: 8, PlantName: "Chennai", CountryID: 1, StateID: 2, CityID: 3,
+				Status: "INACTIVE", CreatedAt: created,
 			},
-		},
-		{
-			name: "invalid NullString with stale value is treated as empty",
-			in: model.Plant{
-				PlantCode: "P03", PlantName: "X", Description: sql.NullString{String: "", Valid: false},
-			},
-			want: entity.Plant{PlantCode: "P03", PlantName: "X"},
 		},
 		{
 			name: "padded values trimmed",
 			in: model.Plant{
-				UUID: " u-3 ", PlantCode: " P03 ", PlantName: " X ", Description: ns(" d "),
-				Address: ns(" a "), Country: ns(" c "), State: ns(" s "), City: ns(" ci "),
-				Pincode: ns(" 1 "), ContactPerson: ns(" p "), ContactEmail: ns(" e@x.com "),
-				ContactNumber: ns(" 9 "), Status: " ACTIVE ",
+				PlantName: " X ", AddressLine1: ns(" a "), AddressLine2: ns(" b "),
+				CountryName: " c ", StateName: " s ", CityName: " ci ", Pincode: ns(" 1 "), Status: " ACTIVE ",
 			},
 			want: entity.Plant{
-				UUID: "u-3", PlantCode: "P03", PlantName: "X", Description: "d",
-				Address: "a", Country: "c", State: "s", City: "ci",
-				Pincode: "1", ContactPerson: "p", ContactEmail: "e@x.com",
-				ContactNumber: "9", Status: "ACTIVE",
+				PlantName: "X", AddressLine1: "a", AddressLine2: "b",
+				CountryName: "c", StateName: "s", CityName: "ci", Pincode: "1", Status: "ACTIVE",
 			},
 		},
 	}
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
-			if got := PlantModelToPlantEntity(tt.in); got != tt.want {
+			if got := PlantModelToPlantEntity(tt.in); !reflect.DeepEqual(got, tt.want) {
 				t.Fatalf("got %+v, want %+v", got, tt.want)
 			}
 		})

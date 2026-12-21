@@ -92,7 +92,7 @@ redis-cli --version
 
 Create a MySQL database for the application. The default configuration uses:
 
-- Database: `qmsdb`
+- Port: `3307` (the MySQL Docker container `mysql84` maps host port 3307 to 3306; the port is fixed in `pkg/db/sqlx/db.go`)
 - Host: `localhost`
 - Port: `3306`
 - User: `root`
@@ -223,9 +223,15 @@ All core routes use the `/qms-core` prefix.
 
 | `POST` | `/qms-core/api/v1/plants/` | Create a plant |
 | `GET` | `/qms-core/api/v1/plants/` | List plants with search, filters, sorting and pagination |
-| `GET` | `/qms-core/api/v1/plants/:uuid` | Fetch a plant by UUID |
-| `PUT` | `/qms-core/api/v1/plants/:uuid` | Replace a plant's editable fields |
-| `DELETE` | `/qms-core/api/v1/plants/:uuid` | Soft-delete a plant |
+| `GET` | `/qms-core/api/v1/plants/:id` | Fetch a plant by id |
+| `PUT` | `/qms-core/api/v1/plants/:id` | Replace a plant's editable fields |
+| `DELETE` | `/qms-core/api/v1/plants/:id` | Soft-delete a plant |
+
+| `POST` | `/qms-core/api/v1/business-units/` | Create a business unit |
+| `GET` | `/qms-core/api/v1/business-units/` | List business units with search, filters, sorting and pagination |
+| `GET` | `/qms-core/api/v1/business-units/:uuid` | Fetch a business unit by UUID |
+| `PUT` | `/qms-core/api/v1/business-units/:uuid` | Replace a business unit's editable fields |
+| `DELETE` | `/qms-core/api/v1/business-units/:uuid` | Soft-delete a business unit |
 
 A trailing slash is required for user and plant collection routes.
 
@@ -329,31 +335,28 @@ Use URL-encoded JSON values for `filtersJSON` and `sortOptionJSON`.
 
 ## Plant Master
 
-Plants are identified publicly by `uuid`. The numeric `id` is never exposed.
+Plants are identified publicly by their numeric `id` (the `plants.id` column).
 
-**Access level:** currently public. `Access()` is disabled in `registry.go`, so no session or Casbin check runs on these routes. No Casbin policy rows were added for the plant routes (deliberately skipped). If `Access()` is enabled later, add rows to `casbin_policy` for `/qms-core/api/v1/plants/` and `/qms-core/api/v1/plants/{uuid}`, otherwise every plant request returns 401.
+**Access level:** currently public. `Access()` is disabled in `registry.go`, so no session or Casbin check runs on these routes. No Casbin policy rows were added for the plant routes (deliberately skipped). If `Access()` is enabled later, add rows to `casbin_policy` for `/qms-core/api/v1/plants/` and `/qms-core/api/v1/plants/{id}`, otherwise every plant request returns 401.
 
 All responses use the standard envelope `{"code", "status", "message", "data"}`. Error responses carry no SQL or driver text.
 
 ### Request body (POST and PUT)
 
-Bodies larger than 64 KB are rejected. String values are trimmed.
+Bodies larger than 64 KB are rejected. String values are trimmed (after validation).
 
 | Field | Required | Rules |
 |---|---|---|
-| `plantCode` | yes | non-blank, max 50 characters, unique among non-deleted plants |
 | `plantName` | yes | non-blank, max 150 characters |
-| `description` | no | no length limit in the API (TEXT column) |
-| `address` | no | max 255 |
-| `country` | no | max 100 |
-| `state` | no | max 100 |
-| `city` | no | max 100 |
-| `pincode` | no | max 20 |
-| `contactPerson` | no | max 150 |
-| `contactEmail` | no | valid email, max 150 |
-| `contactNumber` | no | max 30 |
+| `addressLine1` | no | max 255 |
+| `addressLine2` | no | max 255 |
+| `countryId` | yes | integer greater than 0, an existing country |
+| `stateId` | yes | integer greater than 0, an existing (not deleted) state of that country |
+| `cityId` | yes | integer greater than 0, an existing city of that state |
+| `pincode` | no | max 6 characters |
 | `status` | no | `ACTIVE` or `INACTIVE`; defaults to `ACTIVE` when omitted |
 
+The country, state and city must exist and belong together; otherwise the response is 400 `country, state and city are invalid or do not belong together`.
 `PUT` replaces all editable fields: omitted optional fields are not preserved, and an omitted `status` resets to `ACTIVE`.
 
 ### Create
@@ -362,10 +365,12 @@ Bodies larger than 64 KB are rejected. String values are trimmed.
 curl --request POST 'http://localhost:9025/qms-core/api/v1/plants/' \
   --header 'Content-Type: application/json' \
   --data '{
-    "plantCode": "PLT-001",
     "plantName": "Raychem Plant 1",
-    "city": "Pune",
-    "contactEmail": "plant1@example.com",
+    "addressLine1": "Plot 12, Industrial Area",
+    "countryId": 1,
+    "stateId": 1,
+    "cityId": 1,
+    "pincode": "411001",
     "status": "ACTIVE"
   }'
 ```
@@ -378,32 +383,33 @@ Response `201`:
   "status": "SUCCESS",
   "message": "plant created successfully",
   "data": {
-    "uuid": "0b1f6c1e-6a52-4a0e-9d64-2f1d8f6d1a11",
-    "plantCode": "PLT-001",
+    "id": 5,
     "plantName": "Raychem Plant 1",
-    "description": "",
-    "address": "",
-    "country": "",
-    "state": "",
-    "city": "Pune",
-    "pincode": "",
-    "contactPerson": "",
-    "contactEmail": "plant1@example.com",
-    "contactNumber": "",
+    "addressLine1": "Plot 12, Industrial Area",
+    "addressLine2": "",
+    "countryId": 1,
+    "countryName": "India",
+    "stateId": 1,
+    "stateName": "Maharashtra",
+    "cityId": 1,
+    "cityName": "Pune",
+    "pincode": "411001",
     "status": "ACTIVE",
     "createdAt": "2026-01-01T10:00:00Z",
-    "updatedAt": "2026-01-01T10:00:00Z"
+    "updatedAt": null
   }
 }
 ```
 
+`updatedAt` is `null` until the plant is updated. The country, state and city names are read from their tables.
+
 ### Get, update, delete
 
-`:uuid` must be a valid UUID, otherwise the response is 400.
+`:id` must be an integer from 1 to 4294967295, otherwise the response is 400.
 
-- `GET /qms-core/api/v1/plants/:uuid` returns 200 with the same `data` object, message `plant fetched successfully`.
-- `PUT /qms-core/api/v1/plants/:uuid` returns 200 with the updated plant, message `plant updated successfully`.
-- `DELETE /qms-core/api/v1/plants/:uuid` sets `deleted_at` (soft delete) and returns 200 with message `plant deleted successfully` and no `data`. The `plantCode` can be reused afterwards.
+- `GET /qms-core/api/v1/plants/:id` returns 200 with the same `data` object, message `plant fetched successfully`.
+- `PUT /qms-core/api/v1/plants/:id` returns 200 with the updated plant, message `plant updated successfully`.
+- `DELETE /qms-core/api/v1/plants/:id` sets `deleted_at` (soft delete) and returns 200 with message `plant deleted successfully` and no `data`.
 
 ### List
 
@@ -414,11 +420,11 @@ GET /qms-core/api/v1/plants/?page=1&search=pune&filtersJSON=<json>&sortOptionJSO
 | Parameter | Rules |
 |---|---|
 | `page` | integer 1 to 100000; defaults to 1. Page size is fixed at 10. |
-| `search` | max 100 characters; matched with `LIKE` against `plantCode` and `plantName`, with `%` and `_` escaped |
+| `search` | max 100 characters; matched with `LIKE` against `plantName`, with `%` and `_` escaped |
 | `filtersJSON` | URL-encoded JSON array, max 4096 characters and max 10 filters |
 | `sortOptionJSON` | URL-encoded JSON object, max 4096 characters |
 
-Filter and sort fields are whitelisted: `PlantCode`, `PlantName`, `Status`, `CreatedAt`. Filters or sort options that name other fields, or use a condition not allowed for the field type, are ignored. Allowed conditions: `eq`, `like`, `in`, `notin` for `PlantCode`, `PlantName` and `Status`; `btw`, `gt`, `lt`, `eq` for `CreatedAt`. `sortType` is `ASC` or `DESC`. Without a sort option the order is `id ASC`.
+Filter and sort fields are whitelisted: `PlantName`, `Status`, `CountryID`, `StateID`, `CityID`, `CreatedAt`. Filters or sort options that name other fields, or use a condition not allowed for the field type, are ignored. Allowed conditions: `eq`, `like`, `in`, `notin` for `PlantName`; `eq`, `in`, `notin` for `Status`; `btw`, `gt`, `lt`, `eq`, `in`, `like`, `notin` for the three id fields; `btw`, `gt`, `lt`, `eq`, `gteq`, `lteq` for `CreatedAt`. `sortType` is `ASC` or `DESC`. Without a sort option the order is `id ASC`.
 
 ```json
 filtersJSON:    [{"field":"Status","condition":"eq","filterValues":["ACTIVE"]}]
@@ -435,7 +441,7 @@ Response `200`:
   "data": {
     "totalRecords": 1,
     "noOfRecordsPerPage": 10,
-    "plants": [ { "uuid": "0b1f6c1e-6a52-4a0e-9d64-2f1d8f6d1a11", "plantCode": "PLT-001", "...": "..." } ]
+    "plants": [ { "id": 5, "plantName": "Raychem Plant 1", "...": "..." } ]
   }
 }
 ```
@@ -444,9 +450,8 @@ Response `200`:
 
 | Code | When |
 |---|---|
-| 400 | invalid JSON, missing or blank `plantCode`/`plantName`, over-length value, bad `contactEmail`, `status` not `ACTIVE`/`INACTIVE`, body over 64 KB, invalid `:uuid`, invalid `page`, `search` over 100 characters, malformed or oversized `filtersJSON`/`sortOptionJSON`, more than 10 filters. Field-level failures return `message` as an array of `{Field, Msg}`. |
-| 404 | no non-deleted plant with that UUID (get, update, delete) |
-| 409 | `plantCode` already used by a non-deleted plant (create, update) |
+| 400 | invalid JSON, missing or blank `plantName`, missing or non-positive `countryId`/`stateId`/`cityId`, country/state/city not matching, over-length value, `status` not `ACTIVE`/`INACTIVE`, body over 64 KB, invalid `:id`, invalid `page`, `search` over 100 characters, malformed or oversized `filtersJSON`/`sortOptionJSON`, more than 10 filters. Field-level failures return `message` as an array of `{Field, Msg}`. |
+| 404 | no non-deleted plant with that id (get, update, delete) |
 | 500 | unexpected failure; the message is generic |
 
 ## Database Migrations
@@ -455,9 +460,10 @@ Versioned `golang-migrate` scripts live in `deployments/migrations/up` and `depl
 
 | Version | Purpose |
 |---|---|
-| `000001_create_plants_table` | Creates the `plants` table, with a unique index on `plant_code` that applies only to non-deleted rows |
+| `000001_create_plants_table` | Creates the first `plants` table (uuid, plant_code, text location) |
+| `000002_plants_use_location_ids` | Replaces it with the location-id table: `country_id`, `state_id`, `city_id` with foreign keys to `countries`, `states`, `cities`, two address lines, no `uuid`, `plant_code`, description or contact columns. Destructive: it drops the old table and its rows |
 
-The development database's `schema_migrations` table is at version 9 from history that is not in this repository. For that reason `000001_create_plants_table` was applied manually with the `mysql` client, and golang-migrate does not track it. Do not run `make migrateup` against that database to apply it again. Run migrations only against a database you have confirmed is local or development, and never run `migratedown` on a shared database.
+The `countries`, `states` and `cities` tables are not created by a migration in this repository; `000002` needs them to exist. The local development database (the `mysql84` Docker container, port 3307, database `qmsdb`) already has the `000002` table, so `000002` must not be run against it. golang-migrate does not track these scripts there (its `schema_migrations` table does not hold them). Run migrations only against a database you have confirmed is local or development, and never run `migratedown` on a shared database.
 
 ## Development
 

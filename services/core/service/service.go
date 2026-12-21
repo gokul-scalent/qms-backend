@@ -37,13 +37,22 @@ type RolesService interface {
 	ListRole(ctx context.Context, filter *filters.ListFilter) (int, []entity.Role, errors.Response)
 }
 
-// PlantService holds the Plant Master business rules. The public identifier is the uuid string.
+// PlantService holds the Plant Master business rules. The public identifier is the numeric id.
 type PlantService interface {
 	CreatePlant(ctx context.Context, plant entity.Plant) (entity.Plant, errors.Response)
-	GetPlantByUUID(ctx context.Context, uuid string) (entity.Plant, errors.Response)
+	GetPlantByID(ctx context.Context, id int64) (entity.Plant, errors.Response)
 	ListPlants(ctx context.Context, filter *filters.ListFilter) (int, []entity.Plant, errors.Response)
-	UpdatePlant(ctx context.Context, uuid string, plant entity.Plant) (entity.Plant, errors.Response)
-	DeletePlant(ctx context.Context, uuid string) errors.Response
+	UpdatePlant(ctx context.Context, id int64, plant entity.Plant) (entity.Plant, errors.Response)
+	DeletePlant(ctx context.Context, id int64) errors.Response
+}
+
+// BUService holds the BU Master business rules. The public identifier is the uuid string.
+type BUService interface {
+	CreateBU(ctx context.Context, bu entity.BusinessUnit) (entity.BusinessUnit, errors.Response)
+	GetBUByUUID(ctx context.Context, uuid string) (entity.BusinessUnit, errors.Response)
+	ListBUs(ctx context.Context, filter *filters.ListFilter, plantUUID string) (int, []entity.BusinessUnit, errors.Response)
+	UpdateBU(ctx context.Context, uuid string, bu entity.BusinessUnit) (entity.BusinessUnit, errors.Response)
+	DeleteBU(ctx context.Context, uuid string) errors.Response
 }
 
 //-----==-----==DO NOT ADD CODE BELOW THIS LINE------

@@ -41,14 +41,31 @@ type RolesRepo interface {
 // PlantRepo is the persistence contract for the plants table. The public
 // identifier is the uuid string; the numeric id stays internal.
 type PlantRepo interface {
-	// CreatePlant inserts the plant (entity.UUID must be set) and returns its uuid.
-	CreatePlant(ctx context.Context, plant entity.Plant) (string, errors.Response)
+	// CreatePlant inserts the plant and returns its new id.
+	CreatePlant(ctx context.Context, plant entity.Plant) (int64, errors.Response)
+	GetPlantByID(ctx context.Context, id int64) (entity.Plant, errors.Response)
 	GetPlantByUUID(ctx context.Context, uuid string) (entity.Plant, errors.Response)
+	// PlantLocationExists reports whether the country, state and city exist and belong
+	// together (the state is in the country and the city is in the state).
+	PlantLocationExists(ctx context.Context, countryID, stateID, cityID int64) (bool, errors.Response)
 	// ListPlants returns the total matching count and one page of plants.
 	// filter carries Page, Filters, SortOption and SearchString.
 	ListPlants(ctx context.Context, filter *filters.ListFilter) (int, []entity.Plant, errors.Response)
-	UpdatePlant(ctx context.Context, uuid string, plant entity.Plant) errors.Response
-	DeletePlant(ctx context.Context, uuid string) errors.Response
+	UpdatePlant(ctx context.Context, id int64, plant entity.Plant) errors.Response
+	DeletePlant(ctx context.Context, id int64) errors.Response
+}
+
+// BURepo is the persistence contract for the business_units table. The public
+// identifier is the uuid string; plantUUID on ListBUs scopes rows to a plant.
+type BURepo interface {
+	// CreateBU inserts the business unit (entity.UUID must be set) and returns its uuid.
+	CreateBU(ctx context.Context, bu entity.BusinessUnit) (string, errors.Response)
+	GetBUByUUID(ctx context.Context, uuid string) (entity.BusinessUnit, errors.Response)
+	// ListBUs returns the total matching count and one page of business units.
+	// plantUUID is optional; when set, only rows of that plant are returned.
+	ListBUs(ctx context.Context, filter *filters.ListFilter, plantUUID string) (int, []entity.BusinessUnit, errors.Response)
+	UpdateBU(ctx context.Context, uuid string, bu entity.BusinessUnit) errors.Response
+	DeleteBU(ctx context.Context, uuid string) errors.Response
 }
 
 //-----==-----==DO NOT ADD CODE BELOW THIS LINE------
