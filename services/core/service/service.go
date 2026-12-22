@@ -58,32 +58,32 @@ type BUService interface {
 type DepartmentService interface {
 	CreateDepartment(ctx context.Context, department entity.Department) (int, errors.Response)
 	PartialUpdateDepartment(ctx context.Context, department entity.Department) errors.Response
-	DeleteDepartment(ctx context.Context, departmentID int) errors.Response
-	GetDepartmentbyID(ctx context.Context, departmentID int) (entity.Department, errors.Response)
+	DeleteDepartment(ctx context.Context, departmentID string) errors.Response
+	GetDepartmentbyID(ctx context.Context, departmentID string) (entity.Department, errors.Response)
 	ListDepartment(ctx context.Context, filter *filters.ListFilter) (int, []entity.Department, errors.Response)
 }
 
 type DocumentCategoryMasterService interface {
 	CreateDocumentCategoryMaster(ctx context.Context, documentCategoryMaster entity.DocumentCategoryMaster) (int, errors.Response)
 	PartialUpdateDocumentCategoryMaster(ctx context.Context, documentCategoryMaster entity.DocumentCategoryMaster) errors.Response
-	DeleteDocumentCategoryMaster(ctx context.Context, documentCategoryMasterID int) errors.Response
-	GetDocumentCategoryMasterbyID(ctx context.Context, documentCategoryMasterID int) (entity.DocumentCategoryMaster, errors.Response)
+	DeleteDocumentCategoryMaster(ctx context.Context, documentCategoryMasterID string) errors.Response
+	GetDocumentCategoryMasterbyID(ctx context.Context, documentCategoryMasterID string) (entity.DocumentCategoryMaster, errors.Response)
 	ListDocumentCategoryMaster(ctx context.Context, filter *filters.ListFilter) (int, []entity.DocumentCategoryMaster, errors.Response)
 }
 
 type ManufacturingLineService interface {
 	CreateManufacturingLine(ctx context.Context, manufacturingLine entity.ManufacturingLine) (int, errors.Response)
 	PartialUpdateManufacturingLine(ctx context.Context, manufacturingLine entity.ManufacturingLine) errors.Response
-	DeleteManufacturingLine(ctx context.Context, manufacturingLineID int) errors.Response
-	GetManufacturingLinebyID(ctx context.Context, manufacturingLineID int) (entity.ManufacturingLine, errors.Response)
+	DeleteManufacturingLine(ctx context.Context, manufacturingLineID string) errors.Response
+	GetManufacturingLinebyID(ctx context.Context, manufacturingLineID string) (entity.ManufacturingLine, errors.Response)
 	ListManufacturingLine(ctx context.Context, filter *filters.ListFilter) (int, []entity.ManufacturingLine, errors.Response)
 }
 
 type ProductService interface {
 	CreateProduct(ctx context.Context, product entity.Product) (int, errors.Response)
 	PartialUpdateProduct(ctx context.Context, product entity.Product) errors.Response
-	DeleteProduct(ctx context.Context, productID int) errors.Response
-	GetProductbyID(ctx context.Context, productID int) (entity.Product, errors.Response)
+	DeleteProduct(ctx context.Context, productID string) errors.Response
+	GetProductbyID(ctx context.Context, productID string) (entity.Product, errors.Response)
 	ListProduct(ctx context.Context, filter *filters.ListFilter) (int, []entity.Product, errors.Response)
 }
 

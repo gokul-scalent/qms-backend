@@ -2,6 +2,7 @@ package repo
 
 import (
 	"context"
+	"database/sql"
 	"strconv"
 	"strings"
 
@@ -31,9 +32,36 @@ func (r *CmsWorkflowMgmtRepoImpl) CreateCmsWorkflowMgmt(ctx context.Context, cms
 	reqID, _ := qmsContext.GetRequestIDFromContext(ctx)
 	log.Info("core>repo>cmsWorkflowMgmt: CreateCmsWorkflowMgmt started", reqID)
 
-	query := "INSERT INTO cms_workflow_mgmt (uuid, bu_id, role_id, user_id, status, created_by, updated_by) VALUES(?, ?, ?, ?, ?, ?, ?)"
+	// Resolve the internal IDs from the UUIDs received in the request.
+	// A subquery yields NULL when no active row matches.
+	idsQuery := "SELECT " +
+		"(SELECT id FROM business_units WHERE uuid = ? AND deleted_at IS NULL) AS bu_id, " +
+		"(SELECT id FROM roles WHERE uuid = ? AND deleted_at IS NULL) AS role_id, " +
+		"(SELECT id FROM users WHERE uuid = ? AND deleted_at IS NULL) AS user_id"
 
-	result, err := r.db.Exec(query, cmsWorkflowMgmt.UUID, cmsWorkflowMgmt.BuID, "cmsWorkflowMgmt.RoleID", "cmsWorkflowMgmt.UserID", cmsWorkflowMgmt.Status, cmsWorkflowMgmt.CreatedBy, cmsWorkflowMgmt.UpdatedBy)
+	var ids struct {
+		BuID   sql.NullInt64 `db:"bu_id"`
+		RoleID sql.NullInt64 `db:"role_id"`
+		UserID sql.NullInt64 `db:"user_id"`
+	}
+	err := r.db.GetContext(ctx, &ids, idsQuery, cmsWorkflowMgmt.BuUUID, cmsWorkflowMgmt.Role.UUID, cmsWorkflowMgmt.User.UUID)
+	if err != nil {
+		log.Error("core>repo>cmsWorkflowMgmt: CreateCmsWorkflowMgmt id lookup failed: "+err.Error(), reqID)
+		return 0, errors.ResponseInternalServerError(errors.INTERNAL_SERVER_ERROR)
+	}
+	if !ids.BuID.Valid {
+		return 0, errors.ResponseBadRequestError("business unit not found")
+	}
+	if !ids.RoleID.Valid {
+		return 0, errors.ResponseBadRequestError("role not found")
+	}
+	if !ids.UserID.Valid {
+		return 0, errors.ResponseBadRequestError("user not found")
+	}
+
+	query := "INSERT INTO cms_workflow_mgmt (uuid, bu_id, role_id, user_id, status,module, created_by, updated_by) VALUES(?, ?, ?, ?, ?,?, ?, ?)"
+
+	result, err := r.db.ExecContext(ctx, query, cmsWorkflowMgmt.UUID, ids.BuID.Int64, ids.RoleID.Int64, ids.UserID.Int64, cmsWorkflowMgmt.Status, cmsWorkflowMgmt.ModuleName, cmsWorkflowMgmt.CreatedBy, cmsWorkflowMgmt.UpdatedBy)
 	if err != nil {
 		log.Error(err.Error(), reqID)
 		return 0, errors.ResponseInternalServerError(errors.INTERNAL_SERVER_ERROR)

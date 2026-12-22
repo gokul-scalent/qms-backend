@@ -85,6 +85,9 @@ var CoreModuleSet = wire.NewSet(
 	service.NewProductServiceImpl,
 	wire.Bind(new(service.ProductService), new(*service.ProductServiceImpl)),
 
+	repo.NewCommonFunctionRepoImpl,
+	wire.Bind(new(service.CommonFunctionRepo), new(*repo.CommonFunctionRepoImpl)),
+
 	repo.NewCmsWorkflowMgmtRepoImpl,
 	wire.Bind(new(service.CmsWorkflowMgmtRepo), new(*repo.CmsWorkflowMgmtRepoImpl)),
 

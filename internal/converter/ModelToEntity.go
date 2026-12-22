@@ -137,7 +137,7 @@ func ProductModelToProductEntity(m model.Product) entity.Product {
 
 		ID:                 m.ID,
 		UUID:               m.UUID.String,
-		Plant:              entity.Plant{ID: m.PlantID},
+		Plant:              entity.Plant{ID: m.PlantID, PlantName: m.PlantName},
 		BuID:               m.BuID,
 		ProductName:        m.ProductName,
 		ProductSerialNo:    m.ProductSerialNo.String,
@@ -148,6 +148,7 @@ func ProductModelToProductEntity(m model.Product) entity.Product {
 		UpdatedAt:          m.UpdatedAt.Time,
 		DeletedAt:          m.DeletedAt.Time,
 		BatchNo:            m.BatchNo.String,
+		BuName:             m.BuName,
 	}
 	return e
 }

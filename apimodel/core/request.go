@@ -75,63 +75,64 @@ type BURequest struct {
 }
 
 type Department struct {
-	DepartmentName string `json:"departmentName" binding:"required"`
-	Status         string `json:"status" binding:"required"`
+	DepartmentName string `json:"departmentName" binding:"required,max=150"`
+	Status         string `json:"status" binding:"required,oneof=ACTIVE INACTIVE"`
 }
 
 type UpdateDepartmentRequest struct {
-	DepartmentName string `json:"departmentName" binding:"omitempty"`
-	Status         string `json:"status" binding:"omitempty"`
+	DepartmentName string `json:"departmentName" binding:"omitempty,max=150"`
+	Status         string `json:"status" binding:"omitempty,oneof=ACTIVE INACTIVE"`
 }
 
 type DocumentCategoryMaster struct {
-	Level        string `json:"level" binding:"required"`
-	CategoryName string `json:"categoryName" binding:"required"`
-	Status       string `json:"status" binding:"required"`
+	Level        string `json:"level" binding:"required,oneof=LEVEL_1 LEVEL_2 LEVEL_3 LEVEL_4"`
+	CategoryName string `json:"categoryName" binding:"required,max=150"`
+	Status       string `json:"status" binding:"required,oneof=ACTIVE INACTIVE"`
 }
 
 type UpdateDocumentCategoryMasterRequest struct {
 	Level        string `json:"level" binding:"omitempty"`
-	CategoryName string `json:"categoryName" binding:"omitempty"`
-	Status       string `json:"status" binding:"omitempty"`
+	CategoryName string `json:"categoryName" binding:"omitempty,max=150"`
+	Status       string `json:"status" binding:"omitempty,oneof=ACTIVE INACTIVE"`
 }
 
 type ManufacturingLine struct {
-	Name   string `json:"name" binding:"required"`
-	Status string `json:"status" binding:"required"`
+	Name   string `json:"name" binding:"required,max=150"`
+	Status string `json:"status" binding:"required,oneof=ACTIVE INACTIVE"`
 }
 
 type UpdateManufacturingLineRequest struct {
-	Name   string `json:"name" binding:"omitempty"`
-	Status string `json:"status" binding:"omitempty"`
+	Name   string `json:"name" binding:"omitempty,max=150"`
+	Status string `json:"status" binding:"omitempty,oneof=ACTIVE INACTIVE"`
 }
 
 type Product struct {
 	PlantID            int    `json:"plantID" binding:"required"`
 	BuID               int    `json:"buID" binding:"required"`
-	ProductName        string `json:"productName" binding:"required"`
-	ProductSerialNo    string `json:"productSerialNo" binding:"omitempty"`
-	PartNo             string `json:"partNo" binding:"omitempty"`
-	ProductDescription string `json:"productDescription" binding:"omitempty"`
-	Status             string `json:"status" binding:"required"`
-	BatchNo            string `json:"batchNo" binding:"omitempty"`
+	ProductName        string `json:"productName" binding:"required,max=150"`
+	ProductSerialNo    string `json:"productSerialNo" binding:"omitempty,max=100"`
+	PartNo             string `json:"partNo" binding:"omitempty,max=100"`
+	ProductDescription string `json:"productDescription" binding:"omitempty,max=500"`
+	BatchNo            string `json:"batchNo" binding:"omitempty,max=100"`
+	Status             string `json:"status" binding:"required,oneof=ACTIVE INACTIVE"`
 }
 
 type UpdateProductRequest struct {
 	PlantID            int    `json:"plantID" binding:"omitempty"`
 	BuID               int    `json:"buID" binding:"omitempty"`
-	ProductName        string `json:"productName" binding:"omitempty"`
-	ProductSerialNo    string `json:"productSerialNo" binding:"omitempty"`
-	PartNo             string `json:"partNo" binding:"omitempty"`
-	ProductDescription string `json:"productDescription" binding:"omitempty"`
-	Status             string `json:"status" binding:"omitempty"`
-	BatchNo            string `json:"batchNo" binding:"omitempty"`
+	ProductName        string `json:"productName" binding:"omitempty,max=150"`
+	ProductSerialNo    string `json:"productSerialNo" binding:"omitempty,max=100"`
+	PartNo             string `json:"partNo" binding:"omitempty,max=100"`
+	ProductDescription string `json:"productDescription" binding:"omitempty,max=500"`
+	BatchNo            string `json:"batchNo" binding:"omitempty,max=100"`
+	Status             string `json:"status" binding:"omitempty,oneof=ACTIVE INACTIVE"`
 }
 
 type CmsWorkflowMgmt struct {
 	BuID   string `json:"buUUID" binding:"required"`
-	RoleID int    `json:"roleID" binding:"required"`
+	RoleID string `json:"roleUUID" binding:"required"`
 	UserID string `json:"userUUID" binding:"required"`
+	Module string `json:"module" binding:"required"`
 }
 
 type UpdateCmsWorkflowMgmtRequest struct {

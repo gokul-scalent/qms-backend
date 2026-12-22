@@ -4,6 +4,7 @@ import "time"
 
 type Role struct {
 	ID        int
+	UUID      string
 	Name      string
 	Code      string
 	Status    string

@@ -2,6 +2,10 @@ package web
 
 import (
 	"encoding/json"
+	"net/http"
+	"strconv"
+	"strings"
+
 	"github.com/gin-gonic/gin"
 	"github.com/scalent.io/qms-backend/apimodel"
 	coreAPIModel "github.com/scalent.io/qms-backend/apimodel/core"
@@ -12,9 +16,6 @@ import (
 	"github.com/scalent.io/qms-backend/pkg/log"
 	httpUtils "github.com/scalent.io/qms-backend/pkg/utils"
 	"github.com/scalent.io/qms-backend/pkg/validation"
-	"net/http"
-	"strconv"
-	"strings"
 )
 
 func (h CoreHandlerRegistry) CreateDocumentCategoryMasterHandler(c *gin.Context) {
@@ -49,8 +50,7 @@ func (h CoreHandlerRegistry) PartialUpdateDocumentCategoryMasterHandler(c *gin.C
 	documentCategoryMasterIDStr := c.Param("id")
 	documentCategoryMasterIDStr = strings.TrimSpace(documentCategoryMasterIDStr)
 
-	documentCategoryMasterID, err := strconv.Atoi(documentCategoryMasterIDStr)
-	if err != nil {
+	if documentCategoryMasterIDStr == "" {
 		log.Error("invalid documentCategoryMaster id", reqID)
 		httpUtils.ErrorResponse(c, errors.ResponseBadRequestError("invalid documentCategoryMaster id"), nil)
 		return
@@ -67,7 +67,7 @@ func (h CoreHandlerRegistry) PartialUpdateDocumentCategoryMasterHandler(c *gin.C
 	}
 
 	documentCategoryMasterEntity := converter.UpdateDocumentCategoryMasterAPIRequestToDocumentCategoryMasterEntity(documentCategoryMasterRequest)
-	documentCategoryMasterEntity.ID = documentCategoryMasterID
+	documentCategoryMasterEntity.UUID = documentCategoryMasterIDStr
 
 	errResp := h.Options.DocumentCategoryMasterService.PartialUpdateDocumentCategoryMaster(c.Request.Context(), documentCategoryMasterEntity)
 	if errResp != nil {
@@ -87,23 +87,22 @@ func (h CoreHandlerRegistry) DeleteDocumentCategoryMasterHandler(c *gin.Context)
 	documentCategoryMasterIDstr := c.Param("id")
 	documentCategoryMasterIDstr = strings.TrimSpace(documentCategoryMasterIDstr)
 
-	documentCategoryMasterID, err := strconv.Atoi(documentCategoryMasterIDstr)
-	if err != nil {
+	if documentCategoryMasterIDstr == "" {
 		log.Error("invalid documentCategoryMaster id", reqID)
 		httpUtils.ErrorResponse(c, errors.ResponseBadRequestError("invalid documentCategoryMaster id"), nil)
 		return
 	}
 
-	log.Info("core>web>documentCategoryMaster: delete document category master started for document category master id "+strconv.Itoa(documentCategoryMasterID), reqID)
+	log.Info("core>web>documentCategoryMaster: delete document category master started for document category master id "+documentCategoryMasterIDstr, reqID)
 
-	errResp := h.Options.DocumentCategoryMasterService.DeleteDocumentCategoryMaster(c.Request.Context(), documentCategoryMasterID)
+	errResp := h.Options.DocumentCategoryMasterService.DeleteDocumentCategoryMaster(c.Request.Context(), documentCategoryMasterIDstr)
 	if errResp != nil {
 		log.Error(errResp.Error(), reqID)
 		httpUtils.ErrorResponse(c, errResp, nil)
 		return
 	}
 
-	log.Info("core>web>documentCategoryMaster: delete document category master completed for document category master id "+strconv.Itoa(documentCategoryMasterID), reqID)
+	log.Info("core>web>documentCategoryMaster: delete document category master completed for document category master id "+documentCategoryMasterIDstr, reqID)
 	httpUtils.DataResponse(c, http.StatusOK, "document category master deleted successfully", nil)
 }
 
@@ -114,8 +113,7 @@ func (h CoreHandlerRegistry) GetDocumentCategoryMasterbyIDHandler(c *gin.Context
 	documentCategoryMasterIDstr := c.Param("id")
 	documentCategoryMasterIDstr = strings.TrimSpace(documentCategoryMasterIDstr)
 
-	documentCategoryMasterID, err := strconv.Atoi(documentCategoryMasterIDstr)
-	if err != nil {
+	if documentCategoryMasterIDstr == "" {
 		log.Error("invalid documentCategoryMaster id", reqID)
 		httpUtils.ErrorResponse(c, errors.ResponseBadRequestError("invalid documentCategoryMaster id"), nil)
 		return
@@ -123,7 +121,7 @@ func (h CoreHandlerRegistry) GetDocumentCategoryMasterbyIDHandler(c *gin.Context
 
 	log.Info("core>web>documentCategoryMaster:get document category master started for document category master id "+documentCategoryMasterIDstr, reqID)
 
-	documentCategoryMaster, errResp := h.Options.DocumentCategoryMasterService.GetDocumentCategoryMasterbyID(c.Request.Context(), documentCategoryMasterID)
+	documentCategoryMaster, errResp := h.Options.DocumentCategoryMasterService.GetDocumentCategoryMasterbyID(c.Request.Context(), documentCategoryMasterIDstr)
 	if errResp != nil {
 		log.Error(errResp.Error(), reqID)
 		httpUtils.ErrorResponse(c, errResp, nil)
@@ -132,7 +130,7 @@ func (h CoreHandlerRegistry) GetDocumentCategoryMasterbyIDHandler(c *gin.Context
 
 	documentCategoryMasterResponse := converter.DocumentCategoryMasterEntityToDocumentCategoryMasterAPIModelResponse(documentCategoryMaster)
 
-	log.Info("core>web>documentCategoryMaster: document category master fetched successfully for document category master id "+strconv.Itoa(documentCategoryMasterID), reqID)
+	log.Info("core>web>documentCategoryMaster: document category master fetched successfully for document category master id "+documentCategoryMasterIDstr, reqID)
 	httpUtils.DataResponse(c, http.StatusOK, "document category master fetched successfully", documentCategoryMasterResponse)
 }
 

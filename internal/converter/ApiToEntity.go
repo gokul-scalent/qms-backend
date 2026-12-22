@@ -250,9 +250,10 @@ func UpdateProductAPIRequestToProductEntity(request *coreAPIModel.UpdateProductR
 
 func CmsWorkflowMgmtAPIToCmsWorkflowMgmtEntity(request *coreAPIModel.CmsWorkflowMgmt) entity.CmsWorkflowMgmt {
 	e := entity.CmsWorkflowMgmt{
-		BuUUID: request.BuID,
-		Role:   entity.Role{ID: request.RoleID},
-		User:   entity.User{UUID: request.UserID},
+		BuUUID:     request.BuID,
+		Role:       entity.Role{UUID: request.RoleID},
+		User:       entity.User{UUID: request.UserID},
+		ModuleName: request.Module,
 	}
 
 	return e

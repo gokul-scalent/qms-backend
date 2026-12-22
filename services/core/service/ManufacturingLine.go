@@ -13,17 +13,27 @@ import (
 
 type ManufacturingLineServiceImpl struct {
 	manufacturingLineRepo ManufacturingLineRepo
+	commonFunctions       CommonFunctionRepo
 }
 
-func NewManufacturingLineServiceImpl(manufacturingLineRepo ManufacturingLineRepo) (*ManufacturingLineServiceImpl, error) {
+func NewManufacturingLineServiceImpl(manufacturingLineRepo ManufacturingLineRepo, commonFunctions CommonFunctionRepo) (*ManufacturingLineServiceImpl, error) {
 	return &ManufacturingLineServiceImpl{
 		manufacturingLineRepo: manufacturingLineRepo,
+		commonFunctions:       commonFunctions,
 	}, nil
 }
 
 func (s *ManufacturingLineServiceImpl) CreateManufacturingLine(ctx context.Context, manufacturingLine entity.ManufacturingLine) (int, errors.Response) {
 	reqID, _ := qmsContext.GetRequestIDFromContext(ctx)
 	log.Info("core>service>manufacturingLine: create manufacturing line started", reqID)
+
+	manufacturingLineUUID, err := s.commonFunctions.GenerateUUID(ctx, "manufacturing_lines")
+	if err != nil {
+		log.Error(err.Error(), reqID)
+		return 0, errors.ResponseInternalServerError("Unable to add manufacturing line. Please try again later.")
+	}
+
+	manufacturingLine.UUID = manufacturingLineUUID
 
 	manufacturingLineID, errResp := s.manufacturingLineRepo.CreateManufacturingLine(ctx, manufacturingLine)
 	if errResp != nil {
@@ -49,9 +59,9 @@ func (s *ManufacturingLineServiceImpl) PartialUpdateManufacturingLine(ctx contex
 	return nil
 }
 
-func (s *ManufacturingLineServiceImpl) DeleteManufacturingLine(ctx context.Context, manufacturingLineID int) errors.Response {
+func (s *ManufacturingLineServiceImpl) DeleteManufacturingLine(ctx context.Context, manufacturingLineID string) errors.Response {
 	reqID, _ := qmsContext.GetRequestIDFromContext(ctx)
-	log.Info("core>service>manufacturingLine: delete manufacturing line started for manufacturing line id "+strconv.Itoa(manufacturingLineID), reqID)
+	log.Info("core>service>manufacturingLine: delete manufacturing line started for manufacturing line id "+manufacturingLineID, reqID)
 
 	errResp := s.manufacturingLineRepo.DeleteManufacturingLine(ctx, manufacturingLineID)
 	if errResp != nil {
@@ -59,13 +69,13 @@ func (s *ManufacturingLineServiceImpl) DeleteManufacturingLine(ctx context.Conte
 		return errResp
 	}
 
-	log.Info("core>service>manufacturingLine: delete manufacturing line completed for manufacturing line id "+strconv.Itoa(manufacturingLineID), reqID)
+	log.Info("core>service>manufacturingLine: delete manufacturing line completed for manufacturing line id "+manufacturingLineID, reqID)
 	return nil
 }
 
-func (s *ManufacturingLineServiceImpl) GetManufacturingLinebyID(ctx context.Context, manufacturingLineID int) (entity.ManufacturingLine, errors.Response) {
+func (s *ManufacturingLineServiceImpl) GetManufacturingLinebyID(ctx context.Context, manufacturingLineID string) (entity.ManufacturingLine, errors.Response) {
 	reqID, _ := qmsContext.GetRequestIDFromContext(ctx)
-	log.Info("core>service>manufacturingLine: get manufacturing line started for manufacturing line id "+strconv.Itoa(manufacturingLineID), reqID)
+	log.Info("core>service>manufacturingLine: get manufacturing line started for manufacturing line id "+manufacturingLineID, reqID)
 
 	manufacturingLine, errResp := s.manufacturingLineRepo.GetManufacturingLinebyID(ctx, manufacturingLineID)
 	if errResp != nil {
@@ -73,7 +83,7 @@ func (s *ManufacturingLineServiceImpl) GetManufacturingLinebyID(ctx context.Cont
 		return entity.ManufacturingLine{}, errResp
 	}
 
-	log.Info("core>service>manufacturingLine: manufacturing line fetched successfully for manufacturing line id "+strconv.Itoa(manufacturingLineID), reqID)
+	log.Info("core>service>manufacturingLine: manufacturing line fetched successfully for manufacturing line id "+manufacturingLineID, reqID)
 	return manufacturingLine, nil
 }
 

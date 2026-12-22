@@ -139,7 +139,9 @@ type ProductResponse struct {
 	ID                 int    `json:"-"`
 	UUID               string `json:"uUID"`
 	PlantID            int    `json:"plantID"`
+	PlantName          string `json:"plantName"`
 	BuID               int    `json:"buID"`
+	BuName             string `json:"buName"`
 	ProductName        string `json:"productName"`
 	ProductSerialNo    string `json:"productSerialNo"`
 	PartNo             string `json:"partNo"`
