@@ -1,0 +1,1 @@
+INSERT INTO `role_accesses` (`id`, `role_id`, `uri`, `method`) VALUES (NULL, '24', '/qms-core/cms-workflow-mgmt', 'POST');
