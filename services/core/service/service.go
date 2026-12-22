@@ -92,4 +92,11 @@ type ProductService interface {
 	ListProduct(ctx context.Context, filter *filters.ListFilter) (int, []entity.Product, errors.Response)
 }
 
+type CmsWorkflowMgmtService interface {
+	CreateCmsWorkflowMgmt(ctx context.Context, cmsWorkflowMgmt entity.CmsWorkflowMgmt) (int, errors.Response)
+	PartialUpdateCmsWorkflowMgmt(ctx context.Context, cmsWorkflowMgmt entity.CmsWorkflowMgmt) errors.Response
+	GetCmsWorkflowMgmtbyUUID(ctx context.Context, uuid string) (entity.CmsWorkflowMgmt, errors.Response)
+	ListCmsWorkflowMgmt(ctx context.Context, filter *filters.ListFilter, module string) (int, []entity.CmsWorkflowMgmt, errors.Response)
+}
+
 //-----==-----==DO NOT ADD CODE BELOW THIS LINE------

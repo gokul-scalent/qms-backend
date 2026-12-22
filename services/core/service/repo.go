@@ -108,5 +108,12 @@ type ProductRepo interface {
 type CommonFunctionRepo interface {
 	GenerateUUID(ctx context.Context, tableName string) (string, error)
 }
+type CmsWorkflowMgmtRepo interface {
+	CreateCmsWorkflowMgmt(ctx context.Context, cmsWorkflowMgmt entity.CmsWorkflowMgmt) (int, errors.Response)
+	PartialUpdateCmsWorkflowMgmt(ctx context.Context, cmsWorkflowMgmt entity.CmsWorkflowMgmt) errors.Response
+	GetCmsWorkflowMgmtbyUUID(ctx context.Context, uuid string) (entity.CmsWorkflowMgmt, errors.Response)
+	ListCmsWorkflowMgmt(ctx context.Context, filter *filters.ListFilter, module string) (int, []entity.CmsWorkflowMgmt, errors.Response)
+	GetCmsWorkflowMgmtDetails(ctx context.Context, selectColumns []string, table string, whereColumn []string, args []interface{}) (*entity.CmsWorkflowMgmt, errors.Response)
+}
 
 //-----==-----==DO NOT ADD CODE BELOW THIS LINE------

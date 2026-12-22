@@ -96,7 +96,13 @@ var CoreModuleSet = wire.NewSet(
 	repo.NewCommonFunctionRepoImpl,
 	wire.Bind(new(service.CommonFunctionRepo), new(*repo.CommonFunctionRepoImpl)),
 
-// -----==-----==DO NOT ADD CODE BELOW THIS LINE------
+	repo.NewCmsWorkflowMgmtRepoImpl,
+	wire.Bind(new(service.CmsWorkflowMgmtRepo), new(*repo.CmsWorkflowMgmtRepoImpl)),
+
+	service.NewCmsWorkflowMgmtServiceImpl,
+	wire.Bind(new(service.CmsWorkflowMgmtService), new(*service.CmsWorkflowMgmtServiceImpl)),
+
+	//-----==-----==DO NOT ADD CODE BELOW THIS LINE------
 )
 
 func initServer(config *CoreConfig) (*web.CoreHandlerRegistry, error) {

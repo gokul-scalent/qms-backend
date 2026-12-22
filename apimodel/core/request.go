@@ -128,4 +128,19 @@ type UpdateProductRequest struct {
 	Status             string `json:"status" binding:"omitempty,oneof=ACTIVE INACTIVE"`
 }
 
+type CmsWorkflowMgmt struct {
+	BuID   string `json:"buUUID" binding:"required"`
+	RoleID string `json:"roleUUID" binding:"required"`
+	UserID string `json:"userUUID" binding:"required"`
+	Module string `json:"module" binding:"required"`
+}
+
+type UpdateCmsWorkflowMgmtRequest struct {
+	UUID     string `json:"uUID" binding:"required"`
+	BuUUID   string `json:"buUUID" binding:"omitempty"`
+	RoleUUID string `json:"roleID" binding:"omitempty"`
+	UserUUID string `json:"userID" binding:"omitempty"`
+	Status   string `json:"status" binding:"omitempty"`
+}
+
 //-----==-----==DO NOT ADD CODE BELOW THIS LINE------

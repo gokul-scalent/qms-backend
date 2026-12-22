@@ -156,4 +156,23 @@ type ProductListResponse struct {
 	Product            []ProductResponse
 }
 
+type CmsWorkflowMgmtResponse struct {
+	UUID      string `json:"uuid"`
+	BuUUID    string `json:"buUUID"`
+	BuName    string `json:"buName"`
+	RoleUUID  string `json:"roleUUID"`
+	RoleName  string `json:"roleName"`
+	UserUUID  string `json:"userUUID"`
+	UserName  string `json:"userName"`
+	Status    string `json:"status"`
+	CreatedBy int    `json:"createdBy"`
+	UpdatedBy int    `json:"updatedBy"`
+}
+
+type CmsWorkflowMgmtListResponse struct {
+	TotalRecords       int `json:"totalRecords"`
+	NoOfRecordsPerPage int `json:"noOfRecordsPerPage"`
+	CmsWorkflowMgmt    []CmsWorkflowMgmtResponse
+}
+
 //-----==-----==DO NOT ADD CODE BELOW THIS LINE------

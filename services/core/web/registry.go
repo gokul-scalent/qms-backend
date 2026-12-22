@@ -22,8 +22,9 @@ type CoreHandlerRegistryOptions struct {
 	ManufacturingLineService      coreService.ManufacturingLineService
 	ProductService                coreService.ProductService
 
-	Webconfig        *Webconfig
-	MicrosoftService coreService.MicrosoftService
+	Webconfig              *Webconfig
+	MicrosoftService       coreService.MicrosoftService
+	CmsWorkflowMgmtService coreService.CmsWorkflowMgmtService
 }
 
 type CoreHandlerRegistry struct {
@@ -121,6 +122,12 @@ func (h CoreHandlerRegistry) registerRoutes() (*gin.Engine, error) {
 	productRouter.DELETE("/:id", h.DeleteProductHandler)
 	productRouter.GET("/:id", h.GetProductbyIDHandler)
 	productRouter.GET("/list", h.ListProductHandler)
+
+	cmsWorkflowMgmtRouter := coreRouter.Group("/cms-workflow-mgmt")
+	cmsWorkflowMgmtRouter.POST("/", h.CreateCmsWorkflowMgmtHandler)
+	cmsWorkflowMgmtRouter.PATCH("/:id", h.PartialUpdateCmsWorkflowMgmtHandler)
+	cmsWorkflowMgmtRouter.GET("/:id", h.GetCmsWorkflowMgmtbyIDHandler)
+	cmsWorkflowMgmtRouter.GET("/", h.ListCmsWorkflowMgmtHandler)
 
 	//-----==-----==DO NOT ADD CODE BELOW THIS LINE------
 	return router, nil
