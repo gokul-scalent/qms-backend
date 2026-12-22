@@ -69,8 +69,14 @@ func (s *MicrosoftServiceImpl) LoginWithMicrosoft(
 		code,
 		oauth2.VerifierOption(verifier),
 	)
-	if err != nil || microsoftToken == nil {
-		log.Error("Microsoft token exchange failed", reqID)
+
+	if err != nil {
+		log.Error("Microsoft token exchange failed: "+err.Error(), reqID)
+		return nil, "", errors.ResponseBadRequestError("Microsoft authentication failed")
+	}
+
+	if microsoftToken == nil {
+		log.Error("Microsoft token exchange returned nil token", reqID)
 		return nil, "", errors.ResponseBadRequestError("Microsoft authentication failed")
 	}
 
