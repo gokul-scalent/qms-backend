@@ -53,7 +53,7 @@ func (h CoreHandlerRegistry) registerRoutes() (*gin.Engine, error) {
 	router := gin.Default()
 	router.Use(h.Options.Middleware.Cors())
 
-	router.GET("/auth/microsoft/callback", h.MicorsoftCallbackHandler) //this is callback handler for microsoft
+	router.GET("/qms-core/auth/microsoft/callback", h.MicorsoftCallbackHandler) //this is callback handler for microsoft
 
 	coreRouter := router.Group("/qms-core")
 
