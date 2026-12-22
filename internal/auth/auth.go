@@ -35,6 +35,7 @@ type CreateSessionRequest struct {
 	CustomerID   int
 	TechnicianID int
 	Role         string
+	Roles        []string `json:"roles"`
 	FirstName    string
 	LastName     string
 	TTL          int

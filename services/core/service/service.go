@@ -14,6 +14,11 @@ type LoginService interface {
 	LogOut(ctx context.Context) errors.Response
 }
 
+type MicrosoftService interface {
+	GenerateLoginLink(ctx context.Context) (string, errors.Response)
+	LoginWithMicrosoft(ctx context.Context, code string, oauthState string) (*entity.User, string, errors.Response)
+}
+
 type HomeService interface {
 	Home(ctx context.Context) errors.Response
 }
