@@ -2,6 +2,7 @@ package microsoftOauth
 
 import (
 	"context"
+	"crypto/rand"
 	"encoding/base64"
 	"encoding/json"
 	"fmt"
@@ -13,7 +14,6 @@ import (
 	"golang.org/x/oauth2"
 )
 
-// MicrosoftOAuthConfig holds config values from config.yaml
 type MicrosoftOAuthConfig struct {
 	ClientID           string `mapstructure:"clientID"`
 	ClientSecret       string `mapstructure:"clientSecret"`
@@ -39,25 +39,6 @@ var MicrosoftEndpoint = oauth2.Endpoint{
 	TokenURL: "https://login.microsoftonline.com/common/oauth2/v2.0/token",
 }
 
-func microsoftAuthCodeURL(config *oauth2.Config, state string, opts ...oauth2.AuthCodeOption) string {
-	authURL := config.AuthCodeURL(state, opts...)
-	queryStart := strings.IndexByte(authURL, '?')
-	if queryStart == -1 {
-		return authURL
-	}
-
-	queryParts := strings.Split(authURL[queryStart+1:], "&")
-	for i, part := range queryParts {
-		key, value, hasValue := strings.Cut(part, "=")
-		if key == "scope" && hasValue {
-			queryParts[i] = key + "=" + strings.ReplaceAll(value, "%20", "+")
-			break
-		}
-	}
-
-	return authURL[:queryStart+1] + strings.Join(queryParts, "&")
-}
-
 type MicrosoftUser struct {
 	ID                string `json:"id"`
 	DisplayName       string `json:"displayName"`
@@ -67,48 +48,76 @@ type MicrosoftUser struct {
 	Surname           string `json:"surname"`
 }
 
-func NewMicrosoftOAuth(AuthConfig *MicrosoftOAuthConfig) (*MicrosoftOAuth, error) {
+func NewMicrosoftOAuth(config *MicrosoftOAuthConfig) (*MicrosoftOAuth, error) {
 	newAuthConfig := oauth2.Config{
-		ClientID:     AuthConfig.ClientID,
-		ClientSecret: AuthConfig.ClientSecret,
-		RedirectURL:  AuthConfig.RedirectURL,
+		ClientID:     config.ClientID,
+		ClientSecret: config.ClientSecret,
+		RedirectURL:  config.RedirectURL,
 		Endpoint:     MicrosoftEndpoint,
 	}
 
 	return &MicrosoftOAuth{
 		AuthConfig:         &newAuthConfig,
-		ProfileScope:       AuthConfig.ProfileScope,
-		UserReadScope:      AuthConfig.UserReadScope,
-		OpenIdScope:        AuthConfig.OpenIdScope,
-		OfflineAccessScope: AuthConfig.OfflineAccessScope,
+		ProfileScope:       config.ProfileScope,
+		UserReadScope:      config.UserReadScope,
+		OpenIdScope:        config.OpenIdScope,
+		OfflineAccessScope: config.OfflineAccessScope,
 	}, nil
 }
 
-func (m *MicrosoftOAuth) GenerateLoginLink(ctx context.Context) string {
+// GenerateLoginLink returns:
+// 1. Microsoft login URL
+// 2. A cookie value containing state and PKCE verifier
+// 3. An error, if generation fails
+func (m *MicrosoftOAuth) GenerateLoginLink(ctx context.Context) (string, string, error) {
 	reqID, _ := qmsContext.GetRequestIDFromContext(ctx)
 	log.Info("core>internal>microsoftOAuth: GenerateLoginLink started", reqID)
 
-	loginScopes := []string{
+	// Generate a cryptographically random state.
+	stateBytes := make([]byte, 32)
+	if _, err := rand.Read(stateBytes); err != nil {
+		return "", "", fmt.Errorf("failed to generate OAuth state: %w", err)
+	}
+	state := base64.RawURLEncoding.EncodeToString(stateBytes)
+
+	// Generate PKCE verifier.
+	verifier := oauth2.GenerateVerifier()
+
+	loginConfig := *m.AuthConfig
+	loginConfig.Scopes = []string{
 		m.OpenIdScope,
 		m.ProfileScope,
 		m.UserReadScope,
 		m.OfflineAccessScope,
 	}
-	loginConfig := *m.AuthConfig
-	loginConfig.Scopes = loginScopes
 
-	b := []byte("auth_type=login")
-	oauthState := base64.URLEncoding.EncodeToString(b)
+	// Bind state and verifier to the same browser cookie.
+	cookieValue := state + "." + verifier
 
-	url := microsoftAuthCodeURL(&loginConfig,
-		oauthState,
+	loginURL := loginConfig.AuthCodeURL(
+		state,
 		oauth2.AccessTypeOffline,
 		oauth2.SetAuthURLParam("prompt", "select_account"),
 		oauth2.SetAuthURLParam("response_mode", "query"),
+		oauth2.S256ChallengeOption(verifier),
 	)
 
+	// Preserve your existing scope formatting.
+	queryStart := strings.IndexByte(loginURL, '?')
+	if queryStart != -1 {
+		queryParts := strings.Split(loginURL[queryStart+1:], "&")
+		for i, part := range queryParts {
+			key, value, hasValue := strings.Cut(part, "=")
+			if key == "scope" && hasValue {
+				queryParts[i] = key + "=" + strings.ReplaceAll(value, "%20", "+")
+				break
+			}
+		}
+		loginURL = loginURL[:queryStart+1] + strings.Join(queryParts, "&")
+	}
+
 	log.Info("core>internal>microsoftOAuth: GenerateLoginLink completed", reqID)
-	return url
+	return loginURL, cookieValue, nil
 }
 
 func (m *MicrosoftOAuth) GetMicrosoftUserInfo(ctx context.Context, accessToken *oauth2.Token) (MicrosoftUser, error) {
@@ -116,7 +125,6 @@ func (m *MicrosoftOAuth) GetMicrosoftUserInfo(ctx context.Context, accessToken *
 	log.Info("core>internal>microsoftOAuth: GetMicrosoftUserInfo started", reqID)
 
 	client := m.AuthConfig.Client(ctx, accessToken)
-
 	result := MicrosoftUser{}
 
 	resp, err := client.Get("https://graph.microsoft.com/v1.0/me")

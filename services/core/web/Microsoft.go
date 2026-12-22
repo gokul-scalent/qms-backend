@@ -1,9 +1,8 @@
 package web
 
 import (
-	"encoding/base64"
 	"net/http"
-	"net/url"
+	"strings"
 
 	"github.com/gin-gonic/gin"
 	"github.com/scalent.io/qms-backend/entity"
@@ -17,12 +16,16 @@ func (h CoreHandlerRegistry) GenerateLoginLinkHandler(c *gin.Context) {
 	reqID, _ := qmsContext.GetRequestIDFromContext(c.Request.Context())
 	log.Info("core>web>Microsoft: GenerateLoginLinkHandler started", reqID)
 
-	loginURL, errResp := h.Options.MicrosoftService.GenerateLoginLink(c.Request.Context())
+	loginURL, pkceCookieValue, errResp := h.Options.MicrosoftService.GenerateLoginLink(c.Request.Context())
 	if errResp != nil {
 		log.Error(errResp.Error(), reqID)
 		httpUtils.ErrorResponse(c, errResp, nil)
 		return
 	}
+
+	// Store state + verifier in a short-lived HttpOnly cookie.
+	c.SetSameSite(http.SameSiteLaxMode)
+	c.SetCookie("microsoft_pkce", pkceCookieValue, 300, "/", "", h.Options.Webconfig.CookieSecure, true)
 
 	httpUtils.DataResponse(c, http.StatusOK, "Microsoft login link generated successfully", loginURL)
 	log.Info("core>web>Microsoft: GenerateLoginLinkHandler completed", reqID)
@@ -34,6 +37,7 @@ func (h CoreHandlerRegistry) MicorsoftCallbackHandler(c *gin.Context) {
 
 	if microsoftError := c.Query("error"); microsoftError != "" {
 		log.Error("Microsoft authentication error: "+microsoftError, reqID)
+		c.SetCookie("microsoft_pkce", "", -1, "/", "", h.Options.Webconfig.CookieSecure, true)
 		h.redirectWithError(c, h.Options.Webconfig.GoogleLoginRedirectLink, "Access_Denied")
 		return
 	}
@@ -42,29 +46,39 @@ func (h CoreHandlerRegistry) MicorsoftCallbackHandler(c *gin.Context) {
 	state := c.Query("state")
 
 	if code == "" || state == "" {
+		c.SetCookie("microsoft_pkce", "", -1, "/", "", h.Options.Webconfig.CookieSecure, true)
 		h.redirectWithError(c, h.Options.Webconfig.GoogleLoginRedirectLink, "Access_Denied")
 		return
 	}
 
-	stateBytes, err := base64.URLEncoding.DecodeString(state)
+	// Read the state and PKCE verifier stored before redirecting to Microsoft.
+	pkceCookie, err := c.Request.Cookie("microsoft_pkce")
 	if err != nil {
 		h.redirectWithError(c, h.Options.Webconfig.GoogleLoginRedirectLink, "Access_Denied")
 		return
 	}
 
-	values, err := url.ParseQuery(string(stateBytes))
-	if err != nil || values.Get("auth_type") != "login" {
+	// Consume the PKCE cookie so it cannot be reused.
+	c.SetCookie("microsoft_pkce", "", -1, "/", "", h.Options.Webconfig.CookieSecure, true)
+
+	expectedState, verifier, found := strings.Cut(pkceCookie.Value, ".")
+	if !found || expectedState == "" || verifier == "" || state != expectedState {
+		log.Error("Microsoft OAuth state validation failed", reqID)
 		h.redirectWithError(c, h.Options.Webconfig.GoogleLoginRedirectLink, "Access_Denied")
 		return
 	}
 
-	h.handleMicrosoftLogin(c, code, string(stateBytes), reqID)
+	h.handleMicrosoftLogin(c, code, verifier, reqID)
 }
 
-func (h CoreHandlerRegistry) handleMicrosoftLogin(c *gin.Context, code string, state string, reqID string) {
+func (h CoreHandlerRegistry) handleMicrosoftLogin(c *gin.Context, code string, verifier string, reqID string) {
 	log.Info("core>web>Microsoft: handleMicrosoftLogin started", reqID)
 
-	user, token, errResp := h.Options.MicrosoftService.LoginWithMicrosoft(c.Request.Context(), code, state)
+	user, token, errResp := h.Options.MicrosoftService.LoginWithMicrosoft(
+		c.Request.Context(),
+		code,
+		verifier,
+	)
 	if errResp != nil {
 		log.Error(errResp.Error(), reqID)
 		h.redirectWithError(c, h.Options.Webconfig.GoogleLoginRedirectLink, "Access_Denied")
@@ -77,11 +91,18 @@ func (h CoreHandlerRegistry) handleMicrosoftLogin(c *gin.Context, code string, s
 		return
 	}
 
-	// Store QMS Redis session token in HttpOnly cookie.
+	// Existing QMS session cookie remains unchanged.
 	c.SetSameSite(http.SameSiteLaxMode)
-	c.SetCookie("token", token, commonConstants.SESSION_TTL*60, "/", "", h.Options.Webconfig.CookieSecure, true)
+	c.SetCookie(
+		"token",
+		token,
+		commonConstants.SESSION_TTL*60,
+		"/",
+		"",
+		h.Options.Webconfig.CookieSecure,
+		true,
+	)
 
-	// Redirect to frontend without exposing token.
 	c.Redirect(http.StatusFound, h.Options.Webconfig.DashboardRedirectLink)
 	log.Info("core>web>Microsoft: handleMicrosoftLogin completed", reqID)
 }

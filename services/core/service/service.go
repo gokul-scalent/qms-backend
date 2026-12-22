@@ -15,8 +15,8 @@ type LoginService interface {
 }
 
 type MicrosoftService interface {
-	GenerateLoginLink(ctx context.Context) (string, errors.Response)
-	LoginWithMicrosoft(ctx context.Context, code string, oauthState string) (*entity.User, string, errors.Response)
+	GenerateLoginLink(ctx context.Context) (string, string, errors.Response)
+	LoginWithMicrosoft(ctx context.Context, code string, verifier string) (*entity.User, string, errors.Response)
 }
 
 type HomeService interface {

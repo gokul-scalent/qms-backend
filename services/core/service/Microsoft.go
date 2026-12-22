@@ -10,6 +10,7 @@ import (
 	qmsContext "github.com/scalent.io/qms-backend/pkg/context"
 	"github.com/scalent.io/qms-backend/pkg/errors"
 	"github.com/scalent.io/qms-backend/pkg/log"
+	"golang.org/x/oauth2"
 )
 
 type MicrosoftServiceImpl struct {
@@ -18,8 +19,13 @@ type MicrosoftServiceImpl struct {
 	Auth           *auth.AuthImpl
 }
 
-func NewMicrosoftServiceImpl(MicrosoftOAuth *microsoauth.MicrosoftOAuth, UserRepo UserRepo, Auth *auth.AuthImpl) (*MicrosoftServiceImpl, error) {
+func NewMicrosoftServiceImpl(
+	MicrosoftOAuth *microsoauth.MicrosoftOAuth,
+	UserRepo UserRepo,
+	Auth *auth.AuthImpl,
+) (*MicrosoftServiceImpl, error) {
 	MicrosoftOAuth.AuthConfig.Endpoint = microsoauth.MicrosoftEndpoint
+
 	return &MicrosoftServiceImpl{
 		MicrosoftOAuth: MicrosoftOAuth,
 		UserRepo:       UserRepo,
@@ -27,17 +33,25 @@ func NewMicrosoftServiceImpl(MicrosoftOAuth *microsoauth.MicrosoftOAuth, UserRep
 	}, nil
 }
 
-func (s *MicrosoftServiceImpl) GenerateLoginLink(ctx context.Context) (string, errors.Response) {
+func (s *MicrosoftServiceImpl) GenerateLoginLink(ctx context.Context) (string, string, errors.Response) {
 	reqID, _ := qmsContext.GetRequestIDFromContext(ctx)
 	log.Info("core>service>Microsoft: GenerateLoginLink started", reqID)
 
-	url := s.MicrosoftOAuth.GenerateLoginLink(ctx)
+	loginURL, cookieValue, err := s.MicrosoftOAuth.GenerateLoginLink(ctx)
+	if err != nil {
+		log.Error("Microsoft login URL generation failed: "+err.Error(), reqID)
+		return "", "", errors.ResponseInternalServerError(errors.INTERNAL_SERVER_ERROR)
+	}
 
 	log.Info("core>service>Microsoft: GenerateLoginLink completed", reqID)
-	return url, nil
+	return loginURL, cookieValue, nil
 }
 
-func (s *MicrosoftServiceImpl) LoginWithMicrosoft(ctx context.Context, code string, oauthState string) (*entity.User, string, errors.Response) {
+func (s *MicrosoftServiceImpl) LoginWithMicrosoft(
+	ctx context.Context,
+	code string,
+	verifier string,
+) (*entity.User, string, errors.Response) {
 	reqID, _ := qmsContext.GetRequestIDFromContext(ctx)
 	log.Info("core>service>microsoft: LoginWithMicrosoft started", reqID)
 
@@ -45,14 +59,21 @@ func (s *MicrosoftServiceImpl) LoginWithMicrosoft(ctx context.Context, code stri
 		return nil, "", errors.ResponseBadRequestError("Microsoft authorization code is missing")
 	}
 
-	// Exchange authorization code for Microsoft access token.
-	microsoftToken, err := s.MicrosoftOAuth.AuthConfig.Exchange(ctx, code)
+	if verifier == "" {
+		return nil, "", errors.ResponseBadRequestError("Microsoft PKCE verifier is missing")
+	}
+
+	// Exchange authorization code using the original PKCE verifier.
+	microsoftToken, err := s.MicrosoftOAuth.AuthConfig.Exchange(
+		ctx,
+		code,
+		oauth2.VerifierOption(verifier),
+	)
 	if err != nil || microsoftToken == nil {
 		log.Error("Microsoft token exchange failed", reqID)
 		return nil, "", errors.ResponseBadRequestError("Microsoft authentication failed")
 	}
 
-	// Get Microsoft user profile.
 	userInfo, err := s.MicrosoftOAuth.GetMicrosoftUserInfo(ctx, microsoftToken)
 	if err != nil {
 		log.Error("Microsoft user info failed: "+err.Error(), reqID)
@@ -68,7 +89,6 @@ func (s *MicrosoftServiceImpl) LoginWithMicrosoft(ctx context.Context, code stri
 		return nil, "", errors.ResponseBadRequestError("Email not found in Microsoft profile")
 	}
 
-	// Check whether the user exists in QMS.
 	isExists, errResp := s.UserRepo.IsEmailExists(ctx, email)
 	if errResp != nil {
 		return nil, "", errResp
@@ -78,7 +98,6 @@ func (s *MicrosoftServiceImpl) LoginWithMicrosoft(ctx context.Context, code stri
 		return nil, "", errors.ResponseNotFoundError("The corresponding user is not found")
 	}
 
-	// Fetch QMS user with all active roles.
 	userEntity, errResp := s.UserRepo.GetUserDetailsForLogin(ctx, email)
 	if errResp != nil {
 		return nil, "", errResp
@@ -88,7 +107,6 @@ func (s *MicrosoftServiceImpl) LoginWithMicrosoft(ctx context.Context, code stri
 		return nil, "", errors.ResponseBadRequestError("No active role assigned to this user")
 	}
 
-	// Collect all active role codes.
 	roleCodes := make([]string, 0, len(userEntity.Role))
 
 	for _, userRole := range userEntity.Role {
@@ -101,7 +119,6 @@ func (s *MicrosoftServiceImpl) LoginWithMicrosoft(ctx context.Context, code stri
 		return nil, "", errors.ResponseBadRequestError("No active role assigned to this user")
 	}
 
-	// First role remains the primary role for Casbin.
 	sessionResponse, errResp := s.Auth.CreateSession(ctx, auth.CreateSessionRequest{
 		UserID:    userEntity.ID,
 		Role:      roleCodes[0],
