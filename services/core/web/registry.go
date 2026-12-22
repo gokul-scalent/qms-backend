@@ -21,6 +21,7 @@ type CoreHandlerRegistryOptions struct {
 	DocumentCategoryMasterService coreService.DocumentCategoryMasterService
 	ManufacturingLineService      coreService.ManufacturingLineService
 	ProductService                coreService.ProductService
+	GaugeMasterService            coreService.GaugeMasterService
 }
 
 type CoreHandlerRegistry struct {
@@ -111,6 +112,15 @@ func (h CoreHandlerRegistry) registerRoutes() (*gin.Engine, error) {
 	productRouter.DELETE("/:id", h.DeleteProductHandler)
 	productRouter.GET("/:id", h.GetProductbyIDHandler)
 	productRouter.GET("/list", h.ListProductHandler)
+
+	// "/dropdown" is registered before "/:uuid" so it is not read as a uuid.
+	gaugeRouter := coreRouter.Group("/api/v1/gauge-registration/gauges")
+	gaugeRouter.POST("/", h.CreateGaugeMasterHandler)
+	gaugeRouter.GET("/", h.ListGaugeMasterHandler)
+	gaugeRouter.GET("/dropdown", h.ListGaugeMasterDropdownHandler)
+	gaugeRouter.GET("/:uuid", h.GetGaugeMasterHandler)
+	gaugeRouter.PUT("/:uuid", h.UpdateGaugeMasterHandler)
+	gaugeRouter.DELETE("/:uuid", h.DeleteGaugeMasterHandler)
 
 	//-----==-----==DO NOT ADD CODE BELOW THIS LINE------
 	return router, nil

@@ -1,0 +1,1004 @@
+{
+  "info": {
+    "name": "Gauge Master",
+    "description": "Gauge Master (Gauge Registration) API under /qms-core/api/v1/gauge-registration/gauges. Gauges are addressed by uuid. Before running, set these environment variables to ids of EXISTING reference rows: plant_id (a plant), bu_id (a business unit that belongs to that plant), dept_id (a department). Without them Create returns 400. The acting user (id 1) must exist in users. Run in order: 01 stores gauge_uuid, 14 deletes it, 15 expects 404. Set auth_token in the environment; it is sent in the `token` header (empty is fine while Access() is disabled).",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "item": [
+    {
+      "name": "01 Create Gauge",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "const json = pm.response.json();",
+              "pm.test('envelope has code, status, message', function () {",
+              "  pm.expect(json).to.have.property('code');",
+              "  pm.expect(json).to.have.property('status');",
+              "  pm.expect(json).to.have.property('message');",
+              "  pm.expect(json.code).to.eql(pm.response.code);",
+              "});",
+              "pm.test('status code is 201', function () { pm.response.to.have.status(201); });",
+              "pm.test('status is SUCCESS', function () { pm.expect(json.status).to.eql('SUCCESS'); });",
+              "const FIELDS = [\"uuid\",\"gaugeId\",\"gaugeDesc\",\"plantId\",\"plantName\",\"buId\",\"buCode\",\"buName\",\"gaugeType\",\"goNogo\",\"gaugeLocation\",\"gaugeStatus\",\"calibrationFrequencyMonths\",\"registrationDate\",\"lastCalibrationDate\",\"nextCalibrationDate\",\"maintenanceRequired\",\"newlyPurchased\",\"createdByName\",\"createdAt\",\"updatedAt\"];",
+              "function checkGauge(g) {",
+              "  FIELDS.forEach(function (f) { pm.expect(g, f).to.have.property(f); });",
+              "  pm.expect(g, 'no numeric id').to.not.have.property('id');",
+              "  pm.expect(g, 'no createdBy id').to.not.have.property('createdBy');",
+              "}",
+              "const g = json.data;",
+              "pm.test('gaugeId generated, format R/<plant>/<BU>/<prefix>/<serial>', function () {",
+              "  pm.expect(g.gaugeId).to.be.a('string').and.match(/^R\\/.+\\/\\d{4,}$/);",
+              "  pm.expect(g.gaugeId.length).to.be.at.most(60);",
+              "});",
+              "pm.test('gauge fields correct', function () {",
+              "  checkGauge(g);",
+              "  pm.expect(g.gaugeDesc).to.eql('Vernier Caliper 0-150mm');",
+              "  pm.expect(g.nextCalibrationDate).to.eql('2027-04-01');",
+              "  pm.expect(g.updatedAt).to.eql(null);",
+              "});",
+              "pm.collectionVariables.set('gauge_uuid', g.uuid);",
+              "pm.environment.set('gauge_uuid', g.uuid);",
+              "pm.collectionVariables.set('gauge_id_value', g.gaugeId);"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "token",
+            "value": "{{auth_token}}",
+            "type": "text"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json",
+            "type": "text"
+          }
+        ],
+        "url": {
+          "raw": "{{base_url}}/qms-core/api/v1/gauge-registration/gauges/",
+          "host": [
+            "{{base_url}}"
+          ],
+          "path": [
+            "qms-core",
+            "api",
+            "v1",
+            "gauge-registration",
+            "gauges",
+            ""
+          ]
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"gaugeDesc\": \"Vernier Caliper 0-150mm\",\n  \"plantId\": {{plant_id}},\n  \"buId\": {{bu_id}},\n  \"gaugeType\": \"VARIABLE\",\n  \"goNogo\": \"NO\",\n  \"gaugeLocation\": \"In-process\",\n  \"make\": \"Mitutoyo\",\n  \"model\": \"530-312\",\n  \"srNo\": \"SN-1001\",\n  \"standards\": \"IS 3651\",\n  \"range\": \"0-150 mm\",\n  \"lc\": \"0.02 mm\",\n  \"deptId\": {{dept_id}},\n  \"paymentConditions\": \"Post Calibration Payment\",\n  \"registrationDate\": \"2026-04-01\",\n  \"gaugeStatus\": \"IN_USE\",\n  \"remark\": \"Registered via Postman\",\n  \"calibrationFrequencyMonths\": 12,\n  \"lastCalibrationDate\": \"2026-04-01\",\n  \"maintenanceRequired\": \"NO\",\n  \"newlyPurchased\": \"YES\",\n  \"purchaseRemark\": \"PO 4500123\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "02 Get Gauge by UUID",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "const json = pm.response.json();",
+              "pm.test('envelope has code, status, message', function () {",
+              "  pm.expect(json).to.have.property('code');",
+              "  pm.expect(json).to.have.property('status');",
+              "  pm.expect(json).to.have.property('message');",
+              "  pm.expect(json.code).to.eql(pm.response.code);",
+              "});",
+              "pm.test('status code is 200', function () { pm.response.to.have.status(200); });",
+              "pm.test('status is SUCCESS', function () { pm.expect(json.status).to.eql('SUCCESS'); });",
+              "const FIELDS = [\"uuid\",\"gaugeId\",\"gaugeDesc\",\"plantId\",\"plantName\",\"buId\",\"buCode\",\"buName\",\"gaugeType\",\"goNogo\",\"gaugeLocation\",\"gaugeStatus\",\"calibrationFrequencyMonths\",\"registrationDate\",\"lastCalibrationDate\",\"nextCalibrationDate\",\"maintenanceRequired\",\"newlyPurchased\",\"createdByName\",\"createdAt\",\"updatedAt\"];",
+              "function checkGauge(g) {",
+              "  FIELDS.forEach(function (f) { pm.expect(g, f).to.have.property(f); });",
+              "  pm.expect(g, 'no numeric id').to.not.have.property('id');",
+              "  pm.expect(g, 'no createdBy id').to.not.have.property('createdBy');",
+              "}",
+              "pm.test('returns the created gauge', function () {",
+              "  checkGauge(json.data);",
+              "  pm.expect(json.data.uuid).to.eql(pm.environment.get('gauge_uuid'));",
+              "  pm.expect(json.data.departmentName).to.be.a('string');",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "token",
+            "value": "{{auth_token}}",
+            "type": "text"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json",
+            "type": "text"
+          }
+        ],
+        "url": {
+          "raw": "{{base_url}}/qms-core/api/v1/gauge-registration/gauges/{{gauge_uuid}}",
+          "host": [
+            "{{base_url}}"
+          ],
+          "path": [
+            "qms-core",
+            "api",
+            "v1",
+            "gauge-registration",
+            "gauges",
+            "{{gauge_uuid}}"
+          ]
+        }
+      }
+    },
+    {
+      "name": "03 Update Gauge",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "const json = pm.response.json();",
+              "pm.test('envelope has code, status, message', function () {",
+              "  pm.expect(json).to.have.property('code');",
+              "  pm.expect(json).to.have.property('status');",
+              "  pm.expect(json).to.have.property('message');",
+              "  pm.expect(json.code).to.eql(pm.response.code);",
+              "});",
+              "pm.test('status code is 200', function () { pm.response.to.have.status(200); });",
+              "pm.test('status is SUCCESS', function () { pm.expect(json.status).to.eql('SUCCESS'); });",
+              "const FIELDS = [\"uuid\",\"gaugeId\",\"gaugeDesc\",\"plantId\",\"plantName\",\"buId\",\"buCode\",\"buName\",\"gaugeType\",\"goNogo\",\"gaugeLocation\",\"gaugeStatus\",\"calibrationFrequencyMonths\",\"registrationDate\",\"lastCalibrationDate\",\"nextCalibrationDate\",\"maintenanceRequired\",\"newlyPurchased\",\"createdByName\",\"createdAt\",\"updatedAt\"];",
+              "function checkGauge(g) {",
+              "  FIELDS.forEach(function (f) { pm.expect(g, f).to.have.property(f); });",
+              "  pm.expect(g, 'no numeric id').to.not.have.property('id');",
+              "  pm.expect(g, 'no createdBy id').to.not.have.property('createdBy');",
+              "}",
+              "pm.test('updated values, gaugeId unchanged, next date recomputed', function () {",
+              "  const g = json.data;",
+              "  checkGauge(g);",
+              "  pm.expect(g.gaugeDesc).to.eql('Vernier Caliper 0-200mm');",
+              "  pm.expect(g.gaugeStatus).to.eql('UNDER_CALIBRATION');",
+              "  pm.expect(g.gaugeId).to.eql(pm.collectionVariables.get('gauge_id_value'));",
+              "  pm.expect(g.nextCalibrationDate).to.eql('2026-11-15');",
+              "  pm.expect(g.updatedAt).to.not.eql(null);",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "PUT",
+        "header": [
+          {
+            "key": "token",
+            "value": "{{auth_token}}",
+            "type": "text"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json",
+            "type": "text"
+          }
+        ],
+        "url": {
+          "raw": "{{base_url}}/qms-core/api/v1/gauge-registration/gauges/{{gauge_uuid}}",
+          "host": [
+            "{{base_url}}"
+          ],
+          "path": [
+            "qms-core",
+            "api",
+            "v1",
+            "gauge-registration",
+            "gauges",
+            "{{gauge_uuid}}"
+          ]
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"gaugeDesc\": \"Vernier Caliper 0-200mm\",\n  \"plantId\": {{plant_id}},\n  \"buId\": {{bu_id}},\n  \"gaugeType\": \"VARIABLE\",\n  \"goNogo\": \"NO\",\n  \"gaugeLocation\": \"In-process\",\n  \"make\": \"Mitutoyo\",\n  \"model\": \"530-312\",\n  \"srNo\": \"SN-1001\",\n  \"standards\": \"IS 3651\",\n  \"range\": \"0-200 mm\",\n  \"lc\": \"0.02 mm\",\n  \"deptId\": {{dept_id}},\n  \"paymentConditions\": \"Post Calibration Payment\",\n  \"registrationDate\": \"2026-04-01\",\n  \"gaugeStatus\": \"UNDER_CALIBRATION\",\n  \"remark\": \"Updated via Postman\",\n  \"calibrationFrequencyMonths\": 6,\n  \"lastCalibrationDate\": \"2026-05-15\",\n  \"maintenanceRequired\": \"NO\",\n  \"newlyPurchased\": \"YES\",\n  \"purchaseRemark\": \"PO 4500123\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "04 List Gauges",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "const json = pm.response.json();",
+              "pm.test('envelope has code, status, message', function () {",
+              "  pm.expect(json).to.have.property('code');",
+              "  pm.expect(json).to.have.property('status');",
+              "  pm.expect(json).to.have.property('message');",
+              "  pm.expect(json.code).to.eql(pm.response.code);",
+              "});",
+              "pm.test('status code is 200', function () { pm.response.to.have.status(200); });",
+              "pm.test('status is SUCCESS', function () { pm.expect(json.status).to.eql('SUCCESS'); });",
+              "const d = json.data;",
+              "pm.test('list shape', function () {",
+              "  pm.expect(d).to.have.property('totalRecords');",
+              "  pm.expect(d).to.have.property('noOfRecordsPerPage', 10);",
+              "  pm.expect(d.gauges).to.be.an('array');",
+              "});",
+              "pm.test('rows have list fields', function () {",
+              "  d.gauges.forEach(function (g) {",
+              "    ['uuid','gaugeId','gaugeDesc','gaugeType','plantName','buName','createdAt','createdByName','gaugeStatus'].forEach(function (f) { pm.expect(g, f).to.have.property(f); });",
+              "  });",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "token",
+            "value": "{{auth_token}}",
+            "type": "text"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json",
+            "type": "text"
+          }
+        ],
+        "url": {
+          "raw": "{{base_url}}/qms-core/api/v1/gauge-registration/gauges/?page=1",
+          "host": [
+            "{{base_url}}"
+          ],
+          "path": [
+            "qms-core",
+            "api",
+            "v1",
+            "gauge-registration",
+            "gauges",
+            ""
+          ],
+          "query": [
+            {
+              "key": "page",
+              "value": "1"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "05 List Gauges - search",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "const json = pm.response.json();",
+              "pm.test('envelope has code, status, message', function () {",
+              "  pm.expect(json).to.have.property('code');",
+              "  pm.expect(json).to.have.property('status');",
+              "  pm.expect(json).to.have.property('message');",
+              "  pm.expect(json.code).to.eql(pm.response.code);",
+              "});",
+              "pm.test('status code is 200', function () { pm.response.to.have.status(200); });",
+              "pm.test('status is SUCCESS', function () { pm.expect(json.status).to.eql('SUCCESS'); });",
+              "const d = json.data;",
+              "pm.test('list shape', function () {",
+              "  pm.expect(d).to.have.property('totalRecords');",
+              "  pm.expect(d).to.have.property('noOfRecordsPerPage', 10);",
+              "  pm.expect(d.gauges).to.be.an('array');",
+              "});",
+              "pm.test('rows have list fields', function () {",
+              "  d.gauges.forEach(function (g) {",
+              "    ['uuid','gaugeId','gaugeDesc','gaugeType','plantName','buName','createdAt','createdByName','gaugeStatus'].forEach(function (f) { pm.expect(g, f).to.have.property(f); });",
+              "  });",
+              "});",
+              "pm.test('search finds the created gauge', function () {",
+              "  pm.expect(json.data.gauges.map(function (g) { return g.uuid; })).to.include(pm.environment.get('gauge_uuid'));",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "token",
+            "value": "{{auth_token}}",
+            "type": "text"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json",
+            "type": "text"
+          }
+        ],
+        "url": {
+          "raw": "{{base_url}}/qms-core/api/v1/gauge-registration/gauges/?page=1&search=Vernier",
+          "host": [
+            "{{base_url}}"
+          ],
+          "path": [
+            "qms-core",
+            "api",
+            "v1",
+            "gauge-registration",
+            "gauges",
+            ""
+          ],
+          "query": [
+            {
+              "key": "page",
+              "value": "1"
+            },
+            {
+              "key": "search",
+              "value": "Vernier"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "06 List Gauges - filtersJSON",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "const json = pm.response.json();",
+              "pm.test('envelope has code, status, message', function () {",
+              "  pm.expect(json).to.have.property('code');",
+              "  pm.expect(json).to.have.property('status');",
+              "  pm.expect(json).to.have.property('message');",
+              "  pm.expect(json.code).to.eql(pm.response.code);",
+              "});",
+              "pm.test('status code is 200', function () { pm.response.to.have.status(200); });",
+              "pm.test('status is SUCCESS', function () { pm.expect(json.status).to.eql('SUCCESS'); });",
+              "const d = json.data;",
+              "pm.test('list shape', function () {",
+              "  pm.expect(d).to.have.property('totalRecords');",
+              "  pm.expect(d).to.have.property('noOfRecordsPerPage', 10);",
+              "  pm.expect(d.gauges).to.be.an('array');",
+              "});",
+              "pm.test('rows have list fields', function () {",
+              "  d.gauges.forEach(function (g) {",
+              "    ['uuid','gaugeId','gaugeDesc','gaugeType','plantName','buName','createdAt','createdByName','gaugeStatus'].forEach(function (f) { pm.expect(g, f).to.have.property(f); });",
+              "  });",
+              "});",
+              "pm.test('all rows match filter', function () {",
+              "  json.data.gauges.forEach(function (g) { pm.expect(g.gaugeStatus).to.eql('UNDER_CALIBRATION'); pm.expect(g.gaugeType).to.eql('VARIABLE'); });",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "token",
+            "value": "{{auth_token}}",
+            "type": "text"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json",
+            "type": "text"
+          }
+        ],
+        "url": {
+          "raw": "{{base_url}}/qms-core/api/v1/gauge-registration/gauges/?page=1&filtersJSON=[{\"field\":\"GaugeStatus\",\"condition\":\"eq\",\"filterValues\":[\"UNDER_CALIBRATION\"]},{\"field\":\"GaugeType\",\"condition\":\"eq\",\"filterValues\":[\"VARIABLE\"]}]",
+          "host": [
+            "{{base_url}}"
+          ],
+          "path": [
+            "qms-core",
+            "api",
+            "v1",
+            "gauge-registration",
+            "gauges",
+            ""
+          ],
+          "query": [
+            {
+              "key": "page",
+              "value": "1"
+            },
+            {
+              "key": "filtersJSON",
+              "value": "[{\"field\":\"GaugeStatus\",\"condition\":\"eq\",\"filterValues\":[\"UNDER_CALIBRATION\"]},{\"field\":\"GaugeType\",\"condition\":\"eq\",\"filterValues\":[\"VARIABLE\"]}]"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "07 List Gauges - sortOptionJSON",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "const json = pm.response.json();",
+              "pm.test('envelope has code, status, message', function () {",
+              "  pm.expect(json).to.have.property('code');",
+              "  pm.expect(json).to.have.property('status');",
+              "  pm.expect(json).to.have.property('message');",
+              "  pm.expect(json.code).to.eql(pm.response.code);",
+              "});",
+              "pm.test('status code is 200', function () { pm.response.to.have.status(200); });",
+              "pm.test('status is SUCCESS', function () { pm.expect(json.status).to.eql('SUCCESS'); });",
+              "const d = json.data;",
+              "pm.test('list shape', function () {",
+              "  pm.expect(d).to.have.property('totalRecords');",
+              "  pm.expect(d).to.have.property('noOfRecordsPerPage', 10);",
+              "  pm.expect(d.gauges).to.be.an('array');",
+              "});",
+              "pm.test('rows have list fields', function () {",
+              "  d.gauges.forEach(function (g) {",
+              "    ['uuid','gaugeId','gaugeDesc','gaugeType','plantName','buName','createdAt','createdByName','gaugeStatus'].forEach(function (f) { pm.expect(g, f).to.have.property(f); });",
+              "  });",
+              "});",
+              "pm.test('sorted by gaugeId ascending', function () {",
+              "  const ids = json.data.gauges.map(function (g) { return g.gaugeId; });",
+              "  pm.expect(ids).to.eql(ids.slice().sort());",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "token",
+            "value": "{{auth_token}}",
+            "type": "text"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json",
+            "type": "text"
+          }
+        ],
+        "url": {
+          "raw": "{{base_url}}/qms-core/api/v1/gauge-registration/gauges/?page=1&sortOptionJSON={\"sortBy\":\"GaugeID\",\"sortType\":\"asc\"}",
+          "host": [
+            "{{base_url}}"
+          ],
+          "path": [
+            "qms-core",
+            "api",
+            "v1",
+            "gauge-registration",
+            "gauges",
+            ""
+          ],
+          "query": [
+            {
+              "key": "page",
+              "value": "1"
+            },
+            {
+              "key": "sortOptionJSON",
+              "value": "{\"sortBy\":\"GaugeID\",\"sortType\":\"asc\"}"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "08 List Gauges - pagination page 2",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "const json = pm.response.json();",
+              "pm.test('envelope has code, status, message', function () {",
+              "  pm.expect(json).to.have.property('code');",
+              "  pm.expect(json).to.have.property('status');",
+              "  pm.expect(json).to.have.property('message');",
+              "  pm.expect(json.code).to.eql(pm.response.code);",
+              "});",
+              "pm.test('status code is 200', function () { pm.response.to.have.status(200); });",
+              "pm.test('status is SUCCESS', function () { pm.expect(json.status).to.eql('SUCCESS'); });",
+              "const d = json.data;",
+              "pm.test('list shape', function () {",
+              "  pm.expect(d).to.have.property('totalRecords');",
+              "  pm.expect(d).to.have.property('noOfRecordsPerPage', 10);",
+              "  pm.expect(d.gauges).to.be.an('array');",
+              "});",
+              "pm.test('rows have list fields', function () {",
+              "  d.gauges.forEach(function (g) {",
+              "    ['uuid','gaugeId','gaugeDesc','gaugeType','plantName','buName','createdAt','createdByName','gaugeStatus'].forEach(function (f) { pm.expect(g, f).to.have.property(f); });",
+              "  });",
+              "});",
+              "pm.test('page size not exceeded', function () { pm.expect(json.data.gauges.length).to.be.at.most(10); });"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "token",
+            "value": "{{auth_token}}",
+            "type": "text"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json",
+            "type": "text"
+          }
+        ],
+        "url": {
+          "raw": "{{base_url}}/qms-core/api/v1/gauge-registration/gauges/?page=2",
+          "host": [
+            "{{base_url}}"
+          ],
+          "path": [
+            "qms-core",
+            "api",
+            "v1",
+            "gauge-registration",
+            "gauges",
+            ""
+          ],
+          "query": [
+            {
+              "key": "page",
+              "value": "2"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "09 Gauge Dropdown",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "const json = pm.response.json();",
+              "pm.test('envelope has code, status, message', function () {",
+              "  pm.expect(json).to.have.property('code');",
+              "  pm.expect(json).to.have.property('status');",
+              "  pm.expect(json).to.have.property('message');",
+              "  pm.expect(json.code).to.eql(pm.response.code);",
+              "});",
+              "pm.test('status code is 200', function () { pm.response.to.have.status(200); });",
+              "pm.test('status is SUCCESS', function () { pm.expect(json.status).to.eql('SUCCESS'); });",
+              "const d = json.data;",
+              "pm.test('dropdown is an array of 4-key objects', function () {",
+              "  pm.expect(d).to.be.an('array');",
+              "  d.forEach(function (g) { pm.expect(Object.keys(g).sort()).to.eql(['gaugeDesc','gaugeId','id','uuid']); });",
+              "});",
+              "pm.test('contains created gauge', function () {",
+              "  pm.expect(json.data.map(function (g) { return g.uuid; })).to.include(pm.environment.get('gauge_uuid'));",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "token",
+            "value": "{{auth_token}}",
+            "type": "text"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json",
+            "type": "text"
+          }
+        ],
+        "url": {
+          "raw": "{{base_url}}/qms-core/api/v1/gauge-registration/gauges/dropdown",
+          "host": [
+            "{{base_url}}"
+          ],
+          "path": [
+            "qms-core",
+            "api",
+            "v1",
+            "gauge-registration",
+            "gauges",
+            "dropdown"
+          ]
+        }
+      }
+    },
+    {
+      "name": "10 Gauge Dropdown - filters",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "const json = pm.response.json();",
+              "pm.test('envelope has code, status, message', function () {",
+              "  pm.expect(json).to.have.property('code');",
+              "  pm.expect(json).to.have.property('status');",
+              "  pm.expect(json).to.have.property('message');",
+              "  pm.expect(json.code).to.eql(pm.response.code);",
+              "});",
+              "pm.test('status code is 200', function () { pm.response.to.have.status(200); });",
+              "pm.test('status is SUCCESS', function () { pm.expect(json.status).to.eql('SUCCESS'); });",
+              "const d = json.data;",
+              "pm.test('dropdown is an array of 4-key objects', function () {",
+              "  pm.expect(d).to.be.an('array');",
+              "  d.forEach(function (g) { pm.expect(Object.keys(g).sort()).to.eql(['gaugeDesc','gaugeId','id','uuid']); });",
+              "});",
+              "pm.test('contains created gauge', function () {",
+              "  pm.expect(json.data.map(function (g) { return g.uuid; })).to.include(pm.environment.get('gauge_uuid'));",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "token",
+            "value": "{{auth_token}}",
+            "type": "text"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json",
+            "type": "text"
+          }
+        ],
+        "url": {
+          "raw": "{{base_url}}/qms-core/api/v1/gauge-registration/gauges/dropdown?plantId={{plant_id}}&buId={{bu_id}}&gaugeStatus=UNDER_CALIBRATION&q=Vernier",
+          "host": [
+            "{{base_url}}"
+          ],
+          "path": [
+            "qms-core",
+            "api",
+            "v1",
+            "gauge-registration",
+            "gauges",
+            "dropdown"
+          ],
+          "query": [
+            {
+              "key": "plantId",
+              "value": "{{plant_id}}"
+            },
+            {
+              "key": "buId",
+              "value": "{{bu_id}}"
+            },
+            {
+              "key": "gaugeStatus",
+              "value": "UNDER_CALIBRATION"
+            },
+            {
+              "key": "q",
+              "value": "Vernier"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "11 Create Gauge - missing fields (400)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "const json = pm.response.json();",
+              "pm.test('envelope has code, status, message', function () {",
+              "  pm.expect(json).to.have.property('code');",
+              "  pm.expect(json).to.have.property('status');",
+              "  pm.expect(json).to.have.property('message');",
+              "  pm.expect(json.code).to.eql(pm.response.code);",
+              "});",
+              "pm.test('status code is 400', function () { pm.response.to.have.status(400); });",
+              "pm.test('status is FAILED', function () { pm.expect(json.status).to.eql('FAILED'); });",
+              "pm.test('no SQL or driver text', function () { pm.expect(pm.response.text()).to.not.match(/sql|mysql|syntax|driver/i); });",
+              "pm.test('message lists field errors', function () {",
+              "  pm.expect(json.message).to.be.an('array').that.is.not.empty;",
+              "  json.message.forEach(function (m) { pm.expect(m).to.have.property('Field'); pm.expect(m).to.have.property('Msg'); });",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "token",
+            "value": "{{auth_token}}",
+            "type": "text"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json",
+            "type": "text"
+          }
+        ],
+        "url": {
+          "raw": "{{base_url}}/qms-core/api/v1/gauge-registration/gauges/",
+          "host": [
+            "{{base_url}}"
+          ],
+          "path": [
+            "qms-core",
+            "api",
+            "v1",
+            "gauge-registration",
+            "gauges",
+            ""
+          ]
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"gaugeDesc\": \"\",\n  \"plantId\": 0\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "12 Get Gauge - invalid uuid (400)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "const json = pm.response.json();",
+              "pm.test('envelope has code, status, message', function () {",
+              "  pm.expect(json).to.have.property('code');",
+              "  pm.expect(json).to.have.property('status');",
+              "  pm.expect(json).to.have.property('message');",
+              "  pm.expect(json.code).to.eql(pm.response.code);",
+              "});",
+              "pm.test('status code is 400', function () { pm.response.to.have.status(400); });",
+              "pm.test('status is FAILED', function () { pm.expect(json.status).to.eql('FAILED'); });",
+              "pm.test('no SQL or driver text', function () { pm.expect(pm.response.text()).to.not.match(/sql|mysql|syntax|driver/i); });"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "token",
+            "value": "{{auth_token}}",
+            "type": "text"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json",
+            "type": "text"
+          }
+        ],
+        "url": {
+          "raw": "{{base_url}}/qms-core/api/v1/gauge-registration/gauges/not-a-uuid",
+          "host": [
+            "{{base_url}}"
+          ],
+          "path": [
+            "qms-core",
+            "api",
+            "v1",
+            "gauge-registration",
+            "gauges",
+            "not-a-uuid"
+          ]
+        }
+      }
+    },
+    {
+      "name": "13 Gauge Dropdown - invalid plantId (400)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "const json = pm.response.json();",
+              "pm.test('envelope has code, status, message', function () {",
+              "  pm.expect(json).to.have.property('code');",
+              "  pm.expect(json).to.have.property('status');",
+              "  pm.expect(json).to.have.property('message');",
+              "  pm.expect(json.code).to.eql(pm.response.code);",
+              "});",
+              "pm.test('status code is 400', function () { pm.response.to.have.status(400); });",
+              "pm.test('status is FAILED', function () { pm.expect(json.status).to.eql('FAILED'); });",
+              "pm.test('no SQL or driver text', function () { pm.expect(pm.response.text()).to.not.match(/sql|mysql|syntax|driver/i); });"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "token",
+            "value": "{{auth_token}}",
+            "type": "text"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json",
+            "type": "text"
+          }
+        ],
+        "url": {
+          "raw": "{{base_url}}/qms-core/api/v1/gauge-registration/gauges/dropdown?plantId=abc",
+          "host": [
+            "{{base_url}}"
+          ],
+          "path": [
+            "qms-core",
+            "api",
+            "v1",
+            "gauge-registration",
+            "gauges",
+            "dropdown"
+          ],
+          "query": [
+            {
+              "key": "plantId",
+              "value": "abc"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "14 Delete Gauge",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "const json = pm.response.json();",
+              "pm.test('envelope has code, status, message', function () {",
+              "  pm.expect(json).to.have.property('code');",
+              "  pm.expect(json).to.have.property('status');",
+              "  pm.expect(json).to.have.property('message');",
+              "  pm.expect(json.code).to.eql(pm.response.code);",
+              "});",
+              "pm.test('status code is 200', function () { pm.response.to.have.status(200); });",
+              "pm.test('status is SUCCESS', function () { pm.expect(json.status).to.eql('SUCCESS'); });",
+              "pm.test('data is null', function () { pm.expect(json.data == null).to.be.true; });"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "DELETE",
+        "header": [
+          {
+            "key": "token",
+            "value": "{{auth_token}}",
+            "type": "text"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json",
+            "type": "text"
+          }
+        ],
+        "url": {
+          "raw": "{{base_url}}/qms-core/api/v1/gauge-registration/gauges/{{gauge_uuid}}",
+          "host": [
+            "{{base_url}}"
+          ],
+          "path": [
+            "qms-core",
+            "api",
+            "v1",
+            "gauge-registration",
+            "gauges",
+            "{{gauge_uuid}}"
+          ]
+        }
+      }
+    },
+    {
+      "name": "15 Get Gauge after delete (404)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "const json = pm.response.json();",
+              "pm.test('envelope has code, status, message', function () {",
+              "  pm.expect(json).to.have.property('code');",
+              "  pm.expect(json).to.have.property('status');",
+              "  pm.expect(json).to.have.property('message');",
+              "  pm.expect(json.code).to.eql(pm.response.code);",
+              "});",
+              "pm.test('status code is 404', function () { pm.response.to.have.status(404); });",
+              "pm.test('status is FAILED', function () { pm.expect(json.status).to.eql('FAILED'); });",
+              "pm.test('no SQL or driver text', function () { pm.expect(pm.response.text()).to.not.match(/sql|mysql|syntax|driver/i); });"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "token",
+            "value": "{{auth_token}}",
+            "type": "text"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json",
+            "type": "text"
+          }
+        ],
+        "url": {
+          "raw": "{{base_url}}/qms-core/api/v1/gauge-registration/gauges/{{gauge_uuid}}",
+          "host": [
+            "{{base_url}}"
+          ],
+          "path": [
+            "qms-core",
+            "api",
+            "v1",
+            "gauge-registration",
+            "gauges",
+            "{{gauge_uuid}}"
+          ]
+        }
+      }
+    }
+  ]
+}

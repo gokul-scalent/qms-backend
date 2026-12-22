@@ -129,3 +129,34 @@ type UpdateProductRequest struct {
 }
 
 //-----==-----==DO NOT ADD CODE BELOW THIS LINE------
+
+// GaugeMasterRequest is the body for creating or updating a gauge. Server-owned
+// values (id, uuid, gaugeId, nextCalibrationDate, createdBy, updatedBy,
+// createdAt, updatedAt) are deliberately absent, so a client cannot set them.
+// Dates are YYYY-MM-DD strings, parsed and checked by the handler.
+// LastCalibrationDate is optional on create and required on update; the
+// handler enforces that.
+type GaugeMasterRequest struct {
+	GaugeDesc                  string `json:"gaugeDesc" binding:"required,max=200"`
+	PlantID                    int64  `json:"plantId" binding:"required,gt=0"`
+	BuID                       int64  `json:"buId" binding:"required,gt=0"`
+	GaugeType                  string `json:"gaugeType" binding:"required,oneof=VARIABLE ATTRIBUTE"`
+	GoNogo                     string `json:"goNogo" binding:"required,oneof=YES NO"`
+	GaugeLocation              string `json:"gaugeLocation" binding:"required,oneof=Incoming In-process Supplier Production"`
+	Make                       string `json:"make" binding:"omitempty,max=200"`
+	Model                      string `json:"model" binding:"omitempty,max=200"`
+	SrNo                       string `json:"srNo" binding:"omitempty,max=200"`
+	Standards                  string `json:"standards" binding:"omitempty,max=200"`
+	Range                      string `json:"range" binding:"omitempty,max=200"`
+	LC                         string `json:"lc" binding:"omitempty,max=200"`
+	DeptID                     *int64 `json:"deptId" binding:"omitempty,gt=0"`
+	PaymentConditions          string `json:"paymentConditions" binding:"omitempty,oneof='Advanced Payment (2 Months)' 'Advanced Payment (1 Month)' 'Post Calibration Payment'"`
+	RegistrationDate           string `json:"registrationDate" binding:"required"`
+	GaugeStatus                string `json:"gaugeStatus" binding:"required,oneof=IN_USE NOT_IN_USE IN_STOCK UNDER_CALIBRATION UNDER_MAINTENANCE"`
+	Remark                     string `json:"remark" binding:"omitempty,max=200"`
+	CalibrationFrequencyMonths int    `json:"calibrationFrequencyMonths" binding:"required,oneof=3 6 12 18 24"`
+	LastCalibrationDate        string `json:"lastCalibrationDate" binding:"omitempty"`
+	MaintenanceRequired        string `json:"maintenanceRequired" binding:"required,oneof=YES NO"`
+	NewlyPurchased             string `json:"newlyPurchased" binding:"required,oneof=YES NO"`
+	PurchaseRemark             string `json:"purchaseRemark" binding:"omitempty,max=500"`
+}

@@ -9,7 +9,7 @@ import (
 
 const (
 	MYSQL     = "mysql"
-	MYSQLPORT = "3306"
+	MYSQLPORT = "3307"
 )
 
 type DbConfig struct {

@@ -133,3 +133,72 @@ func ProductEntityToProductAPIModelResponse(e entity.Product) coreAPIModel.Produ
 }
 
 //-----==-----==DO NOT ADD CODE BELOW THIS LINE------
+
+// GaugeMasterEntityToGaugeMasterAPIModelResponse maps a gauge to its response. Dates are
+// YYYY-MM-DD; a missing last calibration date is an empty string. Internal and
+// user ids are not copied.
+func GaugeMasterEntityToGaugeMasterAPIModelResponse(e entity.GaugeMaster) coreAPIModel.GaugeMasterResponse {
+	lastCalibration := ""
+	if e.LastCalibrationDate != nil {
+		lastCalibration = e.LastCalibrationDate.Format(GaugeDateLayout)
+	}
+	return coreAPIModel.GaugeMasterResponse{
+		UUID:                       e.UUID,
+		GaugeID:                    e.GaugeID,
+		GaugeDesc:                  e.GaugeDesc,
+		PlantID:                    e.PlantID,
+		PlantName:                  e.PlantName,
+		BuID:                       e.BuID,
+		BuCode:                     e.BuCode,
+		BuName:                     e.BuName,
+		GaugeType:                  e.GaugeType,
+		GoNogo:                     e.GoNogo,
+		GaugeLocation:              e.GaugeLocation,
+		Make:                       e.Make,
+		Model:                      e.Model,
+		SrNo:                       e.SrNo,
+		Standards:                  e.Standards,
+		Range:                      e.Range,
+		LC:                         e.LC,
+		DeptID:                     e.DeptID,
+		DepartmentName:             e.DepartmentName,
+		PaymentConditions:          e.PaymentConditions,
+		RegistrationDate:           e.RegistrationDate.Format(GaugeDateLayout),
+		GaugeStatus:                e.GaugeStatus,
+		Remark:                     e.Remark,
+		CalibrationFrequencyMonths: e.CalibrationFrequencyMonths,
+		LastCalibrationDate:        lastCalibration,
+		NextCalibrationDate:        e.NextCalibrationDate.Format(GaugeDateLayout),
+		MaintenanceRequired:        e.MaintenanceRequired,
+		NewlyPurchased:             e.NewlyPurchased,
+		PurchaseRemark:             e.PurchaseRemark,
+		CreatedByName:              e.CreatedByName,
+		UpdatedByName:              e.UpdatedByName,
+		CreatedAt:                  e.CreatedAt,
+		UpdatedAt:                  e.UpdatedAt,
+	}
+}
+
+// GaugeMasterListItemEntityToGaugeMasterListItemAPIModel maps one list row.
+func GaugeMasterListItemEntityToGaugeMasterListItemAPIModel(e entity.GaugeMasterListItem) coreAPIModel.GaugeMasterListItem {
+	return coreAPIModel.GaugeMasterListItem{
+		UUID:          e.UUID,
+		GaugeID:       e.GaugeID,
+		GaugeDesc:     e.GaugeDesc,
+		GaugeType:     e.GaugeType,
+		PlantName:     e.PlantName,
+		BuName:        e.BuName,
+		CreatedAt:     e.CreatedAt,
+		CreatedByName: e.CreatedByName,
+		GaugeStatus:   e.GaugeStatus,
+	}
+}
+
+// GaugeMasterDropdownItemsEntityToAPIModel maps dropdown entries. The result is never nil, so JSON is [] when empty.
+func GaugeMasterDropdownItemsEntityToAPIModel(items []entity.GaugeMasterDropdownItem) []coreAPIModel.GaugeMasterDropdownItem {
+	out := make([]coreAPIModel.GaugeMasterDropdownItem, 0, len(items))
+	for _, it := range items {
+		out = append(out, coreAPIModel.GaugeMasterDropdownItem{ID: it.ID, UUID: it.UUID, GaugeDesc: it.GaugeDesc, GaugeID: it.GaugeID})
+	}
+	return out
+}

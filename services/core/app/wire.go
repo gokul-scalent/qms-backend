@@ -85,6 +85,14 @@ var CoreModuleSet = wire.NewSet(
 	service.NewProductServiceImpl,
 	wire.Bind(new(service.ProductService), new(*service.ProductServiceImpl)),
 
+	repo.NewGaugeMasterRepoImpl,
+	wire.Bind(new(service.GaugeMasterRepo), new(*repo.GaugeMasterRepoImpl)),
+
+	NewGaugeMasterReferenceCheckers,
+
+	service.NewGaugeMasterServiceImpl,
+	wire.Bind(new(service.GaugeMasterService), new(*service.GaugeMasterServiceImpl)),
+
 // -----==-----==DO NOT ADD CODE BELOW THIS LINE------
 )
 

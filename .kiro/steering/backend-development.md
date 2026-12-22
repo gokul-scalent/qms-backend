@@ -158,7 +158,7 @@ services/core/       app (main, config, wire), web, service, repo
 **Current state**: The Makefile targets `migrate`, `migrateup`, `migratedown` expect `deployments/migrations/{up,down}` and `deployments/scripts/migration.sh`. None of these exist, so the real schema is not version-controlled. The `migrateup` target hardcodes `root:password@…/qms_db`.
 
 **Rules**
-- Every schema change ships with versioned migration scripts, `golang-migrate` style: `deployments/migrations/up/NNNNNN_<name>.up.sql` and a matching `down/NNNNNN_<name>.down.sql`. Number sequentially; never edit a migration that has been applied.
+- Every schema change ships with versioned migration scripts, `golang-migrate` style: `deployments/migrations/up/YYYYMMDDHHMMSS_<name>.up.sql` and a matching `down/YYYYMMDDHHMMSS_<name>.down.sql` (UTC timestamp prefix, same value for the pair, for example `20260427103000_create_gauge_master`; existing `000001` and `000002` keep their names); never edit a migration that has been applied.
 - Creating the `deployments/` tree is itself a decision: confirm with the user first.
 - Migrations must be backward compatible with the running code: add columns as nullable or with defaults; add indexes; backfill in a separate step. For renames or drops use expand → migrate → contract across releases, and evaluate API and code impact first.
 - Never rename or remove an existing table or column without a compatibility review that lists every query and model using it.

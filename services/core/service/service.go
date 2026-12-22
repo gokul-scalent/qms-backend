@@ -103,4 +103,21 @@ type ProductService interface {
 	ListProduct(ctx context.Context, filter *filters.ListFilter) (int, []entity.Product, errors.Response)
 }
 
+// GaugeMasterService holds the GaugeMaster Master business rules. The public identifier is the uuid string.
+type GaugeMasterService interface {
+	CreateGaugeMaster(ctx context.Context, gauge entity.GaugeMaster) (entity.GaugeMaster, errors.Response)
+	GetGaugeMasterByUUID(ctx context.Context, uuid string) (entity.GaugeMaster, errors.Response)
+	ListGaugeMasters(ctx context.Context, filter *filters.ListFilter) (int, []entity.GaugeMasterListItem, errors.Response)
+	ListGaugeMasterDropdown(ctx context.Context, q entity.GaugeMasterDropdownQuery) ([]entity.GaugeMasterDropdownItem, errors.Response)
+	UpdateGaugeMaster(ctx context.Context, uuid string, gauge entity.GaugeMaster) (entity.GaugeMaster, errors.Response)
+	DeleteGaugeMaster(ctx context.Context, uuid string) errors.Response
+}
+
+// GaugeMasterReferenceChecker is the plug-in point for the gauge delete rule. Calibration,
+// Maintenance and Requisition each provide one and register it in wire.go.
+type GaugeMasterReferenceChecker interface {
+	// IsGaugeMasterReferenced reports whether an open record of the module uses the gauge.
+	IsGaugeMasterReferenced(ctx context.Context, gaugeID int64) (bool, errors.Response)
+}
+
 //-----==-----==DO NOT ADD CODE BELOW THIS LINE------

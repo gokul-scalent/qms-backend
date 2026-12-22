@@ -81,7 +81,7 @@ if err := tx.Commit(); err != nil { /* log, 500 */ }
 
 ## Migrations and schema changes
 - Current state: the Makefile targets (`migrate`, `migrateup`, `migratedown`) expect `deployments/migrations/{up,down}` and `deployments/scripts/migration.sh`. None exist, so the schema is not version-controlled. `migrateup` hardcodes `root:password@…/qms_db`.
-- Every schema change ships with a pair of versioned scripts: `deployments/migrations/up/NNNNNN_<name>.up.sql` and `deployments/migrations/down/NNNNNN_<name>.down.sql` (golang-migrate style, sequential numbers). Never edit a migration that has been applied.
+- Every schema change ships with a pair of versioned scripts: `deployments/migrations/up/YYYYMMDDHHMMSS_<name>.up.sql` and `deployments/migrations/down/YYYYMMDDHHMMSS_<name>.down.sql` (golang-migrate style, UTC timestamp prefix, for example `20260427103000_create_gauge_master.up.sql`; the up and down files of a pair share the same timestamp). Existing `000001` and `000002` files keep their names; new files use the timestamp prefix, which sorts after them. Never edit a migration that has been applied.
 - Creating the `deployments/` tree is a decision: confirm with the user first. Also ask whether the existing schema should be captured as a baseline migration, and request a schema dump instead of guessing columns.
 - Backward compatibility: add columns as nullable or with defaults; backfill in a separate step. Renames and drops use expand → migrate → contract across releases, after listing every query, model and API that uses the column.
 - Never rename or remove a table or column without a compatibility review.

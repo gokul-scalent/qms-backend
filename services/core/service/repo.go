@@ -124,4 +124,19 @@ type ProductRepo interface {
 	GetProductDetails(ctx context.Context, selectColumns []string, table string, whereColumn []string, args []interface{}) (*entity.Product, errors.Response)
 }
 
+type GaugeMasterRepo interface {
+	// CreateGaugeMaster inserts the gauge and consumes the next serial for its stem in one transaction.
+	// The repo builds gauge_id from gauge.IDStem and the serial. Returns the gauge uuid.
+	CreateGaugeMaster(ctx context.Context, gauge entity.GaugeMaster) (string, errors.Response)
+	GetGaugeMasterByUUID(ctx context.Context, uuid string) (entity.GaugeMaster, errors.Response)
+	ListGaugeMasters(ctx context.Context, filter *filters.ListFilter) (int, []entity.GaugeMasterListItem, errors.Response)
+	ListGaugeMasterDropdown(ctx context.Context, q entity.GaugeMasterDropdownQuery) ([]entity.GaugeMasterDropdownItem, errors.Response)
+	UpdateGaugeMaster(ctx context.Context, uuid string, gauge entity.GaugeMaster) errors.Response
+	DeleteGaugeMaster(ctx context.Context, uuid string, userID int64) errors.Response
+	// Reference data for validation and the GaugeMaster ID stem.
+	GetPlantNameByID(ctx context.Context, plantID int64) (string, errors.Response)
+	GetBusinessUnitForGaugeMaster(ctx context.Context, buID int64) (code string, plantID int64, errResp errors.Response)
+	DepartmentExists(ctx context.Context, deptID int64) (bool, errors.Response)
+}
+
 //-----==-----==DO NOT ADD CODE BELOW THIS LINE------

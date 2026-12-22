@@ -1,7 +1,9 @@
 package converter
 
 import (
+	"fmt"
 	"strings"
+	"time"
 
 	"github.com/scalent.io/qms-backend/apimodel"
 	coreAPIModel "github.com/scalent.io/qms-backend/apimodel/core"
@@ -249,3 +251,49 @@ func UpdateProductAPIRequestToProductEntity(request *coreAPIModel.UpdateProductR
 }
 
 //-----==-----==DO NOT ADD CODE BELOW THIS LINE------
+
+// GaugeDateLayout is the YYYY-MM-DD layout used for gauge dates in the API.
+const GaugeDateLayout = "2006-01-02"
+
+// GaugeMasterAPIToGaugeMasterEntity converts a gauge request to an entity. Strings are
+// trimmed and dates parsed as YYYY-MM-DD (UTC). A bad date returns an error
+// naming the field. An empty lastCalibrationDate gives nil. Server-owned
+// fields (ID, UUID, GaugeID, ActorID) are left unset.
+func GaugeMasterAPIToGaugeMasterEntity(request *coreAPIModel.GaugeMasterRequest) (entity.GaugeMaster, error) {
+	registrationDate, err := time.Parse(GaugeDateLayout, strings.TrimSpace(request.RegistrationDate))
+	if err != nil {
+		return entity.GaugeMaster{}, fmt.Errorf("invalid registrationDate")
+	}
+	var lastCalibrationDate *time.Time
+	if v := strings.TrimSpace(request.LastCalibrationDate); v != "" {
+		parsed, err := time.Parse(GaugeDateLayout, v)
+		if err != nil {
+			return entity.GaugeMaster{}, fmt.Errorf("invalid lastCalibrationDate")
+		}
+		lastCalibrationDate = &parsed
+	}
+	return entity.GaugeMaster{
+		GaugeDesc:                  strings.TrimSpace(request.GaugeDesc),
+		PlantID:                    request.PlantID,
+		BuID:                       request.BuID,
+		GaugeType:                  request.GaugeType,
+		GoNogo:                     request.GoNogo,
+		GaugeLocation:              request.GaugeLocation,
+		Make:                       strings.TrimSpace(request.Make),
+		Model:                      strings.TrimSpace(request.Model),
+		SrNo:                       strings.TrimSpace(request.SrNo),
+		Standards:                  strings.TrimSpace(request.Standards),
+		Range:                      strings.TrimSpace(request.Range),
+		LC:                         strings.TrimSpace(request.LC),
+		DeptID:                     request.DeptID,
+		PaymentConditions:          request.PaymentConditions,
+		RegistrationDate:           registrationDate,
+		GaugeStatus:                request.GaugeStatus,
+		Remark:                     strings.TrimSpace(request.Remark),
+		CalibrationFrequencyMonths: request.CalibrationFrequencyMonths,
+		LastCalibrationDate:        lastCalibrationDate,
+		MaintenanceRequired:        request.MaintenanceRequired,
+		NewlyPurchased:             request.NewlyPurchased,
+		PurchaseRemark:             strings.TrimSpace(request.PurchaseRemark),
+	}, nil
+}

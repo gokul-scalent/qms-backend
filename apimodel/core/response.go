@@ -155,3 +155,71 @@ type ProductListResponse struct {
 }
 
 //-----==-----==DO NOT ADD CODE BELOW THIS LINE------
+
+// GaugeMasterResponse is the API representation of one gauge. Plant and business
+// unit numeric ids are included because the form needs them to pre-fill the
+// dependent dropdowns. The gauge's own id and user ids are never exposed.
+// UpdatedAt is null until the gauge is updated.
+type GaugeMasterResponse struct {
+	UUID                       string     `json:"uuid"`
+	GaugeID                    string     `json:"gaugeId"`
+	GaugeDesc                  string     `json:"gaugeDesc"`
+	PlantID                    int64      `json:"plantId"`
+	PlantName                  string     `json:"plantName"`
+	BuID                       int64      `json:"buId"`
+	BuCode                     string     `json:"buCode"`
+	BuName                     string     `json:"buName"`
+	GaugeType                  string     `json:"gaugeType"`
+	GoNogo                     string     `json:"goNogo"`
+	GaugeLocation              string     `json:"gaugeLocation"`
+	Make                       string     `json:"make"`
+	Model                      string     `json:"model"`
+	SrNo                       string     `json:"srNo"`
+	Standards                  string     `json:"standards"`
+	Range                      string     `json:"range"`
+	LC                         string     `json:"lc"`
+	DeptID                     *int64     `json:"deptId"`
+	DepartmentName             string     `json:"departmentName"`
+	PaymentConditions          string     `json:"paymentConditions"`
+	RegistrationDate           string     `json:"registrationDate"`
+	GaugeStatus                string     `json:"gaugeStatus"`
+	Remark                     string     `json:"remark"`
+	CalibrationFrequencyMonths int        `json:"calibrationFrequencyMonths"`
+	LastCalibrationDate        string     `json:"lastCalibrationDate"`
+	NextCalibrationDate        string     `json:"nextCalibrationDate"`
+	MaintenanceRequired        string     `json:"maintenanceRequired"`
+	NewlyPurchased             string     `json:"newlyPurchased"`
+	PurchaseRemark             string     `json:"purchaseRemark"`
+	CreatedByName              string     `json:"createdByName"`
+	UpdatedByName              string     `json:"updatedByName"`
+	CreatedAt                  time.Time  `json:"createdAt"`
+	UpdatedAt                  *time.Time `json:"updatedAt"`
+}
+
+// GaugeMasterListItem is one row of the gauge list.
+type GaugeMasterListItem struct {
+	UUID          string    `json:"uuid"`
+	GaugeID       string    `json:"gaugeId"`
+	GaugeDesc     string    `json:"gaugeDesc"`
+	GaugeType     string    `json:"gaugeType"`
+	PlantName     string    `json:"plantName"`
+	BuName        string    `json:"buName"`
+	CreatedAt     time.Time `json:"createdAt"`
+	CreatedByName string    `json:"createdByName"`
+	GaugeStatus   string    `json:"gaugeStatus"`
+}
+
+// GaugeMasterListResponse is the paginated gauge list.
+type GaugeMasterListResponse struct {
+	TotalRecords       int                   `json:"totalRecords"`
+	NoOfRecordsPerPage int                   `json:"noOfRecordsPerPage"`
+	GaugeMasters       []GaugeMasterListItem `json:"gauges"`
+}
+
+// GaugeMasterDropdownItem is the light gauge shape for dropdowns: exactly these four keys.
+type GaugeMasterDropdownItem struct {
+	ID        int64  `json:"id"`
+	UUID      string `json:"uuid"`
+	GaugeDesc string `json:"gaugeDesc"`
+	GaugeID   string `json:"gaugeId"`
+}

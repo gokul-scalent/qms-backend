@@ -1,0 +1,98 @@
+# Implementation Plan
+
+## Overview
+Implement Gauge Master in the `core` service by mirroring the Plant domain: migration, types and converters, repository, service, handlers and routes, Wire, tests, Postman and README. Task 1 closes the open assumptions. Task 2.2 needs explicit approval before any migration runs. Do not enable `Access()`, change CORS or add Casbin rows.
+
+## Tasks
+- [x] 1. Confirm assumptions
+  - A1 (prefix), A2 (user id 1), A7 and A9 confirmed. A4 (60-character ID limit) is still unanswered: keep the 400 behavior
+  - Before running the migration, check that user id 1 exists in `users`
+  - _Requirements: 2.4, 3.1_
+- [x] 2. Database migration
+  - [x] 2.1 Write the scripts
+    - Create `deployments/migrations/up/<YYYYMMDDHHMMSS>_create_gauge_master.up.sql` (take the UTC timestamp when creating the file) with `gauge_master` and `gauge_id_sequences` from the design, starting with a one-line purpose comment
+    - Create `deployments/migrations/down/<YYYYMMDDHHMMSS>_create_gauge_master.down.sql` (same timestamp as the up file) dropping both tables
+    - No credentials in the scripts
+    - _Requirements: 1.1, 1.2, 1.3, 1.4_
+  - [x] 2.2 Execute and verify (only after approval)
+    - Confirm the configured DB is local or development, and that the tables do not exist
+    - Get explicit approval, then apply `up`
+    - Verify columns, ENUM values, indexes, FKs and the migration version; record real output
+    - Never run `migratedown` or destructive SQL
+    - _Requirements: 1.1 to 1.4_
+- [x] 3. Types and converters
+  - [x] 3.1 Add constants and entity
+    - `entity/commonConstants`: `GaugeStaticUserID`, enum value sets, allowed frequencies (3, 6, 12, 18, 24), max ID length
+    - `entity/Gauge.go`: `Gauge`, `GaugeListItem`, `GaugeDropdownQuery`, `GaugeDropdownItem`
+    - _Requirements: 2.7, 4.2, 4.3_
+  - [x] 3.2 Add API and model types
+    - `apimodel/core`: `GaugeRequest` (with `json` and `binding` tags, no server-owned fields), `GaugeResponse`, `GaugeListItem`, `GaugeListResponse`, `GaugeDropdownItem`
+    - `model/Gauge.go`: row structs with `db` tags and `sql.Null*`, plus `GaugeModelMap`
+    - _Requirements: 2.2, 5.2, 6.4, 9.1_
+  - [x] 3.3 Add converters in `internal/converter` (`ApiToEntity`, `EntityToApi`, `ModelToEntity`) and a table test
+    - Date strings to `time.Time` and back; null optional fields as empty strings or `null` per the design
+    - _Requirements: 2.1, 6.1_
+- [x] 4. Pure helpers (`service/GaugeId.go`)
+  - [x] 4.1 `BuildGaugePrefix`, `SanitizeIDSegment`, `BuildGaugeIDStem`, `FormatGaugeID`
+    - _Requirements: 3.1, 3.6_
+  - [x] 4.2 `AddMonthsClamped`
+    - _Requirements: 2.6_
+  - [x] 4.3 Table-driven tests for 4.1 and 4.2, including month-end and leap-year cases
+    - _Requirements: 11.1_
+- [x] 5. Repository
+  - [x] 5.1 Add `GaugeRepo` to `service/repo.go` above the marker
+    - _Requirements: 1.2_
+  - [x] 5.2 `repo/Gauge.go`: `CreateGauge` with the sequence upsert and insert in one transaction, 1062 to 409, 1452 to 400
+    - _Requirements: 3.2, 3.3, 3.4, 3.7, 10.3, 10.4_
+  - [x] 5.3 `GetGaugeByUUID` with the joins from the design
+    - _Requirements: 6.1, 6.2_
+  - [x] 5.4 `ListGauges` (search with escaped LIKE, whitelisted filters and sort, default `created_at DESC`, `LIMIT ?,?`, separate COUNT)
+    - _Requirements: 5.1 to 5.6_
+  - [x] 5.5 `ListGaugeDropdown` (four columns, no joins, `deleted_at IS NULL`, optional filters, `ORDER BY gauge_id ASC`)
+    - _Requirements: 9.1 to 9.4_
+  - [x] 5.6 `UpdateGauge` (explicit `updated_at`, never sets `gauge_id`, `uuid`, `created_*`) and `DeleteGauge`
+    - _Requirements: 7.1 to 7.3, 7.6, 8.1, 8.5_
+  - [x] 5.7 Reference lookups: `GetPlantNameByID`, `GetBusinessUnitForGauge`, `DepartmentExists`
+    - _Requirements: 4.5, 4.6_
+- [x] 6. Service
+  - [x] 6.1 Add `GaugeService` and `GaugeReferenceChecker` to `service/service.go` above the marker
+    - _Requirements: 8.2, 8.3_
+  - [x] 6.2 `CreateGauge`: validate plant, BU-in-plant and department, build ID stem, check length, default `lastCalibrationDate`, compute next date, generate uuid, reload
+    - _Requirements: 2.1 to 2.6, 3.1, 3.6, 4.5, 4.6_
+  - [x] 6.3 `UpdateGauge`: same validation, recompute next date only on change, keep `gauge_id`
+    - _Requirements: 7.1 to 7.7_
+  - [x] 6.4 `GetGaugeByUUID`, `ListGauges`, `ListGaugeDropdown`
+    - _Requirements: 5, 6, 9_
+  - [x] 6.5 `DeleteGauge` with the checker loop (409, 500, no checkers)
+    - _Requirements: 8.1 to 8.5_
+  - [x] 6.6 Service unit tests with a fake repo and fake checkers (cases listed in the design)
+    - _Requirements: 11.1_
+- [x] 7. Handlers, routes, wiring
+  - [x] 7.1 `web/Gauge.go`: six handlers, body limit, trimming, uuid validation, list and dropdown parameter validation, static user id assignment
+    - _Requirements: 4.1, 4.7, 5.7, 6.3, 9.5, 10.1_
+  - [x] 7.2 Add `GaugeService` to `CoreHandlerRegistryOptions` and register routes under `/api/v1/gauge-registration/gauges` with `/dropdown` before `/:uuid`, above the marker
+    - _Requirements: 9.6_
+  - [x] 7.3 Add providers in `wire.go` (repo, service, `Bind`s, empty `[]GaugeReferenceChecker`) and run `cd services/core/app && wire`; if `wire` is missing, report it and do not hand-edit `wire_gen.go`
+    - _Requirements: 8.3_
+- [x] 8. API tests (`web/Gauge_test.go`)
+  - [x] 8.1 Create, get, update, delete: success and each error status; server-owned request fields ignored
+    - _Requirements: 2, 6, 7, 8, 10_
+  - [x] 8.2 List: pagination, search, whitelisted filters and sort, invalid inputs
+    - _Requirements: 5_
+  - [x] 8.3 Dropdown: response has exactly `id, uuid, gaugeDesc, gaugeId`; `/dropdown` not routed to `/:uuid`; filters `plantId`, `buId`, `gaugeStatus`, `q` reach the service; invalid values return 400
+    - _Requirements: 9, 11.2_
+- [x] 9. Integration tests (`repo/Gauge_integration_test.go`, `//go:build integration`)
+  - Concurrent creates give distinct sequential IDs; soft delete excludes from get, list and dropdown and keeps the serial reserved; duplicate maps to 409; update keeps `gauge_id`
+  - Run only against a dedicated test database; otherwise report the gap
+  - _Requirements: 3.3, 3.4, 9.2, 11.3_
+- [x] 10. Postman and docs
+  - [x] 10.1 Create `postman/Gauge_Master.postman_collection.json` and `Gauge_Master.postman_environment.json` (`base_url`, `auth_token` empty, `gauge_uuid`): create stores `gauge_uuid`, then get, update, list, search, filters, dropdown, delete last, and a 404 request after delete; tests for status and envelope. Validate both files with a JSON parser
+    - _Requirements: 11.4_
+  - [x] 10.2 Update the README route list
+    - _Requirements: 11.4_
+- [x] 11. Verify and report
+  - Run `gofmt -l` on touched files, `go build ./...`, `go vet ./...`, `go test ./...`; report real results and any command that could not run
+  - Ask the user to start the app and run the Postman collection; do not mark API execution as verified until done
+  - Run `git status` and `git diff` to confirm only intended files changed
+  - Report per `feature-implementation.md` section 8
+  - _Requirements: 11_

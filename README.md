@@ -233,6 +233,13 @@ All core routes use the `/qms-core` prefix.
 | `PUT` | `/qms-core/api/v1/business-units/:uuid` | Replace a business unit's editable fields |
 | `DELETE` | `/qms-core/api/v1/business-units/:uuid` | Soft-delete a business unit |
 
+| `POST` | `/qms-core/api/v1/gauge-registration/gauges/` | Register a gauge |
+| `GET` | `/qms-core/api/v1/gauge-registration/gauges/` | List gauges with search, filters, sorting and pagination |
+| `GET` | `/qms-core/api/v1/gauge-registration/gauges/dropdown` | Light gauge list for other GMS screens |
+| `GET` | `/qms-core/api/v1/gauge-registration/gauges/:uuid` | Fetch a gauge by UUID |
+| `PUT` | `/qms-core/api/v1/gauge-registration/gauges/:uuid` | Replace a gauge's editable fields |
+| `DELETE` | `/qms-core/api/v1/gauge-registration/gauges/:uuid` | Soft-delete a gauge |
+
 A trailing slash is required for user and plant collection routes.
 
 ## Create User
@@ -454,16 +461,130 @@ Response `200`:
 | 404 | no non-deleted plant with that id (get, update, delete) |
 | 500 | unexpected failure; the message is generic |
 
+## Gauge Master
+
+Gauge Registration (Gauge Management System, module 1). Gauges are identified publicly by `uuid`. Base path: `/qms-core/api/v1/gauge-registration/gauges`. The `dropdown` route is registered before `/:uuid`.
+
+**Access level:** currently public. `Access()` is disabled in `registry.go`, and no Casbin policy rows were added. If `Access()` is enabled later, add rows for `/qms-core/api/v1/gauge-registration/gauges/`, `.../gauges/dropdown` and `.../gauges/{uuid}`, otherwise every gauge request returns 401. `created_by` and `updated_by` use the static user id `1` (`GaugeStaticUserID`), which must exist in `users`.
+
+Files: migration `deployments/migrations/up/20261221114343_create_gauge_master.up.sql` (and `down/`), which creates `gauge_master` and `gauge_id_sequences`. Postman: `postman/Gauge_Master.postman_collection.json` and `postman/Gauge_Master.postman_environment.json`.
+
+### Request body (POST and PUT)
+
+Bodies larger than 64 KB are rejected. Dates are `YYYY-MM-DD`. `id`, `uuid`, `gaugeId`, `nextCalibrationDate` and audit fields sent by the client are ignored.
+
+| Field | Required | Rules |
+|---|---|---|
+| `gaugeDesc` | yes | non-blank, max 200 |
+| `plantId` | yes | integer > 0, an existing plant |
+| `buId` | yes | integer > 0, an existing business unit of that plant |
+| `gaugeType` | yes | `VARIABLE` or `ATTRIBUTE` |
+| `goNogo` | yes | `YES` or `NO` |
+| `gaugeLocation` | yes | `Incoming`, `In-process`, `Supplier` or `Production` |
+| `registrationDate` | yes | valid date |
+| `gaugeStatus` | yes | `IN_USE`, `NOT_IN_USE`, `IN_STOCK`, `UNDER_CALIBRATION` or `UNDER_MAINTENANCE` |
+| `calibrationFrequencyMonths` | yes | one of 3, 6, 12, 18, 24 |
+| `maintenanceRequired` | yes | `YES` or `NO` |
+| `newlyPurchased` | yes | `YES` or `NO` |
+| `lastCalibrationDate` | POST: no, PUT: yes | valid date; on POST defaults to `registrationDate` |
+| `make`, `model`, `srNo`, `standards`, `range`, `lc`, `remark` | no | max 200 each |
+| `deptId` | no | integer > 0, an existing department |
+| `paymentConditions` | no | `Advanced Payment (2 Months)`, `Advanced Payment (1 Month)` or `Post Calibration Payment` |
+| `purchaseRemark` | no | max 500 |
+
+The server generates `gaugeId` as `R/<plant name>/<BU code>/<prefix>/<serial>` (for example `R/Vasai/TRF/VC/0001`). The prefix is the initials of `gaugeDesc`, and the serial is a 4-digit counter per plant, BU and prefix that is never reused. `gaugeId` does not change on update. A generated ID longer than 60 characters returns 400. `nextCalibrationDate` is `lastCalibrationDate` plus `calibrationFrequencyMonths` months, clamped to the month end, and is recomputed on update only when either input changed. A BU that does not belong to `plantId` returns 400.
+
+### Create
+
+```bash
+curl --request POST 'http://localhost:9025/qms-core/api/v1/gauge-registration/gauges/' \
+  --header 'Content-Type: application/json' \
+  --data '{
+    "gaugeDesc": "Vernier Caliper 0-150mm",
+    "plantId": 1,
+    "buId": 3,
+    "gaugeType": "VARIABLE",
+    "goNogo": "NO",
+    "gaugeLocation": "In-process",
+    "registrationDate": "2026-04-01",
+    "gaugeStatus": "IN_USE",
+    "calibrationFrequencyMonths": 12,
+    "maintenanceRequired": "NO",
+    "newlyPurchased": "YES"
+  }'
+```
+
+Response `201` (`data` abbreviated; it also carries every request field, `plantName`, `buCode`, `buName`, `departmentName`, `createdByName` and `updatedByName`):
+
+```json
+{
+  "code": 201,
+  "status": "SUCCESS",
+  "message": "gauge created successfully",
+  "data": {
+    "uuid": "6f1c2a9e-0000-0000-0000-000000000000",
+    "gaugeId": "R/Vasai/TRF/VC/0001",
+    "gaugeDesc": "Vernier Caliper 0-150mm",
+    "lastCalibrationDate": "2026-04-01",
+    "nextCalibrationDate": "2027-04-01",
+    "createdAt": "2026-04-01T10:00:00Z",
+    "updatedAt": null
+  }
+}
+```
+
+### Get, update, delete
+
+`:uuid` must be a valid UUID, otherwise the response is 400.
+
+- `GET .../gauges/:uuid` returns 200 with the same `data` object, message `gauge fetched successfully`.
+- `PUT .../gauges/:uuid` returns 200 with the updated gauge, message `gauge updated successfully`.
+- `DELETE .../gauges/:uuid` sets `deleted_at` and returns 200 with message `gauge deleted successfully` and no `data`. It returns 409 if another module reports the gauge as referenced by an open record (no such module is registered yet, so delete is not blocked today).
+
+### List
+
+```http
+GET /qms-core/api/v1/gauge-registration/gauges/?page=1&search=vernier&filtersJSON=<json>&sortOptionJSON=<json>
+```
+
+| Parameter | Rules |
+|---|---|
+| `page` | integer 1 to 100000; defaults to 1. Page size is fixed at 10. |
+| `search` | max 100 characters; matched with `LIKE` against `gaugeId` and `gaugeDesc`, with `%` and `_` escaped |
+| `filtersJSON` | URL-encoded JSON array, max 4096 characters and max 10 filters |
+| `sortOptionJSON` | URL-encoded JSON object, max 4096 characters |
+
+Filter fields: `PlantID`, `BuID`, `GaugeType`, `GaugeStatus`, `GaugeLocation`. Sort fields: `GaugeID`, `GaugeDesc`, `NextCalibrationDate`, `CreatedAt`. Without a sort option the order is `created_at DESC`. A due-for-calibration filter is not implemented.
+
+Response `200`: `data` is `{"totalRecords", "noOfRecordsPerPage", "gauges": [...]}`, each row holding `uuid`, `gaugeId`, `gaugeDesc`, `gaugeType`, `plantName`, `buName`, `createdAt`, `createdByName`, `gaugeStatus`.
+
+### Dropdown
+
+```http
+GET /qms-core/api/v1/gauge-registration/gauges/dropdown?plantId=1&buId=3&gaugeStatus=IN_USE&q=vern
+```
+
+All parameters are optional (`plantId` and `buId` positive integers, `gaugeStatus` from the status list, `q` max 100 characters). Not paginated, sorted by `gaugeId`. Response `200`: `data` is an array of `{"id", "uuid", "gaugeDesc", "gaugeId"}`, or `[]` when nothing matches. This is the only response that exposes a gauge's numeric `id`.
+
+### Error codes
+
+| Code | When |
+|---|---|
+| 400 | invalid JSON, body over 64 KB, missing or blank required field, over-length value, value outside an enum, bad frequency or date, unknown plant or department, BU not in the plant, generated `gaugeId` over 60 characters, invalid `:uuid`, invalid `page`, `search`, `filtersJSON`, `sortOptionJSON` or dropdown parameter. Field-level failures return `message` as an array of `{Field, Msg}`. |
+| 404 | no non-deleted gauge with that uuid (get, update, delete) |
+| 409 | duplicate gauge, or delete blocked because the gauge is referenced |
+| 500 | unexpected failure; the message is generic |
+
 ## Database Migrations
 
-Versioned `golang-migrate` scripts live in `deployments/migrations/up` and `deployments/migrations/down`, one pair per change, named `NNNNNN_<name>.up.sql` and `.down.sql`.
+Versioned `golang-migrate` scripts live in `deployments/migrations/up` and `deployments/migrations/down`, one pair per change, named `<name>.up.sql` and `.down.sql` with a UTC timestamp prefix `YYYYMMDDHHMMSS_` (for example `20260427103000_create_gauge_master.up.sql`). The first two migrations keep their `000001` and `000002` prefixes.
 
 | Version | Purpose |
 |---|---|
 | `000001_create_plants_table` | Creates the first `plants` table (uuid, plant_code, text location) |
 | `000002_plants_use_location_ids` | Replaces it with the location-id table: `country_id`, `state_id`, `city_id` with foreign keys to `countries`, `states`, `cities`, two address lines, no `uuid`, `plant_code`, description or contact columns. Destructive: it drops the old table and its rows |
 
-The `countries`, `states` and `cities` tables are not created by a migration in this repository; `000002` needs them to exist. The local development database (the `mysql84` Docker container, port 3307, database `qmsdb`) already has the `000002` table, so `000002` must not be run against it. golang-migrate does not track these scripts there (its `schema_migrations` table does not hold them). Run migrations only against a database you have confirmed is local or development, and never run `migratedown` on a shared database.
+The `countries`, `states` and `cities` tables are not created by a migration in this repository; `000002` needs them to exist. The local development database (the `mysql84` Docker container, port 3307, database `qmsdb`) already has the `000002` table, so `000002` must not be run against it. golang-migrate does not track these scripts there (its `schema_migrations` table does not hold them). `20261221114343_create_gauge_master` creates `gauge_master` and `gauge_id_sequences` (needs `plants`, `business_units`, `departments` and `users`). Run migrations only against a database you have confirmed is local or development, and never run `migratedown` on a shared database.
 
 ## Development
 

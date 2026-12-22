@@ -1,0 +1,588 @@
+{
+  "pbtResults": {},
+  "executionHistory": {
+    "2.1 Write the scripts": [
+      {
+        "executionId": "9e5a081a-7db4-4ca3-a62f-29998705aeb0",
+        "chatSessionId": "sess_f6f44862-5a83-4425-b47d-c9b8d2eb5de7",
+        "timestamp": 1797853386367
+      },
+      {
+        "executionId": "9e5a081a-7db4-4ca3-a62f-29998705aeb0",
+        "chatSessionId": "sess_f6f44862-5a83-4425-b47d-c9b8d2eb5de7",
+        "timestamp": 1797853403573
+      },
+      {
+        "executionId": "9e5a081a-7db4-4ca3-a62f-29998705aeb0",
+        "chatSessionId": "sess_f6f44862-5a83-4425-b47d-c9b8d2eb5de7",
+        "timestamp": 1797853462247
+      }
+    ],
+    "2.2 Execute and verify (only after approval)": [
+      {
+        "executionId": "9e5a081a-7db4-4ca3-a62f-29998705aeb0",
+        "chatSessionId": "sess_f6f44862-5a83-4425-b47d-c9b8d2eb5de7",
+        "timestamp": 1797853386555
+      },
+      {
+        "executionId": "9e5a081a-7db4-4ca3-a62f-29998705aeb0",
+        "chatSessionId": "sess_f6f44862-5a83-4425-b47d-c9b8d2eb5de7",
+        "timestamp": 1797853489531
+      },
+      {
+        "executionId": "84707581-eda2-42c8-8c8e-115c0a9813cb",
+        "chatSessionId": "sess_f6f44862-5a83-4425-b47d-c9b8d2eb5de7",
+        "timestamp": 1797853850423
+      }
+    ],
+    "3.1 Add constants and entity": [
+      {
+        "executionId": "9e5a081a-7db4-4ca3-a62f-29998705aeb0",
+        "chatSessionId": "sess_f6f44862-5a83-4425-b47d-c9b8d2eb5de7",
+        "timestamp": 1797853386717
+      },
+      {
+        "executionId": "84707581-eda2-42c8-8c8e-115c0a9813cb",
+        "chatSessionId": "sess_f6f44862-5a83-4425-b47d-c9b8d2eb5de7",
+        "timestamp": 1797853854995
+      },
+      {
+        "executionId": "84707581-eda2-42c8-8c8e-115c0a9813cb",
+        "chatSessionId": "sess_f6f44862-5a83-4425-b47d-c9b8d2eb5de7",
+        "timestamp": 1797853944728
+      }
+    ],
+    "3.2 Add API and model types": [
+      {
+        "executionId": "9e5a081a-7db4-4ca3-a62f-29998705aeb0",
+        "chatSessionId": "sess_f6f44862-5a83-4425-b47d-c9b8d2eb5de7",
+        "timestamp": 1797853386869
+      },
+      {
+        "executionId": "84707581-eda2-42c8-8c8e-115c0a9813cb",
+        "chatSessionId": "sess_f6f44862-5a83-4425-b47d-c9b8d2eb5de7",
+        "timestamp": 1797853957695
+      },
+      {
+        "executionId": "84707581-eda2-42c8-8c8e-115c0a9813cb",
+        "chatSessionId": "sess_f6f44862-5a83-4425-b47d-c9b8d2eb5de7",
+        "timestamp": 1797854029897
+      }
+    ],
+    "3.3 Add converters in `internal/converter` (`ApiToEntity`, `EntityToApi`, `ModelToEntity`) and a table test": [
+      {
+        "executionId": "9e5a081a-7db4-4ca3-a62f-29998705aeb0",
+        "chatSessionId": "sess_f6f44862-5a83-4425-b47d-c9b8d2eb5de7",
+        "timestamp": 1797853387037
+      },
+      {
+        "executionId": "84707581-eda2-42c8-8c8e-115c0a9813cb",
+        "chatSessionId": "sess_f6f44862-5a83-4425-b47d-c9b8d2eb5de7",
+        "timestamp": 1797854036468
+      },
+      {
+        "executionId": "84707581-eda2-42c8-8c8e-115c0a9813cb",
+        "chatSessionId": "sess_f6f44862-5a83-4425-b47d-c9b8d2eb5de7",
+        "timestamp": 1797855258218
+      }
+    ],
+    "4.1 `BuildGaugePrefix`, `SanitizeIDSegment`, `BuildGaugeIDStem`, `FormatGaugeID`": [
+      {
+        "executionId": "9e5a081a-7db4-4ca3-a62f-29998705aeb0",
+        "chatSessionId": "sess_f6f44862-5a83-4425-b47d-c9b8d2eb5de7",
+        "timestamp": 1797853387184
+      },
+      {
+        "executionId": "84707581-eda2-42c8-8c8e-115c0a9813cb",
+        "chatSessionId": "sess_f6f44862-5a83-4425-b47d-c9b8d2eb5de7",
+        "timestamp": 1797855264572
+      },
+      {
+        "executionId": "84707581-eda2-42c8-8c8e-115c0a9813cb",
+        "chatSessionId": "sess_f6f44862-5a83-4425-b47d-c9b8d2eb5de7",
+        "timestamp": 1797855320758
+      }
+    ],
+    "4.2 `AddMonthsClamped`": [
+      {
+        "executionId": "9e5a081a-7db4-4ca3-a62f-29998705aeb0",
+        "chatSessionId": "sess_f6f44862-5a83-4425-b47d-c9b8d2eb5de7",
+        "timestamp": 1797853387324
+      },
+      {
+        "executionId": "84707581-eda2-42c8-8c8e-115c0a9813cb",
+        "chatSessionId": "sess_f6f44862-5a83-4425-b47d-c9b8d2eb5de7",
+        "timestamp": 1797855327545
+      },
+      {
+        "executionId": "84707581-eda2-42c8-8c8e-115c0a9813cb",
+        "chatSessionId": "sess_f6f44862-5a83-4425-b47d-c9b8d2eb5de7",
+        "timestamp": 1797855383328
+      }
+    ],
+    "4.3 Table-driven tests for 4.1 and 4.2, including month-end and leap-year cases": [
+      {
+        "executionId": "9e5a081a-7db4-4ca3-a62f-29998705aeb0",
+        "chatSessionId": "sess_f6f44862-5a83-4425-b47d-c9b8d2eb5de7",
+        "timestamp": 1797853388314
+      },
+      {
+        "executionId": "84707581-eda2-42c8-8c8e-115c0a9813cb",
+        "chatSessionId": "sess_f6f44862-5a83-4425-b47d-c9b8d2eb5de7",
+        "timestamp": 1797855389770
+      },
+      {
+        "executionId": "84707581-eda2-42c8-8c8e-115c0a9813cb",
+        "chatSessionId": "sess_f6f44862-5a83-4425-b47d-c9b8d2eb5de7",
+        "timestamp": 1797855553942
+      }
+    ],
+    "5.1 Add `GaugeRepo` to `service/repo.go` above the marker": [
+      {
+        "executionId": "9e5a081a-7db4-4ca3-a62f-29998705aeb0",
+        "chatSessionId": "sess_f6f44862-5a83-4425-b47d-c9b8d2eb5de7",
+        "timestamp": 1797853388469
+      },
+      {
+        "executionId": "84707581-eda2-42c8-8c8e-115c0a9813cb",
+        "chatSessionId": "sess_f6f44862-5a83-4425-b47d-c9b8d2eb5de7",
+        "timestamp": 1797855560817
+      },
+      {
+        "executionId": "84707581-eda2-42c8-8c8e-115c0a9813cb",
+        "chatSessionId": "sess_f6f44862-5a83-4425-b47d-c9b8d2eb5de7",
+        "timestamp": 1797855630071
+      }
+    ],
+    "5.2 `repo/Gauge.go`: `CreateGauge` with the sequence upsert and insert in one transaction, 1062 to 409, 1452 to 400": [
+      {
+        "executionId": "9e5a081a-7db4-4ca3-a62f-29998705aeb0",
+        "chatSessionId": "sess_f6f44862-5a83-4425-b47d-c9b8d2eb5de7",
+        "timestamp": 1797853388605
+      },
+      {
+        "executionId": "84707581-eda2-42c8-8c8e-115c0a9813cb",
+        "chatSessionId": "sess_f6f44862-5a83-4425-b47d-c9b8d2eb5de7",
+        "timestamp": 1797855637660
+      },
+      {
+        "executionId": "84707581-eda2-42c8-8c8e-115c0a9813cb",
+        "chatSessionId": "sess_f6f44862-5a83-4425-b47d-c9b8d2eb5de7",
+        "timestamp": 1797855765526
+      }
+    ],
+    "5.3 `GetGaugeByUUID` with the joins from the design": [
+      {
+        "executionId": "9e5a081a-7db4-4ca3-a62f-29998705aeb0",
+        "chatSessionId": "sess_f6f44862-5a83-4425-b47d-c9b8d2eb5de7",
+        "timestamp": 1797853388767
+      },
+      {
+        "executionId": "84707581-eda2-42c8-8c8e-115c0a9813cb",
+        "chatSessionId": "sess_f6f44862-5a83-4425-b47d-c9b8d2eb5de7",
+        "timestamp": 1797855771512
+      },
+      {
+        "executionId": "84707581-eda2-42c8-8c8e-115c0a9813cb",
+        "chatSessionId": "sess_f6f44862-5a83-4425-b47d-c9b8d2eb5de7",
+        "timestamp": 1797855866267
+      }
+    ],
+    "5.4 `ListGauges` (search with escaped LIKE, whitelisted filters and sort, default `created_at DESC`, `LIMIT ?,?`, separate COUNT)": [
+      {
+        "executionId": "9e5a081a-7db4-4ca3-a62f-29998705aeb0",
+        "chatSessionId": "sess_f6f44862-5a83-4425-b47d-c9b8d2eb5de7",
+        "timestamp": 1797853388903
+      },
+      {
+        "executionId": "84707581-eda2-42c8-8c8e-115c0a9813cb",
+        "chatSessionId": "sess_f6f44862-5a83-4425-b47d-c9b8d2eb5de7",
+        "timestamp": 1797855873417
+      },
+      {
+        "executionId": "84707581-eda2-42c8-8c8e-115c0a9813cb",
+        "chatSessionId": "sess_f6f44862-5a83-4425-b47d-c9b8d2eb5de7",
+        "timestamp": 1797855935196
+      }
+    ],
+    "5.5 `ListGaugeDropdown` (four columns, no joins, `deleted_at IS NULL`, optional filters, `ORDER BY gauge_id ASC`)": [
+      {
+        "executionId": "9e5a081a-7db4-4ca3-a62f-29998705aeb0",
+        "chatSessionId": "sess_f6f44862-5a83-4425-b47d-c9b8d2eb5de7",
+        "timestamp": 1797853389043
+      },
+      {
+        "executionId": "84707581-eda2-42c8-8c8e-115c0a9813cb",
+        "chatSessionId": "sess_f6f44862-5a83-4425-b47d-c9b8d2eb5de7",
+        "timestamp": 1797855942596
+      },
+      {
+        "executionId": "84707581-eda2-42c8-8c8e-115c0a9813cb",
+        "chatSessionId": "sess_f6f44862-5a83-4425-b47d-c9b8d2eb5de7",
+        "timestamp": 1797856015678
+      }
+    ],
+    "5.6 `UpdateGauge` (explicit `updated_at`, never sets `gauge_id`, `uuid`, `created_*`) and `DeleteGauge`": [
+      {
+        "executionId": "9e5a081a-7db4-4ca3-a62f-29998705aeb0",
+        "chatSessionId": "sess_f6f44862-5a83-4425-b47d-c9b8d2eb5de7",
+        "timestamp": 1797853389187
+      },
+      {
+        "executionId": "84707581-eda2-42c8-8c8e-115c0a9813cb",
+        "chatSessionId": "sess_f6f44862-5a83-4425-b47d-c9b8d2eb5de7",
+        "timestamp": 1797856022431
+      },
+      {
+        "executionId": "84707581-eda2-42c8-8c8e-115c0a9813cb",
+        "chatSessionId": "sess_f6f44862-5a83-4425-b47d-c9b8d2eb5de7",
+        "timestamp": 1797856076021
+      }
+    ],
+    "5.7 Reference lookups: `GetPlantNameByID`, `GetBusinessUnitForGauge`, `DepartmentExists`": [
+      {
+        "executionId": "9e5a081a-7db4-4ca3-a62f-29998705aeb0",
+        "chatSessionId": "sess_f6f44862-5a83-4425-b47d-c9b8d2eb5de7",
+        "timestamp": 1797853389417
+      },
+      {
+        "executionId": "84707581-eda2-42c8-8c8e-115c0a9813cb",
+        "chatSessionId": "sess_f6f44862-5a83-4425-b47d-c9b8d2eb5de7",
+        "timestamp": 1797856082397
+      },
+      {
+        "executionId": "84707581-eda2-42c8-8c8e-115c0a9813cb",
+        "chatSessionId": "sess_f6f44862-5a83-4425-b47d-c9b8d2eb5de7",
+        "timestamp": 1797856169849
+      }
+    ],
+    "6.1 Add `GaugeService` and `GaugeReferenceChecker` to `service/service.go` above the marker": [
+      {
+        "executionId": "9e5a081a-7db4-4ca3-a62f-29998705aeb0",
+        "chatSessionId": "sess_f6f44862-5a83-4425-b47d-c9b8d2eb5de7",
+        "timestamp": 1797853389806
+      },
+      {
+        "executionId": "84707581-eda2-42c8-8c8e-115c0a9813cb",
+        "chatSessionId": "sess_f6f44862-5a83-4425-b47d-c9b8d2eb5de7",
+        "timestamp": 1797856177163
+      },
+      {
+        "executionId": "84707581-eda2-42c8-8c8e-115c0a9813cb",
+        "chatSessionId": "sess_f6f44862-5a83-4425-b47d-c9b8d2eb5de7",
+        "timestamp": 1797856226034
+      }
+    ],
+    "6.2 `CreateGauge`: validate plant, BU-in-plant and department, build ID stem, check length, default `lastCalibrationDate`, compute next date, generate uuid, reload": [
+      {
+        "executionId": "9e5a081a-7db4-4ca3-a62f-29998705aeb0",
+        "chatSessionId": "sess_f6f44862-5a83-4425-b47d-c9b8d2eb5de7",
+        "timestamp": 1797853390007
+      },
+      {
+        "executionId": "84707581-eda2-42c8-8c8e-115c0a9813cb",
+        "chatSessionId": "sess_f6f44862-5a83-4425-b47d-c9b8d2eb5de7",
+        "timestamp": 1797856232661
+      },
+      {
+        "executionId": "84707581-eda2-42c8-8c8e-115c0a9813cb",
+        "chatSessionId": "sess_f6f44862-5a83-4425-b47d-c9b8d2eb5de7",
+        "timestamp": 1797856365858
+      }
+    ],
+    "6.3 `UpdateGauge`: same validation, recompute next date only on change, keep `gauge_id`": [
+      {
+        "executionId": "9e5a081a-7db4-4ca3-a62f-29998705aeb0",
+        "chatSessionId": "sess_f6f44862-5a83-4425-b47d-c9b8d2eb5de7",
+        "timestamp": 1797853390329
+      },
+      {
+        "executionId": "84707581-eda2-42c8-8c8e-115c0a9813cb",
+        "chatSessionId": "sess_f6f44862-5a83-4425-b47d-c9b8d2eb5de7",
+        "timestamp": 1797856373392
+      },
+      {
+        "executionId": "84707581-eda2-42c8-8c8e-115c0a9813cb",
+        "chatSessionId": "sess_f6f44862-5a83-4425-b47d-c9b8d2eb5de7",
+        "timestamp": 1797856432119
+      }
+    ],
+    "6.4 `GetGaugeByUUID`, `ListGauges`, `ListGaugeDropdown`": [
+      {
+        "executionId": "9e5a081a-7db4-4ca3-a62f-29998705aeb0",
+        "chatSessionId": "sess_f6f44862-5a83-4425-b47d-c9b8d2eb5de7",
+        "timestamp": 1797853390656
+      },
+      {
+        "executionId": "84707581-eda2-42c8-8c8e-115c0a9813cb",
+        "chatSessionId": "sess_f6f44862-5a83-4425-b47d-c9b8d2eb5de7",
+        "timestamp": 1797856436734
+      },
+      {
+        "executionId": "84707581-eda2-42c8-8c8e-115c0a9813cb",
+        "chatSessionId": "sess_f6f44862-5a83-4425-b47d-c9b8d2eb5de7",
+        "timestamp": 1797856480214
+      }
+    ],
+    "6.5 `DeleteGauge` with the checker loop (409, 500, no checkers)": [
+      {
+        "executionId": "9e5a081a-7db4-4ca3-a62f-29998705aeb0",
+        "chatSessionId": "sess_f6f44862-5a83-4425-b47d-c9b8d2eb5de7",
+        "timestamp": 1797853390840
+      },
+      {
+        "executionId": "84707581-eda2-42c8-8c8e-115c0a9813cb",
+        "chatSessionId": "sess_f6f44862-5a83-4425-b47d-c9b8d2eb5de7",
+        "timestamp": 1797856487743
+      },
+      {
+        "executionId": "84707581-eda2-42c8-8c8e-115c0a9813cb",
+        "chatSessionId": "sess_f6f44862-5a83-4425-b47d-c9b8d2eb5de7",
+        "timestamp": 1797856561286
+      }
+    ],
+    "6.6 Service unit tests with a fake repo and fake checkers (cases listed in the design)": [
+      {
+        "executionId": "9e5a081a-7db4-4ca3-a62f-29998705aeb0",
+        "chatSessionId": "sess_f6f44862-5a83-4425-b47d-c9b8d2eb5de7",
+        "timestamp": 1797853391002
+      },
+      {
+        "executionId": "84707581-eda2-42c8-8c8e-115c0a9813cb",
+        "chatSessionId": "sess_f6f44862-5a83-4425-b47d-c9b8d2eb5de7",
+        "timestamp": 1797856566508
+      },
+      {
+        "executionId": "84707581-eda2-42c8-8c8e-115c0a9813cb",
+        "chatSessionId": "sess_f6f44862-5a83-4425-b47d-c9b8d2eb5de7",
+        "timestamp": 1797856716810
+      }
+    ],
+    "7.1 `web/Gauge.go`: six handlers, body limit, trimming, uuid validation, list and dropdown parameter validation, static user id assignment": [
+      {
+        "executionId": "9e5a081a-7db4-4ca3-a62f-29998705aeb0",
+        "chatSessionId": "sess_f6f44862-5a83-4425-b47d-c9b8d2eb5de7",
+        "timestamp": 1797853391271
+      },
+      {
+        "executionId": "84707581-eda2-42c8-8c8e-115c0a9813cb",
+        "chatSessionId": "sess_f6f44862-5a83-4425-b47d-c9b8d2eb5de7",
+        "timestamp": 1797856724303
+      },
+      {
+        "executionId": "84707581-eda2-42c8-8c8e-115c0a9813cb",
+        "chatSessionId": "sess_f6f44862-5a83-4425-b47d-c9b8d2eb5de7",
+        "timestamp": 1797856879925
+      }
+    ],
+    "7.2 Add `GaugeService` to `CoreHandlerRegistryOptions` and register routes under `/api/v1/gauge-registration/gauges` with `/dropdown` before `/:uuid`, above the marker": [
+      {
+        "executionId": "9e5a081a-7db4-4ca3-a62f-29998705aeb0",
+        "chatSessionId": "sess_f6f44862-5a83-4425-b47d-c9b8d2eb5de7",
+        "timestamp": 1797853391604
+      },
+      {
+        "executionId": "84707581-eda2-42c8-8c8e-115c0a9813cb",
+        "chatSessionId": "sess_f6f44862-5a83-4425-b47d-c9b8d2eb5de7",
+        "timestamp": 1797856886283
+      },
+      {
+        "executionId": "84707581-eda2-42c8-8c8e-115c0a9813cb",
+        "chatSessionId": "sess_f6f44862-5a83-4425-b47d-c9b8d2eb5de7",
+        "timestamp": 1797856925518
+      }
+    ],
+    "7.3 Add providers in `wire.go` (repo, service, `Bind`s, empty `[]GaugeReferenceChecker`) and run `cd services/core/app && wire`; if `wire` is missing, report it and do not hand-edit `wire_gen.go`": [
+      {
+        "executionId": "9e5a081a-7db4-4ca3-a62f-29998705aeb0",
+        "chatSessionId": "sess_f6f44862-5a83-4425-b47d-c9b8d2eb5de7",
+        "timestamp": 1797853391911
+      },
+      {
+        "executionId": "84707581-eda2-42c8-8c8e-115c0a9813cb",
+        "chatSessionId": "sess_f6f44862-5a83-4425-b47d-c9b8d2eb5de7",
+        "timestamp": 1797856932059
+      },
+      {
+        "executionId": "84707581-eda2-42c8-8c8e-115c0a9813cb",
+        "chatSessionId": "sess_f6f44862-5a83-4425-b47d-c9b8d2eb5de7",
+        "timestamp": 1797857077639
+      }
+    ],
+    "8.1 Create, get, update, delete: success and each error status; server-owned request fields ignored": [
+      {
+        "executionId": "9e5a081a-7db4-4ca3-a62f-29998705aeb0",
+        "chatSessionId": "sess_f6f44862-5a83-4425-b47d-c9b8d2eb5de7",
+        "timestamp": 1797853392038
+      },
+      {
+        "executionId": "84707581-eda2-42c8-8c8e-115c0a9813cb",
+        "chatSessionId": "sess_f6f44862-5a83-4425-b47d-c9b8d2eb5de7",
+        "timestamp": 1797857083825
+      },
+      {
+        "executionId": "84707581-eda2-42c8-8c8e-115c0a9813cb",
+        "chatSessionId": "sess_f6f44862-5a83-4425-b47d-c9b8d2eb5de7",
+        "timestamp": 1797857286244
+      }
+    ],
+    "8.2 List: pagination, search, whitelisted filters and sort, invalid inputs": [
+      {
+        "executionId": "9e5a081a-7db4-4ca3-a62f-29998705aeb0",
+        "chatSessionId": "sess_f6f44862-5a83-4425-b47d-c9b8d2eb5de7",
+        "timestamp": 1797853392201
+      },
+      {
+        "executionId": "84707581-eda2-42c8-8c8e-115c0a9813cb",
+        "chatSessionId": "sess_f6f44862-5a83-4425-b47d-c9b8d2eb5de7",
+        "timestamp": 1797857292173
+      },
+      {
+        "executionId": "84707581-eda2-42c8-8c8e-115c0a9813cb",
+        "chatSessionId": "sess_f6f44862-5a83-4425-b47d-c9b8d2eb5de7",
+        "timestamp": 1797857410187
+      }
+    ],
+    "8.3 Dropdown: response has exactly `id, uuid, gaugeDesc, gaugeId`; `/dropdown` not routed to `/:uuid`; filters `plantId`, `buId`, `gaugeStatus`, `q` reach the service; invalid values return 400": [
+      {
+        "executionId": "9e5a081a-7db4-4ca3-a62f-29998705aeb0",
+        "chatSessionId": "sess_f6f44862-5a83-4425-b47d-c9b8d2eb5de7",
+        "timestamp": 1797853392343
+      },
+      {
+        "executionId": "84707581-eda2-42c8-8c8e-115c0a9813cb",
+        "chatSessionId": "sess_f6f44862-5a83-4425-b47d-c9b8d2eb5de7",
+        "timestamp": 1797857416773
+      },
+      {
+        "executionId": "84707581-eda2-42c8-8c8e-115c0a9813cb",
+        "chatSessionId": "sess_f6f44862-5a83-4425-b47d-c9b8d2eb5de7",
+        "timestamp": 1797857494747
+      }
+    ],
+    "9. Integration tests (`repo/Gauge_integration_test.go`, `//go:build integration`)": [
+      {
+        "executionId": "9e5a081a-7db4-4ca3-a62f-29998705aeb0",
+        "chatSessionId": "sess_f6f44862-5a83-4425-b47d-c9b8d2eb5de7",
+        "timestamp": 1797853392556
+      },
+      {
+        "executionId": "84707581-eda2-42c8-8c8e-115c0a9813cb",
+        "chatSessionId": "sess_f6f44862-5a83-4425-b47d-c9b8d2eb5de7",
+        "timestamp": 1797857502645
+      },
+      {
+        "executionId": "84707581-eda2-42c8-8c8e-115c0a9813cb",
+        "chatSessionId": "sess_f6f44862-5a83-4425-b47d-c9b8d2eb5de7",
+        "timestamp": 1797857799217
+      }
+    ],
+    "10.1 Create `postman/Gauge_Master.postman_collection.json` and `Gauge_Master.postman_environment.json` (`base_url`, `auth_token` empty, `gauge_uuid`): create stores `gauge_uuid`, then get, update, list, search, filters, dropdown, delete last, and a 404 request after delete; tests for status and envelope. Validate both files with a JSON parser": [
+      {
+        "executionId": "9e5a081a-7db4-4ca3-a62f-29998705aeb0",
+        "chatSessionId": "sess_f6f44862-5a83-4425-b47d-c9b8d2eb5de7",
+        "timestamp": 1797853392787
+      },
+      {
+        "executionId": "84707581-eda2-42c8-8c8e-115c0a9813cb",
+        "chatSessionId": "sess_f6f44862-5a83-4425-b47d-c9b8d2eb5de7",
+        "timestamp": 1797857805933
+      },
+      {
+        "executionId": "84707581-eda2-42c8-8c8e-115c0a9813cb",
+        "chatSessionId": "sess_f6f44862-5a83-4425-b47d-c9b8d2eb5de7",
+        "timestamp": 1797857892275
+      }
+    ],
+    "10.2 Update the README route list": [
+      {
+        "executionId": "9e5a081a-7db4-4ca3-a62f-29998705aeb0",
+        "chatSessionId": "sess_f6f44862-5a83-4425-b47d-c9b8d2eb5de7",
+        "timestamp": 1797853392937
+      },
+      {
+        "executionId": "84707581-eda2-42c8-8c8e-115c0a9813cb",
+        "chatSessionId": "sess_f6f44862-5a83-4425-b47d-c9b8d2eb5de7",
+        "timestamp": 1797857896784
+      },
+      {
+        "executionId": "84707581-eda2-42c8-8c8e-115c0a9813cb",
+        "chatSessionId": "sess_f6f44862-5a83-4425-b47d-c9b8d2eb5de7",
+        "timestamp": 1797857956762
+      }
+    ],
+    "11. Verify and report": [
+      {
+        "executionId": "9e5a081a-7db4-4ca3-a62f-29998705aeb0",
+        "chatSessionId": "sess_f6f44862-5a83-4425-b47d-c9b8d2eb5de7",
+        "timestamp": 1797853393269
+      },
+      {
+        "executionId": "84707581-eda2-42c8-8c8e-115c0a9813cb",
+        "chatSessionId": "sess_f6f44862-5a83-4425-b47d-c9b8d2eb5de7",
+        "timestamp": 1797857964677
+      },
+      {
+        "executionId": "84707581-eda2-42c8-8c8e-115c0a9813cb",
+        "chatSessionId": "sess_f6f44862-5a83-4425-b47d-c9b8d2eb5de7",
+        "timestamp": 1797858090639
+      }
+    ],
+    "2. Database migration": [
+      {
+        "executionId": "84707581-eda2-42c8-8c8e-115c0a9813cb",
+        "chatSessionId": "sess_f6f44862-5a83-4425-b47d-c9b8d2eb5de7",
+        "timestamp": 1797853850645
+      }
+    ],
+    "3. Types and converters": [
+      {
+        "executionId": "84707581-eda2-42c8-8c8e-115c0a9813cb",
+        "chatSessionId": "sess_f6f44862-5a83-4425-b47d-c9b8d2eb5de7",
+        "timestamp": 1797855258767
+      }
+    ],
+    "4. Pure helpers (`service/GaugeId.go`)": [
+      {
+        "executionId": "84707581-eda2-42c8-8c8e-115c0a9813cb",
+        "chatSessionId": "sess_f6f44862-5a83-4425-b47d-c9b8d2eb5de7",
+        "timestamp": 1797855554087
+      }
+    ],
+    "5. Repository": [
+      {
+        "executionId": "84707581-eda2-42c8-8c8e-115c0a9813cb",
+        "chatSessionId": "sess_f6f44862-5a83-4425-b47d-c9b8d2eb5de7",
+        "timestamp": 1797856170643
+      }
+    ],
+    "6. Service": [
+      {
+        "executionId": "84707581-eda2-42c8-8c8e-115c0a9813cb",
+        "chatSessionId": "sess_f6f44862-5a83-4425-b47d-c9b8d2eb5de7",
+        "timestamp": 1797856717034
+      }
+    ],
+    "7. Handlers, routes, wiring": [
+      {
+        "executionId": "84707581-eda2-42c8-8c8e-115c0a9813cb",
+        "chatSessionId": "sess_f6f44862-5a83-4425-b47d-c9b8d2eb5de7",
+        "timestamp": 1797857077876
+      }
+    ],
+    "8. API tests (`web/Gauge_test.go`)": [
+      {
+        "executionId": "84707581-eda2-42c8-8c8e-115c0a9813cb",
+        "chatSessionId": "sess_f6f44862-5a83-4425-b47d-c9b8d2eb5de7",
+        "timestamp": 1797857495356
+      }
+    ],
+    "10. Postman and docs": [
+      {
+        "executionId": "84707581-eda2-42c8-8c8e-115c0a9813cb",
+        "chatSessionId": "sess_f6f44862-5a83-4425-b47d-c9b8d2eb5de7",
+        "timestamp": 1797857957105
+      }
+    ]
+  }
+}

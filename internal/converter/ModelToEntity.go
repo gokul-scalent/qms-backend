@@ -153,3 +153,75 @@ func ProductModelToProductEntity(m model.Product) entity.Product {
 }
 
 //-----==-----==DO NOT ADD CODE BELOW THIS LINE------
+
+// GaugeMasterModelToGaugeMasterEntity maps a gauge row (with joined names) to an entity.
+// NULL columns become empty strings, a nil DeptID or a nil UpdatedAt.
+func GaugeMasterModelToGaugeMasterEntity(m model.GaugeMaster) entity.GaugeMaster {
+	var deptID *int64
+	if m.DeptID.Valid {
+		v := m.DeptID.Int64
+		deptID = &v
+	}
+	var updatedAt *time.Time
+	if m.UpdatedAt.Valid {
+		v := m.UpdatedAt.Time
+		updatedAt = &v
+	}
+	lastCalibration := m.LastCalibrationDate
+	return entity.GaugeMaster{
+		ID:                         m.ID,
+		UUID:                       m.UUID,
+		GaugeID:                    m.GaugeID,
+		GaugeDesc:                  m.GaugeDesc,
+		PlantID:                    m.PlantID,
+		PlantName:                  m.PlantName,
+		BuID:                       m.BuID,
+		BuCode:                     m.BuCode,
+		BuName:                     m.BuName,
+		GaugeType:                  m.GaugeType,
+		GoNogo:                     m.GoNogo,
+		GaugeLocation:              m.GaugeLocation,
+		Make:                       m.Make.String,
+		Model:                      m.Model.String,
+		SrNo:                       m.SrNo.String,
+		Standards:                  m.Standards.String,
+		Range:                      m.Range.String,
+		LC:                         m.LC.String,
+		DeptID:                     deptID,
+		DepartmentName:             m.DepartmentName.String,
+		PaymentConditions:          m.PaymentConditions.String,
+		RegistrationDate:           m.RegistrationDate,
+		GaugeStatus:                m.GaugeStatus,
+		Remark:                     m.Remark.String,
+		CalibrationFrequencyMonths: m.CalibrationFrequencyMonths,
+		LastCalibrationDate:        &lastCalibration,
+		NextCalibrationDate:        m.NextCalibrationDate,
+		MaintenanceRequired:        m.MaintenanceRequired,
+		NewlyPurchased:             m.NewlyPurchased,
+		PurchaseRemark:             m.PurchaseRemark.String,
+		CreatedByName:              m.CreatedByName,
+		UpdatedByName:              m.UpdatedByName,
+		CreatedAt:                  m.CreatedAt,
+		UpdatedAt:                  updatedAt,
+	}
+}
+
+// GaugeMasterListRowModelToGaugeMasterListItemEntity maps one list row.
+func GaugeMasterListRowModelToGaugeMasterListItemEntity(m model.GaugeMasterListRow) entity.GaugeMasterListItem {
+	return entity.GaugeMasterListItem{
+		UUID:          m.UUID,
+		GaugeID:       m.GaugeID,
+		GaugeDesc:     m.GaugeDesc,
+		GaugeType:     m.GaugeType,
+		PlantName:     m.PlantName,
+		BuName:        m.BuName,
+		CreatedAt:     m.CreatedAt,
+		CreatedByName: m.CreatedByName,
+		GaugeStatus:   m.GaugeStatus,
+	}
+}
+
+// GaugeMasterDropdownRowModelToGaugeMasterDropdownItemEntity maps one dropdown row.
+func GaugeMasterDropdownRowModelToGaugeMasterDropdownItemEntity(m model.GaugeMasterDropdownRow) entity.GaugeMasterDropdownItem {
+	return entity.GaugeMasterDropdownItem{ID: m.ID, UUID: m.UUID, GaugeDesc: m.GaugeDesc, GaugeID: m.GaugeID}
+}

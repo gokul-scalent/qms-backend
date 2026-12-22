@@ -32,7 +32,7 @@ Follow in order. Share a short plan (files, tables, routes, Casbin rows, assumpt
 
 ## 3. Database and Migrations
 
-- Scripts: `deployments/migrations/up/NNNNNN_<name>.up.sql` and `deployments/migrations/down/NNNNNN_<name>.down.sql` (golang-migrate style, sequential numbers, one-line purpose comment, down reverses up). The `deployments/` tree does not exist yet; get confirmation before creating it, and ask about a baseline of the existing schema.
+- Scripts: `deployments/migrations/up/YYYYMMDDHHMMSS_<name>.up.sql` and `deployments/migrations/down/YYYYMMDDHHMMSS_<name>.down.sql` (golang-migrate style, UTC timestamp prefix such as `20260427103000_create_gauge_master.up.sql`, same timestamp for the up and down pair; existing `000001` and `000002` keep their names; one-line purpose comment, down reverses up). The `deployments/` tree does not exist yet; get confirmation before creating it, and ask about a baseline of the existing schema.
 - Use exactly the specified table, columns, types, primary key, foreign keys, unique constraints, indexes and defaults. Add an index for columns used in filters, sorting or joins.
 - Timestamps and soft delete: follow the existing `users` convention (`created_at`, `updated_at`, `deleted_at`) unless the specification says otherwise. Soft-deleted tables need `deleted_at IS NULL` in every read and update, and delete sets `deleted_at`. A unique constraint on a soft-deleted table must account for deleted rows; raise this with the user.
 - Never edit an applied migration, and never touch unrelated tables.
