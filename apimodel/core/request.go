@@ -136,13 +136,11 @@ type CmsWorkflowMgmt struct {
 }
 
 type UpdateCmsWorkflowMgmtRequest struct {
-	UUID      string `json:"uUID" binding:"omitempty"`
-	BuUUID    string `json:"buUUID" binding:"omitempty"`
-	RoleID    int    `json:"roleID" binding:"omitempty"`
-	UserID    int    `json:"userID" binding:"omitempty"`
-	Status    string `json:"status" binding:"omitempty"`
-	CreatedBy int    `json:"createdBy" binding:"omitempty"`
-	UpdatedBy int    `json:"updatedBy" binding:"omitempty"`
+	UUID     string `json:"uUID" binding:"required"`
+	BuUUID   string `json:"buUUID" binding:"omitempty"`
+	RoleUUID string `json:"roleID" binding:"omitempty"`
+	UserUUID string `json:"userID" binding:"omitempty"`
+	Status   string `json:"status" binding:"omitempty"`
 }
 
 //-----==-----==DO NOT ADD CODE BELOW THIS LINE------

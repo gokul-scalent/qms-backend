@@ -5,7 +5,7 @@ import "time"
 type CmsWorkflowMgmt struct {
 	ID         int
 	UUID       string
-	BuUUID     string
+	Bu         BusinessUnit
 	Role       Role
 	User       User
 	Status     string

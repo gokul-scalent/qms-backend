@@ -46,19 +46,15 @@ func (h CoreHandlerRegistry) CreateCmsWorkflowMgmtHandler(c *gin.Context) {
 
 func (h CoreHandlerRegistry) PartialUpdateCmsWorkflowMgmtHandler(c *gin.Context) {
 	reqID, _ := context.GetRequestIDFromContext(c.Request.Context())
-	log.Info("core>web>cmsWorkflowMgmt: partial update cms workflow mgmt started", reqID)
+	log.Info("core>web>cmsWorkflowMgmt: partial update started", reqID)
 
-	cmsWorkflowMgmtIDStr := c.Param("id")
-	cmsWorkflowMgmtIDStr = strings.TrimSpace(cmsWorkflowMgmtIDStr)
+	cmsWorkflowMgmtUUID := strings.TrimSpace(c.Param("uuid"))
 
-	cmsWorkflowMgmtID, err := strconv.Atoi(cmsWorkflowMgmtIDStr)
-	if err != nil {
-		log.Error("invalid cmsWorkflowMgmt id", reqID)
-		httpUtils.ErrorResponse(c, errors.ResponseBadRequestError("invalid cmsWorkflowMgmt id"), nil)
+	if cmsWorkflowMgmtUUID == "" {
+		log.Error("invalid cms workflow mgmt uuid", reqID)
+		httpUtils.ErrorResponse(c, errors.ResponseBadRequestError("invalid cms workflow mgmt uuid"), nil)
 		return
 	}
-
-	log.Info("core>web>cmsWorkflowMgmt: partial cms workflow mgmt update started for cms workflow mgmt id "+cmsWorkflowMgmtIDStr, reqID)
 
 	cmsWorkflowMgmtRequest := &coreAPIModel.UpdateCmsWorkflowMgmtRequest{}
 	validationErrors, err := validation.DecodeAndValidate(c.Request.Body, cmsWorkflowMgmtRequest, c)
@@ -69,7 +65,7 @@ func (h CoreHandlerRegistry) PartialUpdateCmsWorkflowMgmtHandler(c *gin.Context)
 	}
 
 	cmsWorkflowMgmtEntity := converter.UpdateCmsWorkflowMgmtAPIRequestToCmsWorkflowMgmtEntity(cmsWorkflowMgmtRequest)
-	cmsWorkflowMgmtEntity.ID = cmsWorkflowMgmtID
+	cmsWorkflowMgmtEntity.UUID = cmsWorkflowMgmtUUID
 
 	errResp := h.Options.CmsWorkflowMgmtService.PartialUpdateCmsWorkflowMgmt(c.Request.Context(), cmsWorkflowMgmtEntity)
 	if errResp != nil {
@@ -78,7 +74,7 @@ func (h CoreHandlerRegistry) PartialUpdateCmsWorkflowMgmtHandler(c *gin.Context)
 		return
 	}
 
-	log.Info("core>web>cmsWorkflowMgmt: partial update cms workflow mgmt completed successfully for cms workflow mgmt id "+cmsWorkflowMgmtIDStr, reqID)
+	log.Info("core>web>cmsWorkflowMgmt: partial update completed successfully", reqID)
 	httpUtils.DataResponse(c, http.StatusOK, "partial update cms workflow mgmt completed successfully", nil)
 }
 
@@ -86,19 +82,10 @@ func (h CoreHandlerRegistry) GetCmsWorkflowMgmtbyIDHandler(c *gin.Context) {
 	reqID, _ := context.GetRequestIDFromContext(c.Request.Context())
 	log.Info("core>web>cmsWorkflowMgmt: get cms workflow mgmt started", reqID)
 
-	cmsWorkflowMgmtIDstr := c.Param("id")
-	cmsWorkflowMgmtIDstr = strings.TrimSpace(cmsWorkflowMgmtIDstr)
+	uuidstr := c.Param("uuid")
+	uuid := strings.TrimSpace(uuidstr)
 
-	cmsWorkflowMgmtID, err := strconv.Atoi(cmsWorkflowMgmtIDstr)
-	if err != nil {
-		log.Error("invalid cmsWorkflowMgmt id", reqID)
-		httpUtils.ErrorResponse(c, errors.ResponseBadRequestError("invalid cmsWorkflowMgmt id"), nil)
-		return
-	}
-
-	log.Info("core>web>cmsWorkflowMgmt:get cms workflow mgmt started for cms workflow mgmt id "+cmsWorkflowMgmtIDstr, reqID)
-
-	cmsWorkflowMgmt, errResp := h.Options.CmsWorkflowMgmtService.GetCmsWorkflowMgmtbyID(c.Request.Context(), cmsWorkflowMgmtID)
+	cmsWorkflowMgmt, errResp := h.Options.CmsWorkflowMgmtService.GetCmsWorkflowMgmtbyUUID(c.Request.Context(), uuid)
 	if errResp != nil {
 		log.Error(errResp.Error(), reqID)
 		httpUtils.ErrorResponse(c, errResp, nil)
@@ -107,7 +94,7 @@ func (h CoreHandlerRegistry) GetCmsWorkflowMgmtbyIDHandler(c *gin.Context) {
 
 	cmsWorkflowMgmtResponse := converter.CmsWorkflowMgmtEntityToCmsWorkflowMgmtAPIModelResponse(cmsWorkflowMgmt)
 
-	log.Info("core>web>cmsWorkflowMgmt: cms workflow mgmt fetched successfully for cms workflow mgmt id "+strconv.Itoa(cmsWorkflowMgmtID), reqID)
+	log.Info("core>web>cmsWorkflowMgmt: cms workflow mgmt fetched successfully for cms workflow mgmt id "+uuid, reqID)
 	httpUtils.DataResponse(c, http.StatusOK, "cms workflow mgmt fetched successfully", cmsWorkflowMgmtResponse)
 }
 
@@ -119,16 +106,27 @@ func (h CoreHandlerRegistry) ListCmsWorkflowMgmtHandler(c *gin.Context) {
 
 	queryParams := c.Request.URL.Query()
 
-	paramPageValue := queryParams.Get("page")
-	pageNo, _ := strconv.Atoi(paramPageValue)
+	pageNo, _ := strconv.Atoi(queryParams.Get("page"))
 
-	paramFilterVAlue := queryParams.Get("filtersJSON")
 	var filtersArray []apimodel.Filter
-	json.Unmarshal([]byte(paramFilterVAlue), &filtersArray)
+	if err := json.Unmarshal([]byte(queryParams.Get("filtersJSON")), &filtersArray); err != nil {
+		log.Error("invalid filtersJSON: "+err.Error(), reqID)
+		httpUtils.ErrorResponse(c, errors.ResponseBadRequestError("invalid filtersJSON"), nil)
+		return
+	}
 
-	paramSortOptionVAlue := queryParams.Get("sortOptionJSON")
 	var sortOption apimodel.SortOption
-	json.Unmarshal([]byte(paramSortOptionVAlue), &sortOption)
+	if err := json.Unmarshal([]byte(queryParams.Get("sortOptionJSON")), &sortOption); err != nil {
+		log.Error("invalid sortOptionJSON: "+err.Error(), reqID)
+		httpUtils.ErrorResponse(c, errors.ResponseBadRequestError("invalid sortOptionJSON"), nil)
+		return
+	}
+
+	module := strings.TrimSpace(queryParams.Get("module"))
+	if module == "" {
+		httpUtils.ErrorResponse(c, errors.ResponseBadRequestError("module is required"), nil)
+		return
+	}
 
 	listFiltersRequest.Page = pageNo
 	listFiltersRequest.Filters = filtersArray
@@ -136,7 +134,7 @@ func (h CoreHandlerRegistry) ListCmsWorkflowMgmtHandler(c *gin.Context) {
 
 	filterEntity := converter.FilterAPIRequestToFilterEntity(listFiltersRequest)
 
-	totalRecords, cmsWorkflowMgmtsEntity, errResp := h.Options.CmsWorkflowMgmtService.ListCmsWorkflowMgmt(c.Request.Context(), &filterEntity)
+	totalRecords, cmsWorkflowMgmtsEntity, errResp := h.Options.CmsWorkflowMgmtService.ListCmsWorkflowMgmt(c.Request.Context(), &filterEntity, module)
 	if errResp != nil {
 		log.Error(errResp.Error(), reqID)
 		httpUtils.ErrorResponse(c, errResp, nil)
@@ -146,15 +144,15 @@ func (h CoreHandlerRegistry) ListCmsWorkflowMgmtHandler(c *gin.Context) {
 	cmsWorkflowMgmtsListResponse := []coreAPIModel.CmsWorkflowMgmtResponse{}
 
 	for _, cmsWorkflowMgmtEntity := range cmsWorkflowMgmtsEntity {
-		cmsWorkflowMgmtresponse := converter.CmsWorkflowMgmtEntityToCmsWorkflowMgmtAPIModelResponse(cmsWorkflowMgmtEntity)
-		cmsWorkflowMgmtsListResponse = append(cmsWorkflowMgmtsListResponse, cmsWorkflowMgmtresponse)
+		response := converter.CmsWorkflowMgmtEntityToCmsWorkflowMgmtAPIModelResponse(cmsWorkflowMgmtEntity)
+		cmsWorkflowMgmtsListResponse = append(cmsWorkflowMgmtsListResponse, response)
 	}
 
-	var cmsWorkflowMgmtResponse coreAPIModel.CmsWorkflowMgmtListResponse
-	cmsWorkflowMgmtResponse.TotalRecords = totalRecords
-	cmsWorkflowMgmtResponse.NoOfRecordsPerPage = commonConstants.NO_OF_RECORDS_PER_PAGE
-	cmsWorkflowMgmtResponse.CmsWorkflowMgmt = cmsWorkflowMgmtsListResponse
+	var response coreAPIModel.CmsWorkflowMgmtListResponse
+	response.TotalRecords = totalRecords
+	response.NoOfRecordsPerPage = commonConstants.NO_OF_RECORDS_PER_PAGE
+	response.CmsWorkflowMgmt = cmsWorkflowMgmtsListResponse
 
 	log.Info("core>web>cmsWorkflowMgmt: cms workflow mgmt list completed", reqID)
-	httpUtils.DataResponse(c, http.StatusOK, "cms workflow mgmts fetched successfully", cmsWorkflowMgmtResponse)
+	httpUtils.DataResponse(c, http.StatusOK, "cms workflow mgmts fetched successfully", response)
 }

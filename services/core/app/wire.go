@@ -5,6 +5,7 @@ package main
 
 import (
 	"github.com/scalent.io/qms-backend/internal/auth"
+	microsoauth "github.com/scalent.io/qms-backend/internal/microsoftOauth"
 	"github.com/scalent.io/qms-backend/internal/middleware"
 	"github.com/scalent.io/qms-backend/pkg/casbin"
 	"github.com/scalent.io/qms-backend/pkg/db/cache"
@@ -54,6 +55,13 @@ var CoreModuleSet = wire.NewSet(
 
 	service.NewPlantServiceImpl,
 	wire.Bind(new(service.PlantService), new(*service.PlantServiceImpl)),
+
+	NewWebConfig,
+
+	NewMicrosoftOAuthConfig,
+	microsoauth.NewMicrosoftOAuth,
+	service.NewMicrosoftServiceImpl,
+	wire.Bind(new(service.MicrosoftService), new(*service.MicrosoftServiceImpl)),
 
 	repo.NewBURepoImpl,
 	wire.Bind(new(service.BURepo), new(*repo.BURepoImpl)),

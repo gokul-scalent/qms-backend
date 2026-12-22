@@ -111,8 +111,8 @@ type CommonFunctionRepo interface {
 type CmsWorkflowMgmtRepo interface {
 	CreateCmsWorkflowMgmt(ctx context.Context, cmsWorkflowMgmt entity.CmsWorkflowMgmt) (int, errors.Response)
 	PartialUpdateCmsWorkflowMgmt(ctx context.Context, cmsWorkflowMgmt entity.CmsWorkflowMgmt) errors.Response
-	GetCmsWorkflowMgmtbyID(ctx context.Context, cmsWorkflowMgmtID int) (entity.CmsWorkflowMgmt, errors.Response)
-	ListCmsWorkflowMgmt(ctx context.Context, filter *filters.ListFilter) (int, []entity.CmsWorkflowMgmt, errors.Response)
+	GetCmsWorkflowMgmtbyUUID(ctx context.Context, uuid string) (entity.CmsWorkflowMgmt, errors.Response)
+	ListCmsWorkflowMgmt(ctx context.Context, filter *filters.ListFilter, module string) (int, []entity.CmsWorkflowMgmt, errors.Response)
 	GetCmsWorkflowMgmtDetails(ctx context.Context, selectColumns []string, table string, whereColumn []string, args []interface{}) (*entity.CmsWorkflowMgmt, errors.Response)
 }
 

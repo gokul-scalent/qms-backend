@@ -14,6 +14,11 @@ type LoginService interface {
 	LogOut(ctx context.Context) errors.Response
 }
 
+type MicrosoftService interface {
+	GenerateLoginLink(ctx context.Context) (string, errors.Response)
+	LoginWithMicrosoft(ctx context.Context, code string, oauthState string) (*entity.User, string, errors.Response)
+}
+
 type HomeService interface {
 	Home(ctx context.Context) errors.Response
 }
@@ -90,8 +95,8 @@ type ProductService interface {
 type CmsWorkflowMgmtService interface {
 	CreateCmsWorkflowMgmt(ctx context.Context, cmsWorkflowMgmt entity.CmsWorkflowMgmt) (int, errors.Response)
 	PartialUpdateCmsWorkflowMgmt(ctx context.Context, cmsWorkflowMgmt entity.CmsWorkflowMgmt) errors.Response
-	GetCmsWorkflowMgmtbyID(ctx context.Context, cmsWorkflowMgmtID int) (entity.CmsWorkflowMgmt, errors.Response)
-	ListCmsWorkflowMgmt(ctx context.Context, filter *filters.ListFilter) (int, []entity.CmsWorkflowMgmt, errors.Response)
+	GetCmsWorkflowMgmtbyUUID(ctx context.Context, uuid string) (entity.CmsWorkflowMgmt, errors.Response)
+	ListCmsWorkflowMgmt(ctx context.Context, filter *filters.ListFilter, module string) (int, []entity.CmsWorkflowMgmt, errors.Response)
 }
 
 //-----==-----==DO NOT ADD CODE BELOW THIS LINE------

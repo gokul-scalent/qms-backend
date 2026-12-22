@@ -49,25 +49,25 @@ func (s *CmsWorkflowMgmtServiceImpl) PartialUpdateCmsWorkflowMgmt(ctx context.Co
 	return nil
 }
 
-func (s *CmsWorkflowMgmtServiceImpl) GetCmsWorkflowMgmtbyID(ctx context.Context, cmsWorkflowMgmtID int) (entity.CmsWorkflowMgmt, errors.Response) {
+func (s *CmsWorkflowMgmtServiceImpl) GetCmsWorkflowMgmtbyUUID(ctx context.Context, uuid string) (entity.CmsWorkflowMgmt, errors.Response) {
 	reqID, _ := qmsContext.GetRequestIDFromContext(ctx)
-	log.Info("core>service>cmsWorkflowMgmt: get cms workflow mgmt started for cms workflow mgmt id "+strconv.Itoa(cmsWorkflowMgmtID), reqID)
+	log.Info("core>service>cmsWorkflowMgmt: get cms workflow mgmt started for cms workflow mgmt id "+uuid, reqID)
 
-	cmsWorkflowMgmt, errResp := s.cmsWorkflowMgmtRepo.GetCmsWorkflowMgmtbyID(ctx, cmsWorkflowMgmtID)
+	cmsWorkflowMgmt, errResp := s.cmsWorkflowMgmtRepo.GetCmsWorkflowMgmtbyUUID(ctx, uuid)
 	if errResp != nil {
 		log.Error(errResp.Error(), reqID)
 		return entity.CmsWorkflowMgmt{}, errResp
 	}
 
-	log.Info("core>service>cmsWorkflowMgmt: cms workflow mgmt fetched successfully for cms workflow mgmt id "+strconv.Itoa(cmsWorkflowMgmtID), reqID)
+	log.Info("core>service>cmsWorkflowMgmt: cms workflow mgmt fetched successfully for cms workflow mgmt id "+uuid, reqID)
 	return cmsWorkflowMgmt, nil
 }
 
-func (s *CmsWorkflowMgmtServiceImpl) ListCmsWorkflowMgmt(ctx context.Context, filter *filters.ListFilter) (int, []entity.CmsWorkflowMgmt, errors.Response) {
+func (s *CmsWorkflowMgmtServiceImpl) ListCmsWorkflowMgmt(ctx context.Context, filter *filters.ListFilter, module string) (int, []entity.CmsWorkflowMgmt, errors.Response) {
 	reqID, _ := qmsContext.GetRequestIDFromContext(ctx)
 	log.Info("core>service>cmsWorkflowMgmt: cms workflow mgmt list started", reqID)
 
-	totalRecords, cmsWorkflowMgmtsEntity, errResp := s.cmsWorkflowMgmtRepo.ListCmsWorkflowMgmt(ctx, filter)
+	totalRecords, cmsWorkflowMgmtsEntity, errResp := s.cmsWorkflowMgmtRepo.ListCmsWorkflowMgmt(ctx, filter, module)
 	if errResp != nil {
 		log.Error(errResp.Error(), reqID)
 		return 0, nil, errResp

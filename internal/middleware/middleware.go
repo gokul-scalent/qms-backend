@@ -2,6 +2,7 @@ package middleware
 
 import (
 	"context"
+	"net/http"
 	"strings"
 
 	auth "github.com/scalent.io/qms-backend/internal/auth"
@@ -40,32 +41,28 @@ func (m *MiddlewareImpl) Cors() gin.HandlerFunc {
 	return func(c *gin.Context) {
 		origin := c.Request.Header.Get("Origin")
 
-		// Check if origin domain is in allowed list
-		allowed := false
-		for _, d := range allowedDomains {
-			if strings.EqualFold(origin, d) {
-				allowed = true
-				break
+		if origin != "" {
+			allowed := false
+			for _, domain := range allowedDomains {
+				if strings.EqualFold(origin, domain) {
+					allowed = true
+					break
+				}
 			}
-		}
 
-		// As on production server we are not getting the value of the origin, so variable allowed set to true
-		allowed = true
+			if !allowed {
+				c.AbortWithStatusJSON(403, gin.H{"error": "CORS policy: origin not allowed"})
+				return
+			}
 
-		if allowed {
 			c.Writer.Header().Set("Access-Control-Allow-Origin", origin)
-			c.Writer.Header().Set("Vary", "Origin") // ensures caching works correctly with multiple origins
+			c.Writer.Header().Set("Vary", "Origin")
 			c.Writer.Header().Set("Access-Control-Allow-Credentials", "true")
-			c.Writer.Header().Set("Access-Control-Allow-Headers", "Content-Type, Content-Length, Accept-Encoding, X-CSRF-Token, Authorization, accept, origin, Cache-Control, X-Requested-With, token")
-			c.Writer.Header().Set("Access-Control-Allow-Methods", "POST, OPTIONS, GET, PUT, PATCH, DELETE")
-			c.Writer.Header().Set("Access-Control-Max-Age", "7200") // Preflight requests getting slow, 2 hours chrome limit, Firefox has 24 hours limit
-		} else {
-			// If not allowed, block request
-			c.AbortWithStatusJSON(403, gin.H{"error": "CORS policy: origin not allowed"})
-			return
+			c.Writer.Header().Set("Access-Control-Allow-Headers", "Content-Type, Authorization, X-CSRF-Token, token")
+			c.Writer.Header().Set("Access-Control-Allow-Methods", "GET, POST, PUT, PATCH, DELETE, OPTIONS")
 		}
 
-		if c.Request.Method == "OPTIONS" {
+		if c.Request.Method == http.MethodOptions {
 			c.AbortWithStatus(204)
 			return
 		}
@@ -91,7 +88,7 @@ func (m *MiddlewareImpl) Access() gin.HandlerFunc {
 			c.Writer.Header().Add(projectContext.REQUEST_ID, reqID)
 			// send the request ID in response header
 		} else {
-			ctx = context.WithValue(c, projectContext.ContextKey(projectContext.REQUEST_ID), reqID)
+			ctx = context.WithValue(ctx, projectContext.ContextKey(projectContext.REQUEST_ID), reqID)
 			c.Writer.Header().Add(projectContext.REQUEST_ID, reqID)
 		}
 
@@ -152,7 +149,7 @@ func (m *MiddlewareImpl) AccessCookie() gin.HandlerFunc {
 			c.Writer.Header().Add(projectContext.REQUEST_ID, reqID)
 			// send the request ID in response header
 		} else {
-			ctx = context.WithValue(c, projectContext.ContextKey(projectContext.REQUEST_ID), reqID)
+			ctx = context.WithValue(ctx, projectContext.ContextKey(projectContext.REQUEST_ID), reqID)
 			c.Writer.Header().Add(projectContext.REQUEST_ID, reqID)
 		}
 
