@@ -22,6 +22,10 @@ const (
 	NOGO   = "NO-GO"
 	GONOGO = "GO-NOGO"
 )
+const (
+	YES = "YES"
+	No  = "NO"
+)
 
 // GaugeMaster location values (gauge_master.gauge_location).
 const (
@@ -51,9 +55,9 @@ const (
 var (
 	GaugeTypes = []string{GaugeTypeVariable, GaugeTypeAttribute}
 
-	GaugeGoNoValues = []string{GO, NOGO, GONOGO}
-
-	GaugeLocations = []string{
+	GaugeGoNoValues  = []string{GO, NOGO, GONOGO}
+	GaugeYesNoValues = []string{YES, No}
+	GaugeLocations   = []string{
 		GaugeLocationIncoming,
 		GaugeLocationInProcess,
 		GaugeLocationSupplier,
