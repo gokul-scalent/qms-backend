@@ -132,7 +132,7 @@ type CmsWorkflowMgmt struct {
 	BuID   string `json:"buUUID" binding:"required"`
 	RoleID string `json:"roleUUID" binding:"required"`
 	UserID string `json:"userUUID" binding:"required"`
-	Module string `json:"module" binding:"required"`
+	Module string `json:"module"  binding:"required,oneof=CANGE_MGMT CSR_MGMT DOCUMENT_MGMT DEVIATION_MGMT"`
 }
 
 type UpdateCmsWorkflowMgmtRequest struct {
@@ -141,6 +141,22 @@ type UpdateCmsWorkflowMgmtRequest struct {
 	RoleUUID string `json:"roleID" binding:"omitempty"`
 	UserUUID string `json:"userID" binding:"omitempty"`
 	Status   string `json:"status" binding:"omitempty"`
+}
+
+type CftMember struct {
+	BuUUID          string `json:"buUUID" binding:"required"`
+	UserUUIID       string `json:"userUUID" binding:"required"`
+	DepartmentUUIID string `json:"departmentUUID" binding:"required"`
+	Module          string `json:"module" binding:"required,oneof=CANGE_MGMT CSR_MGMT DOCUMENT_MGMT DEVIATION_MGMT"`
+	DeviationType   string `json:"deviationType"  binding:"omitempty,oneof=DESIGN SUPPLIER RAW_MATERIAL PROCESS OTHER"`
+}
+type UpdateCftMemberRequest struct {
+	BuUUID         string `json:"buUUID" binding:"omitempty"`
+	UserUUID       string `json:"userUUID" binding:"omitempty"`
+	DepartmentUUID string `json:"departmentUUID" binding:"omitempty"`
+	Module         string `json:"module" binding:"omitempty,oneof=CANGE_MGMT CSR_MGMT DOCUMENT_MGMT DEVIATION_MGMT"`
+	DeviationType  string `json:"deviationType" binding:"omitempty,oneof=DESIGN SUPPLIER RAW_MATERIAL PROCESS OTHER"`
+	Status         string `json:"status" binding:"omitempty"`
 }
 
 //-----==-----==DO NOT ADD CODE BELOW THIS LINE------

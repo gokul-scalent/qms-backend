@@ -102,6 +102,12 @@ var CoreModuleSet = wire.NewSet(
 	service.NewCmsWorkflowMgmtServiceImpl,
 	wire.Bind(new(service.CmsWorkflowMgmtService), new(*service.CmsWorkflowMgmtServiceImpl)),
 
+	repo.NewCftMemberRepoImpl,
+	wire.Bind(new(service.CftMemberRepo), new(*repo.CftMemberRepoImpl)),
+
+	service.NewCftMemberServiceImpl,
+	wire.Bind(new(service.CftMemberService), new(*service.CftMemberServiceImpl)),
+
 	//-----==-----==DO NOT ADD CODE BELOW THIS LINE------
 )
 

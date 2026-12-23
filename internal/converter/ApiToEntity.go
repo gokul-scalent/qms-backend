@@ -270,4 +270,28 @@ func UpdateCmsWorkflowMgmtAPIRequestToCmsWorkflowMgmtEntity(request *coreAPIMode
 	return e
 }
 
+func CftMemberAPIToCftMemberEntity(request *coreAPIModel.CftMember) entity.CftMember {
+	e := entity.CftMember{
+		Bu:            entity.BusinessUnit{UUID: request.BuUUID},
+		User:          entity.User{UUID: request.UserUUIID},
+		Department:    entity.Department{UUID: request.DepartmentUUIID},
+		Module:        request.Module,
+		DeviationType: request.DeviationType,
+	}
+
+	return e
+}
+func UpdateCftMemberAPIRequestToCftMemberEntity(request *coreAPIModel.UpdateCftMemberRequest) entity.CftMember {
+	e := entity.CftMember{
+		Bu:            entity.BusinessUnit{UUID: request.BuUUID},
+		User:          entity.User{UUID: request.UserUUID},
+		Department:    entity.Department{UUID: request.DepartmentUUID},
+		Module:        request.Module,
+		DeviationType: request.DeviationType,
+		Status:        request.Status,
+	}
+
+	return e
+}
+
 //-----==-----==DO NOT ADD CODE BELOW THIS LINE------

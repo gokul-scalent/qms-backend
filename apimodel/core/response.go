@@ -175,4 +175,25 @@ type CmsWorkflowMgmtListResponse struct {
 	CmsWorkflowMgmt    []CmsWorkflowMgmtResponse
 }
 
+
+
+type CftMemberResponse struct {
+	ID int `json:"ID"`
+	PlantID int `json:"plantID"`
+	BuID int `json:"buID"`
+	UserID int `json:"userID"`
+	DepartmentID int `json:"departmentID"`
+	Module string `json:"module"`
+	DeviationType string `json:"deviationType"`
+	Status string `json:"status"`
+	CreatedBy int `json:"createdBy"`
+	UpdatedBy int `json:"updatedBy"`
+}
+
+type CftMemberListResponse struct {
+	TotalRecords      	 int        	            `json:"totalRecords"`
+	NoOfRecordsPerPage 	 int               	     `json:"noOfRecordsPerPage"`
+	CftMember 	[]CftMemberResponse
+}
+
 //-----==-----==DO NOT ADD CODE BELOW THIS LINE------

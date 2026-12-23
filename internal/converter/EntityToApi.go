@@ -149,4 +149,21 @@ func CmsWorkflowMgmtEntityToCmsWorkflowMgmtAPIModelResponse(e entity.CmsWorkflow
 	}
 }
 
+func CftMemberEntityToCftMemberAPIModelResponse(e entity.CftMember) coreAPIModel.CftMemberResponse {
+	list := coreAPIModel.CftMemberResponse{
+
+		ID:      e.ID,
+		PlantID: e.Plant.ID,
+		//BuID:          e.BuID,
+		UserID:        e.User.ID,
+		DepartmentID:  e.Department.ID,
+		Module:        e.Module,
+		DeviationType: e.DeviationType,
+		Status:        e.Status,
+		CreatedBy:     e.CreatedBy,
+		UpdatedBy:     e.UpdatedBy,
+	}
+	return list
+}
+
 //-----==-----==DO NOT ADD CODE BELOW THIS LINE------

@@ -116,4 +116,12 @@ type CmsWorkflowMgmtRepo interface {
 	GetCmsWorkflowMgmtDetails(ctx context.Context, selectColumns []string, table string, whereColumn []string, args []interface{}) (*entity.CmsWorkflowMgmt, errors.Response)
 }
 
+type CftMemberRepo interface {
+	CreateCftMember(ctx context.Context, cftMember entity.CftMember, userID int, cftUUID string) (int, errors.Response)
+	PartialUpdateCftMember(ctx context.Context, cftMember entity.CftMember) errors.Response
+	GetCftMemberbyID(ctx context.Context, cftMemberID int) (entity.CftMember, errors.Response)
+	ListCftMember(ctx context.Context, filter *filters.ListFilter) (int, []entity.CftMember, errors.Response)
+	GetCftMemberDetails(ctx context.Context, selectColumns []string, table string, whereColumn []string, args []interface{}) (*entity.CftMember, errors.Response)
+}
+
 //-----==-----==DO NOT ADD CODE BELOW THIS LINE------

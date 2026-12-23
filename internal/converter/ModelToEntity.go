@@ -170,4 +170,25 @@ func CmsWorkflowMgmtModelToCmsWorkflowMgmtEntity(m model.CmsWorkflowMgmt) entity
 	return e
 }
 
+func CftMemberModelToCftMemberEntity(m model.CftMember) entity.CftMember {
+	e := entity.CftMember{
+
+		ID:    m.ID,
+		UUID:  m.UUID,
+		Plant: entity.Plant{ID: m.PlantID},
+		//BuID:          m.BuID,
+		User:          entity.User{ID: m.UserID},
+		Department:    entity.Department{ID: m.DepartmentID},
+		Module:        m.Module,
+		DeviationType: m.DeviationType.String,
+		Status:        m.Status,
+		CreatedBy:     int(m.CreatedBy.Int64),
+		UpdatedBy:     int(m.UpdatedBy.Int64),
+		CreatedAt:     m.CreatedAt,
+		UpdatedAt:     m.UpdatedAt,
+		DeletedAt:     m.DeletedAt.Time,
+	}
+	return e
+}
+
 //-----==-----==DO NOT ADD CODE BELOW THIS LINE------

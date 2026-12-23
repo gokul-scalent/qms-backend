@@ -1,0 +1,115 @@
+{
+  "pbtResults": {},
+  "executionHistory": {
+    "3. Fix for CFT member UUID-to-id resolution (create and partial update)": [
+      {
+        "executionId": "d3348651-413e-48cb-8bf9-56d563fbef2d",
+        "chatSessionId": "sess_ca87777e-57ca-45b2-863e-c6d3b11c339c",
+        "timestamp": 1798009847595
+      }
+    ],
+    "3.2 Repair the build break in `services/core/repo/CftMember.go`": [
+      {
+        "executionId": "d3348651-413e-48cb-8bf9-56d563fbef2d",
+        "chatSessionId": "sess_ca87777e-57ca-45b2-863e-c6d3b11c339c",
+        "timestamp": 1798009990243
+      },
+      {
+        "executionId": "d3348651-413e-48cb-8bf9-56d563fbef2d",
+        "chatSessionId": "sess_ca87777e-57ca-45b2-863e-c6d3b11c339c",
+        "timestamp": 1798010032664
+      }
+    ],
+    "3.1 Confirm open items before coding": [
+      {
+        "executionId": "d3348651-413e-48cb-8bf9-56d563fbef2d",
+        "chatSessionId": "sess_ca87777e-57ca-45b2-863e-c6d3b11c339c",
+        "timestamp": 1798009990565
+      }
+    ],
+    "3.3 Add the reference-resolution helper in `services/core/repo/CftMember.go`": [
+      {
+        "executionId": "d3348651-413e-48cb-8bf9-56d563fbef2d",
+        "chatSessionId": "sess_ca87777e-57ca-45b2-863e-c6d3b11c339c",
+        "timestamp": 1798010033225
+      },
+      {
+        "executionId": "d3348651-413e-48cb-8bf9-56d563fbef2d",
+        "chatSessionId": "sess_ca87777e-57ca-45b2-863e-c6d3b11c339c",
+        "timestamp": 1798010099642
+      }
+    ],
+    "3.4 Rewrite repo `CreateCftMember`": [
+      {
+        "executionId": "d3348651-413e-48cb-8bf9-56d563fbef2d",
+        "chatSessionId": "sess_ca87777e-57ca-45b2-863e-c6d3b11c339c",
+        "timestamp": 1798010099979
+      },
+      {
+        "executionId": "d3348651-413e-48cb-8bf9-56d563fbef2d",
+        "chatSessionId": "sess_ca87777e-57ca-45b2-863e-c6d3b11c339c",
+        "timestamp": 1798010228202
+      }
+    ],
+    "3.5 Rewrite repo `PartialUpdateCftMember`": [
+      {
+        "executionId": "d3348651-413e-48cb-8bf9-56d563fbef2d",
+        "chatSessionId": "sess_ca87777e-57ca-45b2-863e-c6d3b11c339c",
+        "timestamp": 1798010228721
+      },
+      {
+        "executionId": "d3348651-413e-48cb-8bf9-56d563fbef2d",
+        "chatSessionId": "sess_ca87777e-57ca-45b2-863e-c6d3b11c339c",
+        "timestamp": 1798010282343
+      }
+    ],
+    "3.6 Use explicit columns and context in repo reads": [
+      {
+        "executionId": "d3348651-413e-48cb-8bf9-56d563fbef2d",
+        "chatSessionId": "sess_ca87777e-57ca-45b2-863e-c6d3b11c339c",
+        "timestamp": 1798010282860
+      },
+      {
+        "executionId": "d3348651-413e-48cb-8bf9-56d563fbef2d",
+        "chatSessionId": "sess_ca87777e-57ca-45b2-863e-c6d3b11c339c",
+        "timestamp": 1798010364234
+      }
+    ],
+    "3.7 Update the service in `services/core/service/CftMember.go`": [
+      {
+        "executionId": "d3348651-413e-48cb-8bf9-56d563fbef2d",
+        "chatSessionId": "sess_ca87777e-57ca-45b2-863e-c6d3b11c339c",
+        "timestamp": 1798010289313
+      },
+      {
+        "executionId": "d3348651-413e-48cb-8bf9-56d563fbef2d",
+        "chatSessionId": "sess_ca87777e-57ca-45b2-863e-c6d3b11c339c",
+        "timestamp": 1798010365095
+      }
+    ],
+    "3.8 Update the handler in `services/core/web/CftMember.go`": [
+      {
+        "executionId": "d3348651-413e-48cb-8bf9-56d563fbef2d",
+        "chatSessionId": "sess_ca87777e-57ca-45b2-863e-c6d3b11c339c",
+        "timestamp": 1798010289925
+      },
+      {
+        "executionId": "d3348651-413e-48cb-8bf9-56d563fbef2d",
+        "chatSessionId": "sess_ca87777e-57ca-45b2-863e-c6d3b11c339c",
+        "timestamp": 1798010365567
+      }
+    ],
+    "3.9 Update the request type and converter": [
+      {
+        "executionId": "d3348651-413e-48cb-8bf9-56d563fbef2d",
+        "chatSessionId": "sess_ca87777e-57ca-45b2-863e-c6d3b11c339c",
+        "timestamp": 1798010290380
+      },
+      {
+        "executionId": "d3348651-413e-48cb-8bf9-56d563fbef2d",
+        "chatSessionId": "sess_ca87777e-57ca-45b2-863e-c6d3b11c339c",
+        "timestamp": 1798010366081
+      }
+    ]
+  }
+}

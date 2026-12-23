@@ -6,6 +6,7 @@ import "time"
 // The country, state and city names are filled when a plant is read.
 type Plant struct {
 	ID           int
+	UUID         string
 	PlantName    string
 	AddressLine1 string
 	AddressLine2 string

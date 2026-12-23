@@ -21,10 +21,10 @@ type CoreHandlerRegistryOptions struct {
 	DocumentCategoryMasterService coreService.DocumentCategoryMasterService
 	ManufacturingLineService      coreService.ManufacturingLineService
 	ProductService                coreService.ProductService
-
-	Webconfig              *Webconfig
-	MicrosoftService       coreService.MicrosoftService
-	CmsWorkflowMgmtService coreService.CmsWorkflowMgmtService
+	Webconfig                     *Webconfig
+	MicrosoftService              coreService.MicrosoftService
+	CmsWorkflowMgmtService        coreService.CmsWorkflowMgmtService
+	CftMemberService              coreService.CftMemberService
 }
 
 type CoreHandlerRegistry struct {
@@ -129,6 +129,11 @@ func (h CoreHandlerRegistry) registerRoutes() (*gin.Engine, error) {
 	cmsWorkflowMgmtRouter.GET("/:id", h.GetCmsWorkflowMgmtbyIDHandler)
 	cmsWorkflowMgmtRouter.GET("/", h.ListCmsWorkflowMgmtHandler)
 
+	cftMemberRouter := coreRouter.Group("/cft-member")
+	cftMemberRouter.POST("/", h.CreateCftMemberHandler)
+	cftMemberRouter.PATCH("/:id", h.PartialUpdateCftMemberHandler)
+	cftMemberRouter.GET("/:id", h.GetCftMemberbyIDHandler)
+	cftMemberRouter.GET("/", h.ListCftMemberHandler)
 	//-----==-----==DO NOT ADD CODE BELOW THIS LINE------
 	return router, nil
 }

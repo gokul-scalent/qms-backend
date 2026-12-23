@@ -99,4 +99,11 @@ type CmsWorkflowMgmtService interface {
 	ListCmsWorkflowMgmt(ctx context.Context, filter *filters.ListFilter, module string) (int, []entity.CmsWorkflowMgmt, errors.Response)
 }
 
+type CftMemberService interface {
+	CreateCftMember(ctx context.Context, cftMember entity.CftMember) (int, errors.Response)
+	PartialUpdateCftMember(ctx context.Context, cftMember entity.CftMember) errors.Response
+	GetCftMemberbyID(ctx context.Context, cftMemberID int) (entity.CftMember, errors.Response)
+	ListCftMember(ctx context.Context, filter *filters.ListFilter) (int, []entity.CftMember, errors.Response)
+}
+
 //-----==-----==DO NOT ADD CODE BELOW THIS LINE------
