@@ -142,11 +142,10 @@ func PlantAPIToPlantEntity(request *coreAPIModel.PlantRequest) entity.Plant {
 // service, not the client.
 func BUAPIToBUEntity(request *coreAPIModel.BURequest) entity.BusinessUnit {
 	return entity.BusinessUnit{
-		PlantUUID:   strings.TrimSpace(request.PlantUUID),
-		Code:        strings.TrimSpace(request.Code),
-		Name:        strings.TrimSpace(request.Name),
-		Description: strings.TrimSpace(request.Description),
-		Status:      strings.TrimSpace(request.Status),
+		PlantUUID: strings.TrimSpace(request.PlantUUID),
+		Code:      strings.TrimSpace(request.Code),
+		Name:      strings.TrimSpace(request.Name),
+		Status:    strings.TrimSpace(request.Status),
 	}
 }
 

@@ -7,6 +7,7 @@ import (
 	"strings"
 
 	"github.com/go-sql-driver/mysql"
+	"github.com/google/uuid"
 	"github.com/jmoiron/sqlx"
 	"github.com/scalent.io/qms-backend/entity"
 	commonConstants "github.com/scalent.io/qms-backend/entity/commonConstants"
@@ -48,11 +49,32 @@ func NewPlantRepoImpl(db *sqlx.DB) (*PlantRepoImpl, error) {
 func (r *PlantRepoImpl) CreatePlant(ctx context.Context, plant entity.Plant) (int64, errors.Response) {
 	reqID, _ := qmsContext.GetRequestIDFromContext(ctx)
 	log.Info("core>repo>plant: CreatePlant started", reqID)
+
+	plantUUID := uuid.NewString()
+
 	res, err := r.db.ExecContext(ctx,
-		"INSERT INTO plants (plant_name, address_line_1, address_line_2, country_id, state_id, city_id, pincode, status) VALUES (?, ?, ?, ?, ?, ?, ?, ?)",
-		plant.PlantName, plantNullString(plant.AddressLine1), plantNullString(plant.AddressLine2),
-		plant.CountryID, plant.StateID, plant.CityID, plantNullString(plant.Pincode),
-		plantStatusOrDefault(plant.Status))
+		`INSERT INTO plants (
+            uuid,
+            plant_name,
+            address_line_1,
+            address_line_2,
+            country_id,
+            state_id,
+            city_id,
+            pincode,
+            status
+        ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+		plantUUID,
+		plant.PlantName,
+		plantNullString(plant.AddressLine1),
+		plantNullString(plant.AddressLine2),
+		plant.CountryID,
+		plant.StateID,
+		plant.CityID,
+		plantNullString(plant.Pincode),
+		plantStatusOrDefault(plant.Status),
+	)
+
 	if err != nil {
 		log.Error("core>repo>plant: CreatePlant failed: "+err.Error(), reqID)
 		return 0, plantMapWriteError(err)

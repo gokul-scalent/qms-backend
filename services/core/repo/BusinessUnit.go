@@ -24,7 +24,7 @@ const mysqlDuplicateEntry uint16 = 1062
 
 // buColumns is the explicit column list used by every business unit read.
 // The joined plant identifiers are aliased to the model's db tags.
-const buColumns = "bu.id, bu.uuid, bu.plant_id, bu.code, bu.name, bu.description, bu.status, bu.created_at, bu.updated_at, p.uuid AS plant_uuid, p.plant_code AS plant_code, p.plant_name AS plant_name"
+const buColumns = "bu.id, bu.uuid, bu.plant_id, bu.code, bu.name, bu.status, bu.created_at, bu.updated_at, p.uuid AS plant_uuid, p.plant_name AS plant_name"
 
 // buFrom is the joined read source; every list query joins plants.
 const buFrom = " FROM business_units bu INNER JOIN plants p ON bu.plant_id = p.id"
@@ -51,8 +51,8 @@ func (r *BURepoImpl) CreateBU(ctx context.Context, bu entity.BusinessUnit) (stri
 	log.Info("core>repo>bu: CreateBU started", reqID)
 
 	_, err := r.db.ExecContext(ctx,
-		"INSERT INTO business_units (uuid, plant_id, code, name, description, status) VALUES (?, ?, ?, ?, ?, ?)",
-		bu.UUID, bu.PlantID, bu.Code, bu.Name, buNullString(bu.Description), buStatusOrDefault(bu.Status))
+		"INSERT INTO business_units (uuid, plant_id, code, name, status) VALUES (?, ?, ?, ?, ?, ?)",
+		bu.UUID, bu.PlantID, bu.Code, bu.Name, buStatusOrDefault(bu.Status))
 	if err != nil {
 		log.Error("core>repo>bu: CreateBU failed: "+err.Error(), reqID)
 		return "", buMapWriteError(err)
@@ -155,8 +155,8 @@ func (r *BURepoImpl) UpdateBU(ctx context.Context, uuid string, bu entity.Busine
 	log.Info("core>repo>bu: UpdateBU started", reqID)
 
 	res, err := r.db.ExecContext(ctx,
-		"UPDATE business_units SET plant_id = ?, code = ?, name = ?, description = ?, status = ? WHERE uuid = ? AND deleted_at IS NULL",
-		bu.PlantID, bu.Code, bu.Name, buNullString(bu.Description), buStatusOrDefault(bu.Status), uuid)
+		"UPDATE business_units SET plant_id = ?, code = ?, name = ?, status = ? WHERE uuid = ? AND deleted_at IS NULL",
+		bu.PlantID, bu.Code, bu.Name, buStatusOrDefault(bu.Status), uuid)
 	if err != nil {
 		log.Error("core>repo>bu: UpdateBU failed: "+err.Error(), reqID)
 		return buMapWriteError(err)

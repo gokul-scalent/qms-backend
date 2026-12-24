@@ -80,14 +80,14 @@ func (h CoreHandlerRegistry) registerRoutes() (*gin.Engine, error) {
 	userRouter.GET("/list", h.ListUserHandler)
 	userRouter.POST("/import", h.ImportUsersHandler)
 
-	plantRouter := coreRouter.Group("/api/v1/plants")
+	plantRouter := coreRouter.Group("/plant")
 	plantRouter.POST("/", h.CreatePlantHandler)
-	plantRouter.GET("/", h.ListPlantHandler)
+	plantRouter.GET("/list", h.ListPlantHandler)
 	plantRouter.GET("/:id", h.GetPlantByIDHandler)
 	plantRouter.PUT("/:id", h.UpdatePlantHandler)
 	plantRouter.DELETE("/:id", h.DeletePlantHandler)
 
-	buRouter := coreRouter.Group("/api/v1/business-units")
+	buRouter := coreRouter.Group("/business-unit")
 	buRouter.POST("/", h.CreateBUHandler)
 	buRouter.GET("/list", h.ListBUHandler)
 	buRouter.GET("/:uuid", h.GetBUByUUIDHandler)

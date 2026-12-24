@@ -74,18 +74,16 @@ func PlantModelToPlantEntity(m model.Plant) entity.Plant {
 // BusinessUnit entity, trimming strings and unwrapping NULL columns.
 func BUModelToBUEntity(m model.BusinessUnit) entity.BusinessUnit {
 	return entity.BusinessUnit{
-		ID:          m.ID,
-		UUID:        strings.TrimSpace(m.UUID),
-		PlantID:     m.PlantID,
-		PlantUUID:   strings.TrimSpace(m.PlantUUID),
-		PlantCode:   strings.TrimSpace(m.PlantCode),
-		PlantName:   strings.TrimSpace(m.PlantName),
-		Code:        strings.TrimSpace(m.Code),
-		Name:        strings.TrimSpace(m.Name),
-		Description: strings.TrimSpace(m.Description.String),
-		Status:      strings.TrimSpace(m.Status),
-		CreatedAt:   m.CreatedAt,
-		UpdatedAt:   m.UpdatedAt,
+		ID:        m.ID,
+		UUID:      strings.TrimSpace(m.UUID),
+		PlantID:   m.PlantID,
+		PlantUUID: strings.TrimSpace(m.PlantUUID),
+		PlantName: strings.TrimSpace(m.PlantName),
+		Code:      strings.TrimSpace(m.Code),
+		Name:      strings.TrimSpace(m.Name),
+		Status:    strings.TrimSpace(m.Status),
+		CreatedAt: m.CreatedAt,
+		UpdatedAt: m.UpdatedAt,
 	}
 }
 
