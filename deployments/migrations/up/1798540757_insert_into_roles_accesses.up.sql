@@ -1,11 +1,11 @@
 
 INSERT INTO `role_accesses` (`role_id`, `uri`, `method`)
 VALUES
-(1, '/qms-core/plant/list', 'GET'),
-(1, '/qms-core/plant/{id}', 'GET'),
-(1, '/qms-core/plant/{id}', 'PATCH'),
-(1, '/qms-core/plant/{id}', 'DELETE'),
-(1, '/qms-core/plant', 'POST'),
+(24, '/qms-core/plant/list', 'GET'),
+(24, '/qms-core/plant/{id}', 'GET'),
+(24, '/qms-core/plant/{id}', 'PATCH'),
+(24, '/qms-core/plant/{id}', 'DELETE'),
+(24, '/qms-core/plant', 'POST'),
 
 (24, '/qms-core/business-unit/', 'POST'),
 (24, '/qms-core/business-unit/list', 'GET'),
