@@ -6,7 +6,7 @@ CREATE TABLE IF NOT EXISTS `gauge_maintenance_plans` (
         COMMENT 'Unique UUID for external identification of the maintenance plan',
 
     `gauge_id` INT UNSIGNED NOT NULL
-        COMMENT 'Foreign key referencing guage_master.id; identifies the gauge associated with this maintenance plan',
+        COMMENT 'Foreign key referencing gauge_master.id; identifies the gauge associated with this maintenance plan',
 
     `frequency` ENUM(
         'DAILY',
@@ -54,7 +54,7 @@ CREATE TABLE IF NOT EXISTS `gauge_maintenance_plans` (
 
     CONSTRAINT `fk_gauge_maintenance_plans_gauge`
         FOREIGN KEY (`gauge_id`)
-        REFERENCES `guage_master` (`id`),
+        REFERENCES `gauge_master` (`id`),
 
     CONSTRAINT `fk_gauge_maintenance_plans_created_by`
         FOREIGN KEY (`created_by`)
