@@ -139,6 +139,50 @@ func (s *PlantServiceImpl) UpdatePlant(ctx context.Context, plantUUID string, pl
 	return stored, nil
 }
 
+func (s *PlantServiceImpl) PartialUpdatePlant(ctx context.Context, plantUUID string, plant entity.Plant) errors.Response {
+	reqID, _ := projectContext.GetRequestIDFromContext(ctx)
+	log.Info("core>service>plant: partial update plant started", reqID)
+
+	existingPlant, errResp := s.plantRepo.GetPlantByUUID(ctx, plantUUID)
+	if errResp != nil {
+		log.Error(errResp.Error(), reqID)
+		return errResp
+	}
+
+	updatedPlant := existingPlant
+
+	if plant.CountryID != 0 {
+		updatedPlant.CountryID = plant.CountryID
+	}
+
+	if plant.StateID != 0 {
+		updatedPlant.StateID = plant.StateID
+	}
+
+	if plant.CityID != 0 {
+		updatedPlant.CityID = plant.CityID
+	}
+
+	if plant.CountryID != 0 ||
+		plant.StateID != 0 ||
+		plant.CityID != 0 {
+
+		if errResp := s.checkLocation(ctx, updatedPlant); errResp != nil {
+			log.Error(errResp.Error(), reqID)
+			return errResp
+		}
+	}
+
+	errResp = s.plantRepo.PartialUpdatePlant(ctx, plantUUID, plant)
+	if errResp != nil {
+		log.Error(errResp.Error(), reqID)
+		return errResp
+	}
+
+	log.Info("core>service>plant: partial update plant completed", reqID)
+	return nil
+}
+
 func (s *PlantServiceImpl) DeletePlant(ctx context.Context, plantUUID string) errors.Response {
 	reqID, _ := projectContext.GetRequestIDFromContext(ctx)
 	log.Info("core>service>plant: delete plant started", reqID)

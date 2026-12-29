@@ -297,6 +297,104 @@ func (r *PlantRepoImpl) UpdatePlant(ctx context.Context, plantUUID string, plant
 	return nil
 }
 
+func (r *PlantRepoImpl) PartialUpdatePlant(ctx context.Context, plantUUID string, plant entity.Plant) errors.Response {
+	reqID, _ := qmsContext.GetRequestIDFromContext(ctx)
+	log.Info("core>repo>plant: PartialUpdatePlant started", reqID)
+
+	columns := []string{}
+	args := []interface{}{}
+
+	if plant.PlantName != "" {
+		columns = append(columns, "plant_name=?")
+		args = append(args, plant.PlantName)
+	}
+
+	if plant.AddressLine1 != "" {
+		columns = append(columns, "address_line_1=?")
+		args = append(args, plantNullString(plant.AddressLine1))
+	}
+
+	if plant.AddressLine2 != "" {
+		columns = append(columns, "address_line_2=?")
+		args = append(args, plantNullString(plant.AddressLine2))
+	}
+
+	if plant.CountryID != 0 {
+		columns = append(columns, "country_id=?")
+		args = append(args, plant.CountryID)
+	}
+
+	if plant.StateID != 0 {
+		columns = append(columns, "state_id=?")
+		args = append(args, plant.StateID)
+	}
+
+	if plant.CityID != 0 {
+		columns = append(columns, "city_id=?")
+		args = append(args, plant.CityID)
+	}
+
+	if plant.Pincode != "" {
+		columns = append(columns, "pincode=?")
+		args = append(args, plantNullString(plant.Pincode))
+	}
+
+	if plant.Status != "" {
+		columns = append(columns, "status=?")
+		args = append(args, plant.Status)
+	}
+
+	// No fields supplied: check existence and return success.
+	if len(columns) == 0 {
+		var one int
+
+		err := r.db.GetContext(ctx, &one, "SELECT 1 FROM plants WHERE uuid=? AND deleted_at IS NULL", plantUUID)
+		if err != nil {
+			if stdErrors.Is(err, sql.ErrNoRows) {
+				return errors.ResponseNotFoundError(errors.NOT_FOUND_ERROR)
+			}
+
+			log.Error(err.Error(), reqID)
+			return errors.ResponseInternalServerError(errors.INTERNAL_SERVER_ERROR)
+		}
+
+		return nil
+	}
+
+	args = append(args, plantUUID)
+
+	query := "UPDATE plants SET " + strings.Join(columns, ", ") + " WHERE uuid=? AND deleted_at IS NULL"
+
+	res, err := r.db.ExecContext(ctx, query, args...)
+	if err != nil {
+		log.Error(err.Error(), reqID)
+		return plantMapWriteError(err)
+	}
+
+	affected, err := res.RowsAffected()
+	if err != nil {
+		log.Error(err.Error(), reqID)
+		return errors.ResponseInternalServerError(errors.INTERNAL_SERVER_ERROR)
+	}
+
+	if affected == 0 {
+		var one int
+
+		err := r.db.GetContext(ctx, &one, "SELECT 1 FROM plants WHERE uuid=? AND deleted_at IS NULL", plantUUID)
+
+		if err != nil {
+			if stdErrors.Is(err, sql.ErrNoRows) {
+				return errors.ResponseNotFoundError(errors.NOT_FOUND_ERROR)
+			}
+
+			return errors.ResponseInternalServerError(errors.INTERNAL_SERVER_ERROR)
+		}
+	}
+
+	log.Info("core>repo>plant: PartialUpdatePlant completed", reqID)
+	return nil
+}
+
 // DeletePlant soft deletes a plant by setting deleted_at. Returns 404 when no
 // non-deleted row matches.
 func (r *PlantRepoImpl) DeletePlant(ctx context.Context, plantUUID string) errors.Response {

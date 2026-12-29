@@ -53,6 +53,7 @@ type PlantRepo interface {
 	// filter carries Page, Filters, SortOption and SearchString.
 	ListPlants(ctx context.Context, filter *filters.ListFilter) (int, int, []entity.Plant, errors.Response)
 	UpdatePlant(ctx context.Context, plantUUID string, plant entity.Plant) errors.Response
+	PartialUpdatePlant(ctx context.Context, plantUUID string, plant entity.Plant) errors.Response
 	DeletePlant(ctx context.Context, plantUUID string) errors.Response
 }
 

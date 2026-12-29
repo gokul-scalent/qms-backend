@@ -232,6 +232,57 @@ func (h CoreHandlerRegistry) UpdatePlantHandler(c *gin.Context) {
 	httpUtils.DataResponse(c, http.StatusOK, "plant updated successfully", nil)
 }
 
+func (h CoreHandlerRegistry) PartialUpdatePlantHandler(c *gin.Context) {
+	reqID, _ := context.GetRequestIDFromContext(c.Request.Context())
+	log.Info("core>web>plant: partial update plant started", reqID)
+
+	plantUUID, ok := parsePlantUUID(c, reqID)
+	if !ok {
+		return
+	}
+
+	c.Request.Body = http.MaxBytesReader(c.Writer, c.Request.Body, plantMaxBodyBytes)
+
+	req := &coreAPIModel.PlantRequest{}
+
+	if err := json.NewDecoder(c.Request.Body).Decode(req); err != nil {
+		log.Error(err.Error(), reqID)
+		httpUtils.ErrorResponse(c, errors.ResponseBadRequestError("invalid plant request"), nil)
+		return
+	}
+
+	// Validate only the fields provided for PATCH.
+	if len(req.PlantName) > 150 ||
+		len(req.AddressLine1) > 255 ||
+		len(req.AddressLine2) > 255 ||
+		len(req.Pincode) > 6 ||
+		(req.CountryID != 0 && req.CountryID < 1) ||
+		(req.StateID != 0 && req.StateID < 1) ||
+		(req.CityID != 0 && req.CityID < 1) ||
+		(req.Status != "" && req.Status != "ACTIVE" && req.Status != "INACTIVE") {
+
+		httpUtils.ErrorResponse(c, errors.ResponseBadRequestError("invalid plant request"), nil)
+		return
+	}
+
+	if strings.TrimSpace(req.PlantName) == "" && req.PlantName != "" {
+		httpUtils.ErrorResponse(c, errors.ResponseBadRequestError("plantName cannot contain only spaces"), nil)
+		return
+	}
+
+	plantEntity := converter.PlantAPIToPlantEntity(req)
+	errResp := h.Options.PlantService.PartialUpdatePlant(c.Request.Context(), plantUUID, plantEntity)
+
+	if errResp != nil {
+		log.Error(errResp.Error(), reqID)
+		httpUtils.ErrorResponse(c, errResp, nil)
+		return
+	}
+
+	log.Info("core>web>plant: partial update plant completed", reqID)
+	httpUtils.DataResponse(c, http.StatusOK, "partial update plant completed successfully", nil)
+}
+
 func (h CoreHandlerRegistry) DeletePlantHandler(c *gin.Context) {
 	reqID, _ := context.GetRequestIDFromContext(c.Request.Context())
 	log.Info("core>web>plant: delete plant started", reqID)
