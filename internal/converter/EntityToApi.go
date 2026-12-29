@@ -44,10 +44,10 @@ func RoleEntityToRoleAPIModelResponse(e entity.Role) coreAPIModel.RoleResponse {
 	return list
 }
 
-// PlantEntityToPlantAPIModelResponse maps a Plant entity to its API representation.
 func PlantEntityToPlantAPIModelResponse(e entity.Plant) coreAPIModel.PlantResponse {
 	return coreAPIModel.PlantResponse{
 		ID:           e.ID,
+		UUID:         e.UUID,
 		PlantName:    e.PlantName,
 		AddressLine1: e.AddressLine1,
 		AddressLine2: e.AddressLine2,
@@ -64,8 +64,6 @@ func PlantEntityToPlantAPIModelResponse(e entity.Plant) coreAPIModel.PlantRespon
 	}
 }
 
-// BUEntityToBUResponse maps a BusinessUnit entity to its API representation,
-// including the joined plant identifiers.
 func BUEntityToBUResponse(e entity.BusinessUnit) coreAPIModel.BUResponse {
 	return coreAPIModel.BUResponse{
 		UUID:      e.UUID,

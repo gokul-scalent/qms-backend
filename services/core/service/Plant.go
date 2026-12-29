@@ -18,11 +18,15 @@ const PLANT_STATUS_ACTIVE = "ACTIVE"
 const plantLocationMismatchMessage = "country, state and city are invalid or do not belong together"
 
 type PlantServiceImpl struct {
-	plantRepo PlantRepo
+	plantRepo       PlantRepo
+	commonFunctions CommonFunctionRepo
 }
 
-func NewPlantServiceImpl(plantRepo PlantRepo) (*PlantServiceImpl, error) {
-	return &PlantServiceImpl{plantRepo: plantRepo}, nil
+func NewPlantServiceImpl(plantRepo PlantRepo, commonFunctions CommonFunctionRepo) (*PlantServiceImpl, error) {
+	return &PlantServiceImpl{
+		plantRepo:       plantRepo,
+		commonFunctions: commonFunctions,
+	}, nil
 }
 
 // checkLocation returns 400 unless the country, state and city exist and belong together.
@@ -42,83 +46,108 @@ func (s *PlantServiceImpl) checkLocation(ctx context.Context, plant entity.Plant
 func (s *PlantServiceImpl) CreatePlant(ctx context.Context, plant entity.Plant) (entity.Plant, errors.Response) {
 	reqID, _ := projectContext.GetRequestIDFromContext(ctx)
 	log.Info("core>service>plant: create plant started", reqID)
+
 	if errResp := s.checkLocation(ctx, plant); errResp != nil {
 		log.Error(errResp.Error(), reqID)
 		return entity.Plant{}, errResp
 	}
+
 	if plant.Status == "" {
 		plant.Status = PLANT_STATUS_ACTIVE
 	}
+
+	plantUUID, err := s.commonFunctions.GenerateUUID(ctx, "plants")
+	if err != nil {
+		log.Error(err.Error(), reqID)
+		return entity.Plant{}, errors.ResponseInternalServerError(
+			"Unable to add plant. Please try again later.",
+		)
+	}
+
+	plant.UUID = plantUUID
+
 	plantID, errResp := s.plantRepo.CreatePlant(ctx, plant)
 	if errResp != nil {
 		log.Error(errResp.Error(), reqID)
 		return entity.Plant{}, errResp
 	}
+
 	stored, errResp := s.plantRepo.GetPlantByID(ctx, plantID)
 	if errResp != nil {
 		log.Error(errResp.Error(), reqID)
 		return entity.Plant{}, errResp
 	}
+
 	log.Info("core>service>plant: create plant completed", reqID)
 	return stored, nil
 }
 
-func (s *PlantServiceImpl) GetPlantByID(ctx context.Context, plantID int64) (entity.Plant, errors.Response) {
+func (s *PlantServiceImpl) GetPlantByUUID(ctx context.Context, plantUUID string) (entity.Plant, errors.Response) {
 	reqID, _ := projectContext.GetRequestIDFromContext(ctx)
 	log.Info("core>service>plant: get plant started", reqID)
-	plant, errResp := s.plantRepo.GetPlantByID(ctx, plantID)
+
+	plant, errResp := s.plantRepo.GetPlantByUUID(ctx, plantUUID)
 	if errResp != nil {
 		log.Error(errResp.Error(), reqID)
 		return entity.Plant{}, errResp
 	}
+
 	log.Info("core>service>plant: get plant completed", reqID)
 	return plant, nil
 }
 
-func (s *PlantServiceImpl) ListPlants(ctx context.Context, filter *filters.ListFilter) (int, []entity.Plant, errors.Response) {
+func (s *PlantServiceImpl) ListPlants(ctx context.Context, filter *filters.ListFilter) (int, int, []entity.Plant, errors.Response) {
 	reqID, _ := projectContext.GetRequestIDFromContext(ctx)
 	log.Info("core>service>plant: list plants started", reqID)
-	total, plants, errResp := s.plantRepo.ListPlants(ctx, filter)
+
+	totalRecords, totalFilteredRecords, plants, errResp := s.plantRepo.ListPlants(ctx, filter)
 	if errResp != nil {
 		log.Error(errResp.Error(), reqID)
-		return 0, nil, errResp
+		return 0, 0, nil, errResp
 	}
 	log.Info("core>service>plant: list plants completed", reqID)
-	return total, plants, nil
+	return totalRecords, totalFilteredRecords, plants, nil
 }
 
 // UpdatePlant checks the location, replaces the editable fields (an omitted status
 // becomes ACTIVE) and returns the stored row.
-func (s *PlantServiceImpl) UpdatePlant(ctx context.Context, plantID int64, plant entity.Plant) (entity.Plant, errors.Response) {
+func (s *PlantServiceImpl) UpdatePlant(ctx context.Context, plantUUID string, plant entity.Plant) (entity.Plant, errors.Response) {
 	reqID, _ := projectContext.GetRequestIDFromContext(ctx)
 	log.Info("core>service>plant: update plant started", reqID)
+
 	if errResp := s.checkLocation(ctx, plant); errResp != nil {
 		log.Error(errResp.Error(), reqID)
 		return entity.Plant{}, errResp
 	}
+
 	if plant.Status == "" {
 		plant.Status = PLANT_STATUS_ACTIVE
 	}
-	if errResp := s.plantRepo.UpdatePlant(ctx, plantID, plant); errResp != nil {
+
+	if errResp := s.plantRepo.UpdatePlant(ctx, plantUUID, plant); errResp != nil {
 		log.Error(errResp.Error(), reqID)
 		return entity.Plant{}, errResp
 	}
-	stored, errResp := s.plantRepo.GetPlantByID(ctx, plantID)
+
+	stored, errResp := s.plantRepo.GetPlantByUUID(ctx, plantUUID)
 	if errResp != nil {
 		log.Error(errResp.Error(), reqID)
 		return entity.Plant{}, errResp
 	}
+
 	log.Info("core>service>plant: update plant completed", reqID)
 	return stored, nil
 }
 
-func (s *PlantServiceImpl) DeletePlant(ctx context.Context, plantID int64) errors.Response {
+func (s *PlantServiceImpl) DeletePlant(ctx context.Context, plantUUID string) errors.Response {
 	reqID, _ := projectContext.GetRequestIDFromContext(ctx)
 	log.Info("core>service>plant: delete plant started", reqID)
-	if errResp := s.plantRepo.DeletePlant(ctx, plantID); errResp != nil {
+
+	if errResp := s.plantRepo.DeletePlant(ctx, plantUUID); errResp != nil {
 		log.Error(errResp.Error(), reqID)
 		return errResp
 	}
+
 	log.Info("core>service>plant: delete plant completed", reqID)
 	return nil
 }

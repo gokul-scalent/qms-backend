@@ -90,9 +90,9 @@ func (h CoreHandlerRegistry) registerRoutes() (*gin.Engine, error) {
 	buRouter := coreRouter.Group("/business-unit")
 	buRouter.POST("/", h.CreateBUHandler)
 	buRouter.GET("/list", h.ListBUHandler)
-	buRouter.GET("/:uuid", h.GetBUByUUIDHandler)
-	buRouter.PUT("/:uuid", h.UpdateBUHandler)
-	buRouter.DELETE("/:uuid", h.DeleteBUHandler)
+	buRouter.GET("/:id", h.GetBUByUUIDHandler)
+	buRouter.PATCH("/:id", h.UpdateBUHandler)
+	buRouter.DELETE("/:id", h.DeleteBUHandler)
 
 	departmentRouter := coreRouter.Group("/department")
 	departmentRouter.POST("/", h.CreateDepartmentHandler)

@@ -5,8 +5,6 @@ import (
 	"time"
 )
 
-// BusinessUnit is a row of the business_units table, joined with plants
-// for the public plant identifiers (plant_uuid, plant_code, plant_name).
 type BusinessUnit struct {
 	ID        int64        `db:"id"`
 	UUID      string       `db:"uuid"`
@@ -21,8 +19,6 @@ type BusinessUnit struct {
 	PlantName string       `db:"plant_name"`
 }
 
-// BUModelMap is the whitelist of fields clients may filter and sort on.
-// FieldName values are column-qualified because every list query joins plants.
 var BUModelMap = map[string]FieldStruct{
 	"Code":      {MySQLDatatype: "varchar", FieldName: "bu.code"},
 	"Name":      {MySQLDatatype: "varchar", FieldName: "bu.name"},

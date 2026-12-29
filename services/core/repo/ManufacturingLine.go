@@ -131,61 +131,90 @@ func (r *ManufacturingLineRepoImpl) GetManufacturingLinebyID(ctx context.Context
 	return manufacturingLineEntity, nil
 }
 
-func (r *ManufacturingLineRepoImpl) ListManufacturingLine(ctx context.Context, filter *filters.ListFilter) (int, []entity.ManufacturingLine, errors.Response) {
+func (r *ManufacturingLineRepoImpl) ListManufacturingLine(ctx context.Context, filter *filters.ListFilter) (int, int, []entity.ManufacturingLine, errors.Response) {
 	reqID, _ := qmsContext.GetRequestIDFromContext(ctx)
 	log.Info("core>repo>manufacturingLine: ListManufacturingLine started", reqID)
 
-	queryStatement := "SELECT * FROM manufacturing_lines "
-
 	modelmap := model.ManufacturingLineModelMap
+
+	totalRecordQueryStatement := `
+		SELECT COUNT(id)
+		FROM manufacturing_lines
+		WHERE deleted_at IS NULL
+	`
+
+	var totalRecords int
+
+	err := r.db.GetContext(ctx, &totalRecords, totalRecordQueryStatement)
+	if err != nil {
+		log.Error("failed to fetch total manufacturing line count: "+err.Error(), reqID)
+		return 0, 0, nil, errors.ResponseInternalServerError(errors.INTERNAL_SERVER_ERROR)
+	}
 
 	whereStr, args := filterPkg.CreateFilterStr(filter.Filters, modelmap)
 
-	nullString := " AND manufacturing_lines.deleted_at IS NULL "
+	whereString := "manufacturing_lines.deleted_at IS NULL"
 
-	if len(whereStr) == 0 {
-		nullString = "  manufacturing_lines.deleted_at IS NULL "
+	if len(whereStr) > 0 {
+		whereString += " AND " + strings.Join(whereStr, " AND ")
 	}
 
-	whereString := strings.Join(whereStr, " AND ")
-	whereString = "WHERE " + whereString
+	filteredCountQueryStatement := `
+		SELECT COUNT(id)
+		FROM manufacturing_lines
+		WHERE ` + whereString
 
-	queryStatement = queryStatement + whereString + nullString
+	var totalFilteredRecords int
+
+	err = r.db.GetContext(ctx, &totalFilteredRecords, filteredCountQueryStatement, args...)
+
+	if err != nil {
+		log.Error("failed to fetch filtered manufacturing line count: "+err.Error(), reqID)
+		return 0, 0, nil,
+			errors.ResponseInternalServerError(errors.INTERNAL_SERVER_ERROR)
+	}
+
+	queryStatement := `
+		SELECT *
+		FROM manufacturing_lines
+		WHERE ` + whereString
 
 	sortStr := filterPkg.CreateSortStr(filter.SortOption, modelmap)
-	queryStatement = queryStatement + sortStr
-
-	var limitQueryStmt string
+	queryStatement += sortStr
 
 	emptySortOption := filters.SortOption{}
 
-	totalRecordQueryStatement := "SELECT COUNT(id) as totalRecords FROM (" + queryStatement + ") as result  "
-	var count int
-	err := r.db.Get(&count, totalRecordQueryStatement, args...)
-	if err != nil {
-		log.Error(err.Error(), reqID)
-		return 0, nil, errors.ResponseInternalServerError(errors.INTERNAL_SERVER_ERROR)
-	}
+	applyPagination := filter.Page != 0 ||
+		len(filter.Filters) > 0 ||
+		filter.SortOption != emptySortOption
 
-	if filter.Page == 0 && len(filter.Filters) == 0 && filter.SortOption == emptySortOption {
-		limitQueryStmt = queryStatement
+	limitQueryStmt := queryStatement
 
-	} else if filter.Page == 0 || filter.Page != 0 || len(filter.Filters) > 0 || filter.SortOption != emptySortOption {
-		if filter.Page == 0 {
+	var offset int
+
+	if applyPagination {
+		if filter.Page <= 0 {
 			filter.Page = 1
 		}
 
-		offset := commonConstants.NO_OF_RECORDS_PER_PAGE * (filter.Page - 1)
-		limitQueryStmt = queryStatement + " LIMIT ?,?"
-		args = append(args, offset, commonConstants.NO_OF_RECORDS_PER_PAGE)
+		offset = commonConstants.NO_OF_RECORDS_PER_PAGE * (filter.Page - 1)
+
+		limitQueryStmt += " LIMIT ?,?"
+	}
+
+	queryArgs := append([]interface{}{}, args...)
+
+	if applyPagination {
+		queryArgs = append(queryArgs, offset, commonConstants.NO_OF_RECORDS_PER_PAGE)
 	}
 
 	manufacturingLinesModel := []model.ManufacturingLine{}
 
-	err = r.db.Select(&manufacturingLinesModel, limitQueryStmt, args...)
+	err = r.db.SelectContext(ctx, &manufacturingLinesModel, limitQueryStmt, queryArgs...)
+
 	if err != nil {
-		log.Error(err.Error(), reqID)
-		return 0, nil, errors.ResponseInternalServerError(errors.INTERNAL_SERVER_ERROR)
+		log.Error("failed to fetch manufacturing lines: "+err.Error(), reqID)
+		return 0, 0, nil, errors.ResponseInternalServerError(errors.INTERNAL_SERVER_ERROR)
 	}
 
 	manufacturingLineEntities := []entity.ManufacturingLine{}
@@ -196,7 +225,7 @@ func (r *ManufacturingLineRepoImpl) ListManufacturingLine(ctx context.Context, f
 	}
 
 	log.Info("core>repo>manufacturingLine: ListManufacturingLine completed", reqID)
-	return count, manufacturingLineEntities, nil
+	return totalRecords, totalFilteredRecords, manufacturingLineEntities, nil
 }
 
 func (r *ManufacturingLineRepoImpl) GetManufacturingLineDetails(ctx context.Context, selectColumns []string, table string, whereColumn []string, args []interface{}) (*entity.ManufacturingLine, errors.Response) {

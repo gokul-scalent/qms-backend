@@ -137,10 +137,16 @@ func PlantAPIToPlantEntity(request *coreAPIModel.PlantRequest) entity.Plant {
 	}
 }
 
-// BUAPIToBUEntity maps a BU request to a BusinessUnit entity, trimming
-// whitespace from the string fields. ID, UUID and PlantID are set by the
-// service, not the client.
-func BUAPIToBUEntity(request *coreAPIModel.BURequest) entity.BusinessUnit {
+func BUAPIToBUEntity(request *coreAPIModel.CreateBURequest) entity.BusinessUnit {
+	return entity.BusinessUnit{
+		PlantUUID: strings.TrimSpace(request.PlantUUID),
+		Code:      strings.TrimSpace(request.Code),
+		Name:      strings.TrimSpace(request.Name),
+		Status:    strings.TrimSpace(request.Status),
+	}
+}
+
+func UpdateBUAPIToBUEntity(request *coreAPIModel.UpdateBURequest) entity.BusinessUnit {
 	return entity.BusinessUnit{
 		PlantUUID: strings.TrimSpace(request.PlantUUID),
 		Code:      strings.TrimSpace(request.Code),

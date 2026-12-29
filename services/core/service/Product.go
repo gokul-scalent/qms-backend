@@ -87,16 +87,16 @@ func (s *ProductServiceImpl) GetProductbyID(ctx context.Context, productID strin
 	return product, nil
 }
 
-func (s *ProductServiceImpl) ListProduct(ctx context.Context, filter *filters.ListFilter) (int, []entity.Product, errors.Response) {
+func (s *ProductServiceImpl) ListProduct(ctx context.Context, filter *filters.ListFilter) (int, int, []entity.Product, errors.Response) {
 	reqID, _ := qmsContext.GetRequestIDFromContext(ctx)
-	log.Info("core>service>product: product list started", reqID)
+	log.Info("core>service>product: list product started", reqID)
 
-	totalRecords, productsEntity, errResp := s.productRepo.ListProduct(ctx, filter)
+	totalRecords, totalFilteredRecords, productsEntity, errResp := s.productRepo.ListProduct(ctx, filter)
 	if errResp != nil {
 		log.Error(errResp.Error(), reqID)
-		return 0, nil, errResp
+		return 0, 0, nil, errResp
 	}
 
-	log.Info("core>service>product: product list completed", reqID)
-	return totalRecords, productsEntity, nil
+	log.Info("core>service>product: list product completed", reqID)
+	return totalRecords, totalFilteredRecords, productsEntity, nil
 }

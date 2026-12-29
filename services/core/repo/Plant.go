@@ -7,7 +7,6 @@ import (
 	"strings"
 
 	"github.com/go-sql-driver/mysql"
-	"github.com/google/uuid"
 	"github.com/jmoiron/sqlx"
 	"github.com/scalent.io/qms-backend/entity"
 	commonConstants "github.com/scalent.io/qms-backend/entity/commonConstants"
@@ -21,7 +20,7 @@ import (
 )
 
 // plantSelect reads a plant with the names of its country, state and city.
-const plantSelect = "SELECT p.id, p.plant_name, p.address_line_1, p.address_line_2, " +
+const plantSelect = "SELECT p.id, p.uuid, p.plant_name, p.address_line_1, p.address_line_2, " +
 	"p.country_id, c.name AS country_name, p.state_id, s.name AS state_name, p.city_id, ci.name AS city_name, " +
 	"p.pincode, p.status, p.created_at, p.updated_at, p.deleted_at " +
 	"FROM plants p " +
@@ -44,27 +43,24 @@ func NewPlantRepoImpl(db *sqlx.DB) (*PlantRepoImpl, error) {
 	}, nil
 }
 
-// CreatePlant inserts a plant and returns its new id. An unknown country, state or
-// city returns 400.
+// CreatePlant inserts a plant and returns its new id. An unknown country, state or city returns 400.
 func (r *PlantRepoImpl) CreatePlant(ctx context.Context, plant entity.Plant) (int64, errors.Response) {
 	reqID, _ := qmsContext.GetRequestIDFromContext(ctx)
 	log.Info("core>repo>plant: CreatePlant started", reqID)
 
-	plantUUID := uuid.NewString()
-
 	res, err := r.db.ExecContext(ctx,
 		`INSERT INTO plants (
-            uuid,
-            plant_name,
-            address_line_1,
-            address_line_2,
-            country_id,
-            state_id,
-            city_id,
-            pincode,
-            status
-        ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)`,
-		plantUUID,
+			uuid,
+			plant_name,
+			address_line_1,
+			address_line_2,
+			country_id,
+			state_id,
+			city_id,
+			pincode,
+			status
+		) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+		plant.UUID,
 		plant.PlantName,
 		plantNullString(plant.AddressLine1),
 		plantNullString(plant.AddressLine2),
@@ -79,11 +75,13 @@ func (r *PlantRepoImpl) CreatePlant(ctx context.Context, plant entity.Plant) (in
 		log.Error("core>repo>plant: CreatePlant failed: "+err.Error(), reqID)
 		return 0, plantMapWriteError(err)
 	}
+
 	id, err := res.LastInsertId()
 	if err != nil {
 		log.Error("core>repo>plant: CreatePlant last insert id failed: "+err.Error(), reqID)
 		return 0, errors.ResponseInternalServerError(errors.INTERNAL_SERVER_ERROR)
 	}
+
 	log.Info("core>repo>plant: CreatePlant completed", reqID)
 	return id, nil
 }
@@ -148,108 +146,183 @@ var plantLikeEscaper = strings.NewReplacer(`\`, `\\`, `%`, `\%`, `_`, `\_`)
 // ListPlants returns one page of non-deleted plants and the total count that
 // matches the filters and search. Filters and sort fields come only from
 // model.PlantModelMap; all values are bound as parameters.
-func (r *PlantRepoImpl) ListPlants(ctx context.Context, filter *filters.ListFilter) (int, []entity.Plant, errors.Response) {
+func (r *PlantRepoImpl) ListPlants(ctx context.Context, filter *filters.ListFilter) (int, int, []entity.Plant, errors.Response) {
 	reqID, _ := qmsContext.GetRequestIDFromContext(ctx)
 	log.Info("core>repo>plant: ListPlants started", reqID)
+
+	totalRecordQuery := `
+		SELECT COUNT(*)
+		FROM plants p
+		WHERE p.deleted_at IS NULL
+	`
+
+	var totalRecords int
+
+	if err := r.db.GetContext(ctx, &totalRecords, totalRecordQuery); err != nil {
+		log.Error("core>repo>plant: total count failed: "+err.Error(), reqID)
+		return 0, 0, nil,
+			errors.ResponseInternalServerError(errors.INTERNAL_SERVER_ERROR)
+	}
+
 	conditions := []string{"p.deleted_at IS NULL"}
 	args := []interface{}{}
-	filterClauses, filterArgs := filterPkg.CreateFilterStr(filter.Filters, model.PlantModelMap)
-	// CreateFilterStr can return an empty clause (no values, wrong btw count) with no args.
+
+	filterClauses, filterArgs :=
+		filterPkg.CreateFilterStr(filter.Filters, model.PlantModelMap)
+
 	for _, clause := range filterClauses {
 		if strings.TrimSpace(clause) != "" {
 			conditions = append(conditions, clause)
 		}
 	}
+
 	args = append(args, filterArgs...)
+
 	if search := strings.TrimSpace(filter.SearchString); search != "" {
 		like := "%" + plantLikeEscaper.Replace(search) + "%"
+
 		conditions = append(conditions, "p.plant_name LIKE ?")
 		args = append(args, like)
 	}
+
 	where := " WHERE " + strings.Join(conditions, " AND ")
-	var count int
-	if err := r.db.GetContext(ctx, &count, "SELECT COUNT(*) FROM plants p"+where, args...); err != nil {
-		log.Error("core>repo>plant: ListPlants count failed: "+err.Error(), reqID)
-		return 0, nil, errors.ResponseInternalServerError(errors.INTERNAL_SERVER_ERROR)
+
+	filteredCountQuery := `
+		SELECT COUNT(*)
+		FROM plants p
+	` + where
+
+	var totalFilteredRecords int
+
+	if err := r.db.GetContext(ctx, &totalFilteredRecords, filteredCountQuery, args...); err != nil {
+		log.Error("core>repo>plant: filtered count failed: "+err.Error(), reqID)
+		return 0, 0, nil, errors.ResponseInternalServerError(errors.INTERNAL_SERVER_ERROR)
 	}
+
 	orderBy := filterPkg.CreateSortStr(filter.SortOption, model.PlantModelMap)
+
 	if orderBy == "" {
 		orderBy = " ORDER BY p.id ASC"
 	}
+
 	page := filter.Page
+
 	if page < 1 {
 		page = 1
 	}
+
 	offset := commonConstants.NO_OF_RECORDS_PER_PAGE * (page - 1)
-	listArgs := append(append([]interface{}{}, args...), offset, commonConstants.NO_OF_RECORDS_PER_PAGE)
+
+	listArgs := append([]interface{}{}, args...)
+
+	listArgs = append(listArgs, offset, commonConstants.NO_OF_RECORDS_PER_PAGE)
+
 	rows := []model.Plant{}
+
 	query := plantSelect + where + orderBy + " LIMIT ?,?"
+
 	if err := r.db.SelectContext(ctx, &rows, query, listArgs...); err != nil {
 		log.Error("core>repo>plant: ListPlants select failed: "+err.Error(), reqID)
-		return 0, nil, errors.ResponseInternalServerError(errors.INTERNAL_SERVER_ERROR)
+		return 0, 0, nil, errors.ResponseInternalServerError(errors.INTERNAL_SERVER_ERROR)
 	}
+
 	plants := make([]entity.Plant, 0, len(rows))
+
 	for _, row := range rows {
 		plants = append(plants, converter.PlantModelToPlantEntity(row))
 	}
+
 	log.Info("core>repo>plant: ListPlants completed", reqID)
-	return count, plants, nil
+	return totalRecords, totalFilteredRecords, plants, nil
 }
 
 // UpdatePlant replaces the editable fields of a non-deleted plant. MySQL
 // reports 0 affected rows for unchanged values, so a missing row is confirmed
 // with an existence check before returning 404.
-func (r *PlantRepoImpl) UpdatePlant(ctx context.Context, id int64, plant entity.Plant) errors.Response {
+func (r *PlantRepoImpl) UpdatePlant(ctx context.Context, plantUUID string, plant entity.Plant) errors.Response {
 	reqID, _ := qmsContext.GetRequestIDFromContext(ctx)
 	log.Info("core>repo>plant: UpdatePlant started", reqID)
+
 	res, err := r.db.ExecContext(ctx,
-		"UPDATE plants SET plant_name = ?, address_line_1 = ?, address_line_2 = ?, country_id = ?, state_id = ?, city_id = ?, pincode = ?, status = ? WHERE id = ? AND deleted_at IS NULL",
-		plant.PlantName, plantNullString(plant.AddressLine1), plantNullString(plant.AddressLine2),
-		plant.CountryID, plant.StateID, plant.CityID, plantNullString(plant.Pincode),
-		plantStatusOrDefault(plant.Status), id)
+		`UPDATE plants
+		SET plant_name = ?,
+			address_line_1 = ?,
+			address_line_2 = ?,
+			country_id = ?,
+			state_id = ?,
+			city_id = ?,
+			pincode = ?,
+			status = ?
+		WHERE uuid = ? AND deleted_at IS NULL`,
+		plant.PlantName,
+		plantNullString(plant.AddressLine1),
+		plantNullString(plant.AddressLine2),
+		plant.CountryID,
+		plant.StateID,
+		plant.CityID,
+		plantNullString(plant.Pincode),
+		plantStatusOrDefault(plant.Status),
+		plantUUID,
+	)
+
 	if err != nil {
 		log.Error("core>repo>plant: UpdatePlant failed: "+err.Error(), reqID)
 		return plantMapWriteError(err)
 	}
+
 	affected, err := res.RowsAffected()
 	if err != nil {
 		log.Error("core>repo>plant: UpdatePlant rows affected failed: "+err.Error(), reqID)
 		return errors.ResponseInternalServerError(errors.INTERNAL_SERVER_ERROR)
 	}
+
 	if affected == 0 {
 		var one int
-		err := r.db.GetContext(ctx, &one, "SELECT 1 FROM plants WHERE id = ? AND deleted_at IS NULL", id)
+
+		err := r.db.GetContext(ctx, &one,
+			"SELECT 1 FROM plants WHERE uuid = ? AND deleted_at IS NULL",
+			plantUUID,
+		)
+
 		if err != nil {
-			log.Error("core>repo>plant: UpdatePlant existence check failed: "+err.Error(), reqID)
 			if stdErrors.Is(err, sql.ErrNoRows) {
 				return errors.ResponseNotFoundError(errors.NOT_FOUND_ERROR)
 			}
+
 			return errors.ResponseInternalServerError(errors.INTERNAL_SERVER_ERROR)
 		}
 	}
+
 	log.Info("core>repo>plant: UpdatePlant completed", reqID)
 	return nil
 }
 
 // DeletePlant soft deletes a plant by setting deleted_at. Returns 404 when no
 // non-deleted row matches.
-func (r *PlantRepoImpl) DeletePlant(ctx context.Context, id int64) errors.Response {
+func (r *PlantRepoImpl) DeletePlant(ctx context.Context, plantUUID string) errors.Response {
 	reqID, _ := qmsContext.GetRequestIDFromContext(ctx)
 	log.Info("core>repo>plant: DeletePlant started", reqID)
-	res, err := r.db.ExecContext(ctx, "UPDATE plants SET deleted_at = CURRENT_TIMESTAMP WHERE id = ? AND deleted_at IS NULL", id)
+
+	res, err := r.db.ExecContext(ctx,
+		"UPDATE plants SET deleted_at = CURRENT_TIMESTAMP WHERE uuid = ? AND deleted_at IS NULL",
+		plantUUID,
+	)
+
 	if err != nil {
 		log.Error("core>repo>plant: DeletePlant failed: "+err.Error(), reqID)
 		return errors.ResponseInternalServerError(errors.INTERNAL_SERVER_ERROR)
 	}
+
 	affected, err := res.RowsAffected()
 	if err != nil {
 		log.Error("core>repo>plant: DeletePlant rows affected failed: "+err.Error(), reqID)
 		return errors.ResponseInternalServerError(errors.INTERNAL_SERVER_ERROR)
 	}
+
 	if affected == 0 {
-		log.Error("core>repo>plant: DeletePlant no matching row", reqID)
 		return errors.ResponseNotFoundError(errors.NOT_FOUND_ERROR)
 	}
+
 	log.Info("core>repo>plant: DeletePlant completed", reqID)
 	return nil
 }

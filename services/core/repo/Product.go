@@ -171,72 +171,118 @@ func (r *ProductRepoImpl) GetProductbyID(ctx context.Context, productID string) 
 	return productEntity, nil
 }
 
-func (r *ProductRepoImpl) ListProduct(ctx context.Context, filter *filters.ListFilter) (int, []entity.Product, errors.Response) {
+func (r *ProductRepoImpl) ListProduct(ctx context.Context, filter *filters.ListFilter) (int, int, []entity.Product, errors.Response) {
 	reqID, _ := qmsContext.GetRequestIDFromContext(ctx)
 	log.Info("core>repo>product: ListProduct started", reqID)
 
-	queryStatement := `
-    SELECT 
-        products.*,
-        plants.plant_name AS plant_name,
-        business_units.name AS bu_name
-    FROM products
-    LEFT JOIN plants ON plants.id = products.plant_id
-    LEFT JOIN business_units ON business_units.id = products.bu_id
+	baseQuery := `
+		FROM products
+		LEFT JOIN plants ON plants.id = products.plant_id
+		LEFT JOIN business_units ON business_units.id = products.bu_id
 	`
 
-	modelmap := model.ProductModelMap
+	modelmap := make(map[string]model.FieldStruct, len(model.ProductModelMap))
+
+	for key, field := range model.ProductModelMap {
+		field.FieldName = "products." + field.FieldName
+		modelmap[key] = field
+	}
+
+	var totalRecords int
+
+	totalRecordQuery := `
+		SELECT COUNT(products.id)
+		FROM products
+		WHERE products.deleted_at IS NULL
+	`
+
+	err := r.db.GetContext(ctx, &totalRecords, totalRecordQuery)
+	if err != nil {
+		log.Error(err.Error(), reqID)
+		return 0, 0, nil, errors.ResponseInternalServerError(errors.INTERNAL_SERVER_ERROR)
+	}
 
 	whereStr, args := filterPkg.CreateFilterStr(filter.Filters, modelmap)
 
-	nullString := " AND products.deleted_at IS NULL "
-
-	if len(whereStr) == 0 {
-		nullString = "  products.deleted_at IS NULL "
+	conditions := []string{
+		"products.deleted_at IS NULL",
 	}
 
-	whereString := strings.Join(whereStr, " AND ")
-	whereString = "WHERE " + whereString
+	for _, clause := range whereStr {
+		if strings.TrimSpace(clause) != "" {
+			conditions = append(conditions, clause)
+		}
+	}
 
-	queryStatement = queryStatement + whereString + nullString
+	whereString := " WHERE " + strings.Join(conditions, " AND ")
+
+	filteredCountQuery := "SELECT COUNT(products.id) " + baseQuery + whereString
+
+	var totalFilteredRecords int
+
+	err = r.db.GetContext(ctx, &totalFilteredRecords, filteredCountQuery, args...)
+	if err != nil {
+		log.Error(err.Error(), reqID)
+		return 0, 0, nil, errors.ResponseInternalServerError(errors.INTERNAL_SERVER_ERROR)
+	}
 
 	sortStr := filterPkg.CreateSortStr(filter.SortOption, modelmap)
-	queryStatement = queryStatement + sortStr
-
-	var limitQueryStmt string
 
 	emptySortOption := filters.SortOption{}
 
-	totalRecordQueryStatement := "SELECT COUNT(id) as totalRecords FROM (" + queryStatement + ") as result  "
-	var count int
-	err := r.db.Get(&count, totalRecordQueryStatement, args...)
-	if err != nil {
-		log.Error(err.Error(), reqID)
-		return 0, nil, errors.ResponseInternalServerError(errors.INTERNAL_SERVER_ERROR)
-	}
+	queryStatement := `
+		SELECT
+			products.*,
+			plants.plant_name AS plant_name,
+			business_units.name AS bu_name
+	` + baseQuery + whereString + sortStr
 
-	if filter.Page == 0 && len(filter.Filters) == 0 && filter.SortOption == emptySortOption {
-		limitQueryStmt = queryStatement
+	limitQueryStmt := queryStatement
 
-	} else if filter.Page == 0 || filter.Page != 0 || len(filter.Filters) > 0 || filter.SortOption != emptySortOption {
-		if filter.Page == 0 {
-			filter.Page = 1
+	if filter.Page != 0 ||
+		len(filter.Filters) > 0 ||
+		filter.SortOption != emptySortOption {
+
+		page := filter.Page
+		if page < 1 {
+			page = 1
 		}
 
-		offset := commonConstants.NO_OF_RECORDS_PER_PAGE * (filter.Page - 1)
+		offset := commonConstants.NO_OF_RECORDS_PER_PAGE * (page - 1)
+
+		listArgs := append([]interface{}{}, args...)
+		listArgs = append(listArgs, offset, commonConstants.NO_OF_RECORDS_PER_PAGE)
+
 		limitQueryStmt = queryStatement + " LIMIT ?,?"
-		args = append(args, offset, commonConstants.NO_OF_RECORDS_PER_PAGE)
+
+		productsModel := []model.Product{}
+
+		err = r.db.SelectContext(ctx, &productsModel, limitQueryStmt, listArgs...)
+		if err != nil {
+			log.Error(err.Error(), reqID)
+			return 0, 0, nil, errors.ResponseInternalServerError(errors.INTERNAL_SERVER_ERROR)
+		}
+
+		productEntities := make([]entity.Product, 0, len(productsModel))
+
+		for _, productModel := range productsModel {
+			productEntity := converter.ProductModelToProductEntity(productModel)
+			productEntities = append(productEntities, productEntity)
+		}
+
+		log.Info("core>repo>product: ListProduct completed", reqID)
+		return totalRecords, totalFilteredRecords, productEntities, nil
 	}
 
 	productsModel := []model.Product{}
 
-	err = r.db.Select(&productsModel, limitQueryStmt, args...)
+	err = r.db.SelectContext(ctx, &productsModel, limitQueryStmt, args...)
 	if err != nil {
 		log.Error(err.Error(), reqID)
-		return 0, nil, errors.ResponseInternalServerError(errors.INTERNAL_SERVER_ERROR)
+		return 0, 0, nil, errors.ResponseInternalServerError(errors.INTERNAL_SERVER_ERROR)
 	}
 
-	productEntities := []entity.Product{}
+	productEntities := make([]entity.Product, 0, len(productsModel))
 
 	for _, productModel := range productsModel {
 		productEntity := converter.ProductModelToProductEntity(productModel)
@@ -244,7 +290,7 @@ func (r *ProductRepoImpl) ListProduct(ctx context.Context, filter *filters.ListF
 	}
 
 	log.Info("core>repo>product: ListProduct completed", reqID)
-	return count, productEntities, nil
+	return totalRecords, totalFilteredRecords, productEntities, nil
 }
 
 func (r *ProductRepoImpl) GetProductDetails(ctx context.Context, selectColumns []string, table string, whereColumn []string, args []interface{}) (*entity.Product, errors.Response) {

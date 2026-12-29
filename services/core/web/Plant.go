@@ -2,13 +2,13 @@ package web
 
 import (
 	"encoding/json"
-	"math"
 	"net/http"
 	"strconv"
 	"strings"
 	"unicode/utf8"
 
 	"github.com/gin-gonic/gin"
+	"github.com/google/uuid"
 	"github.com/scalent.io/qms-backend/apimodel"
 	coreAPIModel "github.com/scalent.io/qms-backend/apimodel/core"
 	commonConstants "github.com/scalent.io/qms-backend/entity/commonConstants"
@@ -59,14 +59,20 @@ func bindPlantRequest(c *gin.Context, reqID string) (*coreAPIModel.PlantRequest,
 
 // parsePlantID reads and validates the :id path parameter (a positive 32-bit integer,
 // the range of the plants.id column).
-func parsePlantID(c *gin.Context, reqID string) (int64, bool) {
-	id, err := strconv.ParseInt(strings.TrimSpace(c.Param("id")), 10, 64)
-	if err != nil || id < 1 || id > math.MaxUint32 {
-		log.Error("core>web>plant: invalid plant id", reqID)
-		httpUtils.ErrorResponse(c, errors.ResponseBadRequestError("invalid plant id"), nil)
-		return 0, false
+func parsePlantUUID(c *gin.Context, reqID string) (string, bool) {
+	plantUUID := strings.TrimSpace(c.Param("id"))
+
+	if _, err := uuid.Parse(plantUUID); err != nil {
+		log.Error("core>web>plant: invalid plant UUID", reqID)
+		httpUtils.ErrorResponse(
+			c,
+			errors.ResponseBadRequestError("invalid plant UUID"),
+			nil,
+		)
+		return "", false
 	}
-	return id, true
+
+	return plantUUID, true
 }
 
 func (h CoreHandlerRegistry) CreatePlantHandler(c *gin.Context) {
@@ -78,7 +84,7 @@ func (h CoreHandlerRegistry) CreatePlantHandler(c *gin.Context) {
 		return
 	}
 
-	plant, errResp := h.Options.PlantService.CreatePlant(c.Request.Context(), converter.PlantAPIToPlantEntity(req))
+	_, errResp := h.Options.PlantService.CreatePlant(c.Request.Context(), converter.PlantAPIToPlantEntity(req))
 	if errResp != nil {
 		log.Error(errResp.Error(), reqID)
 		httpUtils.ErrorResponse(c, errResp, nil)
@@ -86,19 +92,19 @@ func (h CoreHandlerRegistry) CreatePlantHandler(c *gin.Context) {
 	}
 
 	log.Info("core>web>plant: create plant completed", reqID)
-	httpUtils.DataResponse(c, http.StatusCreated, "plant created successfully", converter.PlantEntityToPlantAPIModelResponse(plant))
+	httpUtils.DataResponse(c, http.StatusCreated, "plant created successfully", nil)
 }
 
 func (h CoreHandlerRegistry) GetPlantByIDHandler(c *gin.Context) {
 	reqID, _ := context.GetRequestIDFromContext(c.Request.Context())
 	log.Info("core>web>plant: get plant started", reqID)
 
-	plantID, ok := parsePlantID(c, reqID)
+	plantUUID, ok := parsePlantUUID(c, reqID)
 	if !ok {
 		return
 	}
 
-	plant, errResp := h.Options.PlantService.GetPlantByID(c.Request.Context(), plantID)
+	plant, errResp := h.Options.PlantService.GetPlantByUUID(c.Request.Context(), plantUUID)
 	if errResp != nil {
 		log.Error(errResp.Error(), reqID)
 		httpUtils.ErrorResponse(c, errResp, nil)
@@ -106,7 +112,13 @@ func (h CoreHandlerRegistry) GetPlantByIDHandler(c *gin.Context) {
 	}
 
 	log.Info("core>web>plant: get plant completed", reqID)
-	httpUtils.DataResponse(c, http.StatusOK, "plant fetched successfully", converter.PlantEntityToPlantAPIModelResponse(plant))
+
+	httpUtils.DataResponse(
+		c,
+		http.StatusOK,
+		"plant fetched successfully",
+		converter.PlantEntityToPlantAPIModelResponse(plant),
+	)
 }
 
 func (h CoreHandlerRegistry) ListPlantHandler(c *gin.Context) {
@@ -139,7 +151,9 @@ func (h CoreHandlerRegistry) ListPlantHandler(c *gin.Context) {
 			httpUtils.ErrorResponse(c, errors.ResponseBadRequestError("invalid filters"), nil)
 			return
 		}
-		if err := json.Unmarshal([]byte(raw), &filtersArray); err != nil || len(filtersArray) > plantMaxFilters {
+
+		if err := json.Unmarshal([]byte(raw), &filtersArray); err != nil ||
+			len(filtersArray) > plantMaxFilters {
 			log.Error("core>web>plant: invalid filters", reqID)
 			httpUtils.ErrorResponse(c, errors.ResponseBadRequestError("invalid filters"), nil)
 			return
@@ -152,6 +166,7 @@ func (h CoreHandlerRegistry) ListPlantHandler(c *gin.Context) {
 			httpUtils.ErrorResponse(c, errors.ResponseBadRequestError("invalid sort option"), nil)
 			return
 		}
+
 		if err := json.Unmarshal([]byte(raw), &sortOption); err != nil {
 			log.Error("core>web>plant: invalid sort option", reqID)
 			httpUtils.ErrorResponse(c, errors.ResponseBadRequestError("invalid sort option"), nil)
@@ -159,14 +174,16 @@ func (h CoreHandlerRegistry) ListPlantHandler(c *gin.Context) {
 		}
 	}
 
-	filterEntity := converter.FilterAPIRequestToFilterEntity(apimodel.ListFiltersRequest{
-		Page:         pageNo,
-		Filters:      filtersArray,
-		SortOption:   sortOption,
-		SearchString: search,
-	})
+	filterEntity := converter.FilterAPIRequestToFilterEntity(
+		apimodel.ListFiltersRequest{
+			Page:         pageNo,
+			Filters:      filtersArray,
+			SortOption:   sortOption,
+			SearchString: search,
+		},
+	)
 
-	totalRecords, plants, errResp := h.Options.PlantService.ListPlants(c.Request.Context(), &filterEntity)
+	totalRecords, totalFilteredRecords, plants, errResp := h.Options.PlantService.ListPlants(c.Request.Context(), &filterEntity)
 	if errResp != nil {
 		log.Error(errResp.Error(), reqID)
 		httpUtils.ErrorResponse(c, errResp, nil)
@@ -174,14 +191,16 @@ func (h CoreHandlerRegistry) ListPlantHandler(c *gin.Context) {
 	}
 
 	items := make([]coreAPIModel.PlantResponse, 0, len(plants))
+
 	for _, p := range plants {
 		items = append(items, converter.PlantEntityToPlantAPIModelResponse(p))
 	}
 
 	resp := coreAPIModel.PlantListResponse{
-		TotalRecords:       totalRecords,
-		NoOfRecordsPerPage: commonConstants.NO_OF_RECORDS_PER_PAGE,
-		Plants:             items,
+		TotalRecords:         totalRecords,
+		TotalFilteredRecords: totalFilteredRecords,
+		NoOfRecordsPerPage:   commonConstants.NO_OF_RECORDS_PER_PAGE,
+		Plants:               items,
 	}
 
 	log.Info("core>web>plant: plant list completed", reqID)
@@ -192,7 +211,7 @@ func (h CoreHandlerRegistry) UpdatePlantHandler(c *gin.Context) {
 	reqID, _ := context.GetRequestIDFromContext(c.Request.Context())
 	log.Info("core>web>plant: update plant started", reqID)
 
-	plantID, ok := parsePlantID(c, reqID)
+	plantUUID, ok := parsePlantUUID(c, reqID)
 	if !ok {
 		return
 	}
@@ -202,7 +221,7 @@ func (h CoreHandlerRegistry) UpdatePlantHandler(c *gin.Context) {
 		return
 	}
 
-	plant, errResp := h.Options.PlantService.UpdatePlant(c.Request.Context(), plantID, converter.PlantAPIToPlantEntity(req))
+	_, errResp := h.Options.PlantService.UpdatePlant(c.Request.Context(), plantUUID, converter.PlantAPIToPlantEntity(req))
 	if errResp != nil {
 		log.Error(errResp.Error(), reqID)
 		httpUtils.ErrorResponse(c, errResp, nil)
@@ -210,24 +229,25 @@ func (h CoreHandlerRegistry) UpdatePlantHandler(c *gin.Context) {
 	}
 
 	log.Info("core>web>plant: update plant completed", reqID)
-	httpUtils.DataResponse(c, http.StatusOK, "plant updated successfully", converter.PlantEntityToPlantAPIModelResponse(plant))
+	httpUtils.DataResponse(c, http.StatusOK, "plant updated successfully", nil)
 }
 
 func (h CoreHandlerRegistry) DeletePlantHandler(c *gin.Context) {
 	reqID, _ := context.GetRequestIDFromContext(c.Request.Context())
 	log.Info("core>web>plant: delete plant started", reqID)
 
-	plantID, ok := parsePlantID(c, reqID)
+	plantUUID, ok := parsePlantUUID(c, reqID)
 	if !ok {
 		return
 	}
 
-	if errResp := h.Options.PlantService.DeletePlant(c.Request.Context(), plantID); errResp != nil {
+	if errResp := h.Options.PlantService.DeletePlant(c.Request.Context(), plantUUID); errResp != nil {
 		log.Error(errResp.Error(), reqID)
 		httpUtils.ErrorResponse(c, errResp, nil)
 		return
 	}
 
 	log.Info("core>web>plant: delete plant completed", reqID)
+
 	httpUtils.DataResponse(c, http.StatusOK, "plant deleted successfully", nil)
 }

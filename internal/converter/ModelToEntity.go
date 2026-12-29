@@ -44,16 +44,17 @@ func RoleModelToRoleEntity(m model.Role) entity.Role {
 	return e
 }
 
-// PlantModelToPlantEntity maps a plants row to a Plant entity, trimming strings
-// and mapping NULL columns to empty strings (a NULL updated_at stays nil).
 func PlantModelToPlantEntity(m model.Plant) entity.Plant {
 	var updatedAt *time.Time
+
 	if m.UpdatedAt.Valid {
 		t := m.UpdatedAt.Time
 		updatedAt = &t
 	}
+
 	return entity.Plant{
 		ID:           m.ID,
+		UUID:         m.UUID.String,
 		PlantName:    strings.TrimSpace(m.PlantName),
 		AddressLine1: strings.TrimSpace(m.AddressLine1.String),
 		AddressLine2: strings.TrimSpace(m.AddressLine2.String),
@@ -70,8 +71,6 @@ func PlantModelToPlantEntity(m model.Plant) entity.Plant {
 	}
 }
 
-// BUModelToBUEntity maps a business_units row (joined with plants) to a
-// BusinessUnit entity, trimming strings and unwrapping NULL columns.
 func BUModelToBUEntity(m model.BusinessUnit) entity.BusinessUnit {
 	return entity.BusinessUnit{
 		ID:        m.ID,

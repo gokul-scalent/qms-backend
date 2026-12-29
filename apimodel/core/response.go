@@ -50,9 +50,9 @@ type ImportUsersResponse struct {
 	FailureCount int `json:"failureCount"`
 }
 
-// PlantResponse is the API representation of a plant. UpdatedAt is null until the plant is updated.
 type PlantResponse struct {
-	ID           int        `json:"id"`
+	ID           int        `json:"-"`
+	UUID         string     `json:"uuid"`
 	PlantName    string     `json:"plantName"`
 	AddressLine1 string     `json:"addressLine1"`
 	AddressLine2 string     `json:"addressLine2"`
@@ -69,13 +69,12 @@ type PlantResponse struct {
 }
 
 type PlantListResponse struct {
-	TotalRecords       int             `json:"totalRecords"`
-	NoOfRecordsPerPage int             `json:"noOfRecordsPerPage"`
-	Plants             []PlantResponse `json:"plants"`
+	TotalRecords         int             `json:"totalRecords"`
+	TotalFilteredRecords int             `json:"totalFilteredRecords"`
+	NoOfRecordsPerPage   int             `json:"noOfRecordsPerPage"`
+	Plants               []PlantResponse `json:"plants"`
 }
 
-// BUResponse exposes the business unit's public uuid plus its plant's
-// uuid, code and name; numeric ids are not exposed.
 type BUResponse struct {
 	UUID      string    `json:"uuid"`
 	Code      string    `json:"code"`
@@ -88,9 +87,10 @@ type BUResponse struct {
 }
 
 type BUListResponse struct {
-	TotalRecords       int          `json:"totalRecords"`
-	NoOfRecordsPerPage int          `json:"noOfRecordsPerPage"`
-	BusinessUnits      []BUResponse `json:"businessUnits"`
+	TotalRecords         int          `json:"totalRecords"`
+	TotalFilteredRecords int          `json:"totalFilteredRecords"`
+	NoOfRecordsPerPage   int          `json:"noOfRecordsPerPage"`
+	BusinessUnits        []BUResponse `json:"businessUnits"`
 }
 
 type DepartmentResponse struct {
@@ -101,9 +101,10 @@ type DepartmentResponse struct {
 }
 
 type DepartmentListResponse struct {
-	TotalRecords       int `json:"totalRecords"`
-	NoOfRecordsPerPage int `json:"noOfRecordsPerPage"`
-	Department         []DepartmentResponse
+	TotalRecords         int                  `json:"totalRecords"`
+	TotalFilteredRecords int                  `json:"totalFilteredRecords"`
+	NoOfRecordsPerPage   int                  `json:"noOfRecordsPerPage"`
+	Department           []DepartmentResponse `json:"Department"`
 }
 
 type DocumentCategoryMasterResponse struct {
@@ -116,6 +117,7 @@ type DocumentCategoryMasterResponse struct {
 
 type DocumentCategoryMasterListResponse struct {
 	TotalRecords           int `json:"totalRecords"`
+	TotalFilteredRecords   int `json:"totalFilteredRecords"`
 	NoOfRecordsPerPage     int `json:"noOfRecordsPerPage"`
 	DocumentCategoryMaster []DocumentCategoryMasterResponse
 }
@@ -128,9 +130,10 @@ type ManufacturingLineResponse struct {
 }
 
 type ManufacturingLineListResponse struct {
-	TotalRecords       int `json:"totalRecords"`
-	NoOfRecordsPerPage int `json:"noOfRecordsPerPage"`
-	ManufacturingLine  []ManufacturingLineResponse
+	TotalRecords         int `json:"totalRecords"`
+	TotalFilteredRecords int `json:"totalFilteredRecords"`
+	NoOfRecordsPerPage   int `json:"noOfRecordsPerPage"`
+	ManufacturingLine    []ManufacturingLineResponse
 }
 
 type ProductResponse struct {
@@ -149,9 +152,10 @@ type ProductResponse struct {
 }
 
 type ProductListResponse struct {
-	TotalRecords       int `json:"totalRecords"`
-	NoOfRecordsPerPage int `json:"noOfRecordsPerPage"`
-	Product            []ProductResponse
+	TotalRecords         int               `json:"totalRecords"`
+	TotalFilteredRecords int               `json:"totalFilteredRecords"`
+	NoOfRecordsPerPage   int               `json:"noOfRecordsPerPage"`
+	Product              []ProductResponse `json:"product"`
 }
 
 //-----==-----==DO NOT ADD CODE BELOW THIS LINE------
