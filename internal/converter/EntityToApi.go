@@ -44,10 +44,10 @@ func RoleEntityToRoleAPIModelResponse(e entity.Role) coreAPIModel.RoleResponse {
 	return list
 }
 
-// PlantEntityToPlantAPIModelResponse maps a Plant entity to its API representation.
 func PlantEntityToPlantAPIModelResponse(e entity.Plant) coreAPIModel.PlantResponse {
 	return coreAPIModel.PlantResponse{
 		ID:           e.ID,
+		UUID:         e.UUID,
 		PlantName:    e.PlantName,
 		AddressLine1: e.AddressLine1,
 		AddressLine2: e.AddressLine2,
@@ -64,20 +64,16 @@ func PlantEntityToPlantAPIModelResponse(e entity.Plant) coreAPIModel.PlantRespon
 	}
 }
 
-// BUEntityToBUResponse maps a BusinessUnit entity to its API representation,
-// including the joined plant identifiers.
 func BUEntityToBUResponse(e entity.BusinessUnit) coreAPIModel.BUResponse {
 	return coreAPIModel.BUResponse{
-		UUID:        e.UUID,
-		PlantUUID:   e.PlantUUID,
-		PlantCode:   e.PlantCode,
-		PlantName:   e.PlantName,
-		Code:        e.Code,
-		Name:        e.Name,
-		Description: e.Description,
-		Status:      e.Status,
-		CreatedAt:   e.CreatedAt,
-		UpdatedAt:   e.UpdatedAt,
+		UUID:      e.UUID,
+		PlantUUID: e.PlantUUID,
+		PlantName: e.PlantName,
+		Code:      e.Code,
+		Name:      e.Name,
+		Status:    e.Status,
+		CreatedAt: e.CreatedAt,
+		UpdatedAt: e.UpdatedAt,
 	}
 }
 
@@ -105,33 +101,33 @@ func DocumentCategoryMasterEntityToDocumentCategoryMasterAPIModelResponse(e enti
 }
 
 func ManufacturingLineEntityToManufacturingLineAPIModelResponse(e entity.ManufacturingLine) coreAPIModel.ManufacturingLineResponse {
-	list := coreAPIModel.ManufacturingLineResponse{
-
-		ID:     e.ID,
-		UUID:   e.UUID,
-		Name:   e.Name,
-		Status: e.Status,
+	return coreAPIModel.ManufacturingLineResponse{
+		ID:        e.ID,
+		UUID:      e.UUID,
+		PlantUUID: e.Plant.UUID,
+		PlantName: e.Plant.PlantName,
+		BuUUID:    e.BuUUID,
+		BuName:    e.BuName,
+		Name:      e.Name,
+		Status:    e.Status,
 	}
-	return list
 }
 
 func ProductEntityToProductAPIModelResponse(e entity.Product) coreAPIModel.ProductResponse {
-	list := coreAPIModel.ProductResponse{
-
+	return coreAPIModel.ProductResponse{
 		ID:                 e.ID,
 		UUID:               e.UUID,
-		PlantID:            e.Plant.ID,
-		BuID:               e.BuID,
+		PlantUUID:          e.Plant.UUID,
+		PlantName:          e.Plant.PlantName,
+		BuUUID:             e.BuUUID,
+		BuName:             e.BuName,
 		ProductName:        e.ProductName,
 		ProductSerialNo:    e.ProductSerialNo,
 		PartNo:             e.PartNo,
 		ProductDescription: e.ProductDescription,
 		Status:             e.Status,
 		BatchNo:            e.BatchNo,
-		PlantName:          e.Plant.PlantName,
-		BuName:             e.BuName,
 	}
-	return list
 }
 
 func GaugeMasterEntityToGaugeMasterAPIModelResponse(e entity.GaugeMaster) coreAPIModel.GaugeMasterResponse {

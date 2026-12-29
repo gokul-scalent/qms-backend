@@ -3,7 +3,6 @@ package service
 import (
 	"context"
 
-	"github.com/google/uuid"
 	"github.com/scalent.io/qms-backend/entity"
 	"github.com/scalent.io/qms-backend/entity/filters"
 	projectContext "github.com/scalent.io/qms-backend/pkg/context"
@@ -20,12 +19,17 @@ const BU_STATUS_ACTIVE = "ACTIVE"
 const PLANT_NOT_FOUND_ERROR = "plant not found"
 
 type BUServiceImpl struct {
-	buRepo    BURepo
-	plantRepo PlantRepo
+	buRepo          BURepo
+	plantRepo       PlantRepo
+	commonFunctions CommonFunctionRepo
 }
 
-func NewBUServiceImpl(buRepo BURepo, plantRepo PlantRepo) (*BUServiceImpl, error) {
-	return &BUServiceImpl{buRepo: buRepo, plantRepo: plantRepo}, nil
+func NewBUServiceImpl(buRepo BURepo, plantRepo PlantRepo, commonFunctions CommonFunctionRepo) (*BUServiceImpl, error) {
+	return &BUServiceImpl{
+		buRepo:          buRepo,
+		plantRepo:       plantRepo,
+		commonFunctions: commonFunctions,
+	}, nil
 }
 
 // resolvePlant looks up the plant by its public uuid and returns the stored
@@ -45,25 +49,36 @@ func (s *BUServiceImpl) CreateBU(ctx context.Context, bu entity.BusinessUnit) (e
 	reqID, _ := projectContext.GetRequestIDFromContext(ctx)
 	log.Info("core>service>bu: create bu started", reqID)
 
+	// Validate and resolve plant.
 	plant, errResp := s.resolvePlant(ctx, bu.PlantUUID)
 	if errResp != nil {
 		log.Error(errResp.Error(), reqID)
 		return entity.BusinessUnit{}, errResp
 	}
 
-	bu.UUID = uuid.NewString()
+	// Generate UUID using common function repository.
+	buUUID, err := s.commonFunctions.GenerateUUID(ctx, "business_units")
+	if err != nil {
+		log.Error("core>service>bu: uuid generation failed: "+err.Error(), reqID)
+		return entity.BusinessUnit{}, errors.ResponseInternalServerError(errors.INTERNAL_SERVER_ERROR)
+	}
+
+	bu.UUID = buUUID
 	bu.PlantID = plant.ID
+
 	if bu.Status == "" {
 		bu.Status = BU_STATUS_ACTIVE
 	}
 
-	buUUID, errResp := s.buRepo.CreateBU(ctx, bu)
+	// Insert business unit.
+	createdUUID, errResp := s.buRepo.CreateBU(ctx, bu)
 	if errResp != nil {
 		log.Error(errResp.Error(), reqID)
 		return entity.BusinessUnit{}, errResp
 	}
 
-	stored, errResp := s.buRepo.GetBUByUUID(ctx, buUUID)
+	// Fetch the created record using its UUID.
+	stored, errResp := s.buRepo.GetBUByUUID(ctx, createdUUID)
 	if errResp != nil {
 		log.Error(errResp.Error(), reqID)
 		return entity.BusinessUnit{}, errResp
@@ -89,18 +104,18 @@ func (s *BUServiceImpl) GetBUByUUID(ctx context.Context, buUUID string) (entity.
 
 // ListBUs returns the total matching count and one page of business units.
 // plantUUID is optional; when set, only rows of that plant are returned.
-func (s *BUServiceImpl) ListBUs(ctx context.Context, filter *filters.ListFilter, plantUUID string) (int, []entity.BusinessUnit, errors.Response) {
+func (s *BUServiceImpl) ListBUs(ctx context.Context, filter *filters.ListFilter, plantUUID string) (int, int, []entity.BusinessUnit, errors.Response) {
 	reqID, _ := projectContext.GetRequestIDFromContext(ctx)
 	log.Info("core>service>bu: list bus started", reqID)
 
-	total, bus, errResp := s.buRepo.ListBUs(ctx, filter, plantUUID)
+	totalRecords, totalFilteredRecords, bus, errResp := s.buRepo.ListBUs(ctx, filter, plantUUID)
 	if errResp != nil {
 		log.Error(errResp.Error(), reqID)
-		return 0, nil, errResp
+		return 0, 0, nil, errResp
 	}
 
 	log.Info("core>service>bu: list bus completed", reqID)
-	return total, bus, nil
+	return totalRecords, totalFilteredRecords, bus, nil
 }
 
 // UpdateBU replaces the editable fields, defaulting an omitted status to
@@ -110,15 +125,16 @@ func (s *BUServiceImpl) UpdateBU(ctx context.Context, buUUID string, bu entity.B
 	reqID, _ := projectContext.GetRequestIDFromContext(ctx)
 	log.Info("core>service>bu: update bu started", reqID)
 
-	plant, errResp := s.resolvePlant(ctx, bu.PlantUUID)
-	if errResp != nil {
-		log.Error(errResp.Error(), reqID)
-		return entity.BusinessUnit{}, errResp
-	}
+	// Resolve plant only when plantUuid is supplied.
+	// This allows PATCH requests to update other fields without plantUuid.
+	if bu.PlantUUID != "" {
+		plant, errResp := s.resolvePlant(ctx, bu.PlantUUID)
+		if errResp != nil {
+			log.Error(errResp.Error(), reqID)
+			return entity.BusinessUnit{}, errResp
+		}
 
-	bu.PlantID = plant.ID
-	if bu.Status == "" {
-		bu.Status = BU_STATUS_ACTIVE
+		bu.PlantID = plant.ID
 	}
 
 	if errResp := s.buRepo.UpdateBU(ctx, buUUID, bu); errResp != nil {
@@ -126,6 +142,7 @@ func (s *BUServiceImpl) UpdateBU(ctx context.Context, buUUID string, bu entity.B
 		return entity.BusinessUnit{}, errResp
 	}
 
+	// Return the updated record.
 	stored, errResp := s.buRepo.GetBUByUUID(ctx, buUUID)
 	if errResp != nil {
 		log.Error(errResp.Error(), reqID)

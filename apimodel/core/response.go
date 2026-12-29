@@ -50,9 +50,9 @@ type ImportUsersResponse struct {
 	FailureCount int `json:"failureCount"`
 }
 
-// PlantResponse is the API representation of a plant. UpdatedAt is null until the plant is updated.
 type PlantResponse struct {
-	ID           int        `json:"id"`
+	ID           int        `json:"-"`
+	UUID         string     `json:"uuid"`
 	PlantName    string     `json:"plantName"`
 	AddressLine1 string     `json:"addressLine1"`
 	AddressLine2 string     `json:"addressLine2"`
@@ -69,30 +69,28 @@ type PlantResponse struct {
 }
 
 type PlantListResponse struct {
-	TotalRecords       int             `json:"totalRecords"`
-	NoOfRecordsPerPage int             `json:"noOfRecordsPerPage"`
-	Plants             []PlantResponse `json:"plants"`
+	TotalRecords         int             `json:"totalRecords"`
+	TotalFilteredRecords int             `json:"totalFilteredRecords"`
+	NoOfRecordsPerPage   int             `json:"noOfRecordsPerPage"`
+	Plants               []PlantResponse `json:"plants"`
 }
 
-// BUResponse exposes the business unit's public uuid plus its plant's
-// uuid, code and name; numeric ids are not exposed.
 type BUResponse struct {
-	UUID        string    `json:"uuid"`
-	PlantUUID   string    `json:"plantUuid"`
-	PlantCode   string    `json:"plantCode"`
-	PlantName   string    `json:"plantName"`
-	Code        string    `json:"code"`
-	Name        string    `json:"name"`
-	Description string    `json:"description"`
-	Status      string    `json:"status"`
-	CreatedAt   time.Time `json:"createdAt"`
-	UpdatedAt   time.Time `json:"updatedAt"`
+	UUID      string    `json:"uuid"`
+	Code      string    `json:"code"`
+	Name      string    `json:"name"`
+	Status    string    `json:"status"`
+	PlantUUID string    `json:"plantUuid"`
+	PlantName string    `json:"plantName"`
+	CreatedAt time.Time `json:"createdAt"`
+	UpdatedAt time.Time `json:"updatedAt"`
 }
 
 type BUListResponse struct {
-	TotalRecords       int          `json:"totalRecords"`
-	NoOfRecordsPerPage int          `json:"noOfRecordsPerPage"`
-	BusinessUnits      []BUResponse `json:"businessUnits"`
+	TotalRecords         int          `json:"totalRecords"`
+	TotalFilteredRecords int          `json:"totalFilteredRecords"`
+	NoOfRecordsPerPage   int          `json:"noOfRecordsPerPage"`
+	BusinessUnits        []BUResponse `json:"businessUnits"`
 }
 
 type DepartmentResponse struct {
@@ -103,9 +101,10 @@ type DepartmentResponse struct {
 }
 
 type DepartmentListResponse struct {
-	TotalRecords       int `json:"totalRecords"`
-	NoOfRecordsPerPage int `json:"noOfRecordsPerPage"`
-	Department         []DepartmentResponse
+	TotalRecords         int                  `json:"totalRecords"`
+	TotalFilteredRecords int                  `json:"totalFilteredRecords"`
+	NoOfRecordsPerPage   int                  `json:"noOfRecordsPerPage"`
+	Department           []DepartmentResponse `json:"Department"`
 }
 
 type DocumentCategoryMasterResponse struct {
@@ -118,29 +117,35 @@ type DocumentCategoryMasterResponse struct {
 
 type DocumentCategoryMasterListResponse struct {
 	TotalRecords           int `json:"totalRecords"`
+	TotalFilteredRecords   int `json:"totalFilteredRecords"`
 	NoOfRecordsPerPage     int `json:"noOfRecordsPerPage"`
 	DocumentCategoryMaster []DocumentCategoryMasterResponse
 }
 
 type ManufacturingLineResponse struct {
-	ID     int    `json:"-"`
-	UUID   string `json:"uUID"`
-	Name   string `json:"name"`
-	Status string `json:"status"`
+	ID        int    `json:"-"`
+	UUID      string `json:"uUID"`
+	PlantUUID string `json:"plantUUID"`
+	PlantName string `json:"plantName"`
+	BuUUID    string `json:"buUUID"`
+	BuName    string `json:"buName"`
+	Name      string `json:"name"`
+	Status    string `json:"status"`
 }
 
 type ManufacturingLineListResponse struct {
-	TotalRecords       int `json:"totalRecords"`
-	NoOfRecordsPerPage int `json:"noOfRecordsPerPage"`
-	ManufacturingLine  []ManufacturingLineResponse
+	TotalRecords         int `json:"totalRecords"`
+	TotalFilteredRecords int `json:"totalFilteredRecords"`
+	NoOfRecordsPerPage   int `json:"noOfRecordsPerPage"`
+	ManufacturingLine    []ManufacturingLineResponse
 }
 
 type ProductResponse struct {
 	ID                 int    `json:"-"`
 	UUID               string `json:"uUID"`
-	PlantID            int    `json:"plantID"`
+	PlantUUID          string `json:"plantUUID"`
 	PlantName          string `json:"plantName"`
-	BuID               int    `json:"buID"`
+	BuUUID             string `json:"buUUID"`
 	BuName             string `json:"buName"`
 	ProductName        string `json:"productName"`
 	ProductSerialNo    string `json:"productSerialNo"`
@@ -151,9 +156,10 @@ type ProductResponse struct {
 }
 
 type ProductListResponse struct {
-	TotalRecords       int `json:"totalRecords"`
-	NoOfRecordsPerPage int `json:"noOfRecordsPerPage"`
-	Product            []ProductResponse
+	TotalRecords         int               `json:"totalRecords"`
+	TotalFilteredRecords int               `json:"totalFilteredRecords"`
+	NoOfRecordsPerPage   int               `json:"noOfRecordsPerPage"`
+	Product              []ProductResponse `json:"product"`
 }
 
 type GaugeMasterResponse struct {

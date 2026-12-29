@@ -65,13 +65,18 @@ type PlantRequest struct {
 	Status       string `json:"status" binding:"omitempty,oneof=ACTIVE INACTIVE"`
 }
 
-// BURequest is the body for creating or updating a business unit.
-type BURequest struct {
-	PlantUUID   string `json:"plantUuid" binding:"required,uuid"`
-	Code        string `json:"code" binding:"required,max=50"`
-	Name        string `json:"name" binding:"required,max=150"`
-	Description string `json:"description" binding:"omitempty"`
-	Status      string `json:"status" binding:"omitempty,oneof=ACTIVE INACTIVE"`
+type CreateBURequest struct {
+	PlantUUID string `json:"plantUUID" binding:"required,uuid"`
+	Code      string `json:"code" binding:"required,max=50"`
+	Name      string `json:"name" binding:"required,max=150"`
+	Status    string `json:"status" binding:"omitempty,oneof=ACTIVE INACTIVE"`
+}
+
+type UpdateBURequest struct {
+	PlantUUID string `json:"plantUUID" binding:"omitempty,uuid"`
+	Code      string `json:"code" binding:"omitempty,max=50"`
+	Name      string `json:"name" binding:"omitempty,max=150"`
+	Status    string `json:"status" binding:"omitempty,oneof=ACTIVE INACTIVE"`
 }
 
 type Department struct {
@@ -97,18 +102,22 @@ type UpdateDocumentCategoryMasterRequest struct {
 }
 
 type ManufacturingLine struct {
-	Name   string `json:"name" binding:"required,max=150"`
-	Status string `json:"status" binding:"required,oneof=ACTIVE INACTIVE"`
+	PlantUUID string `json:"plantUUID" binding:"required,uuid"`
+	BuUUID    string `json:"buUUID" binding:"required,uuid"`
+	Name      string `json:"name" binding:"required,max=50"`
+	Status    string `json:"status" binding:"required,oneof=ACTIVE INACTIVE"`
 }
 
 type UpdateManufacturingLineRequest struct {
-	Name   string `json:"name" binding:"omitempty,max=150"`
-	Status string `json:"status" binding:"omitempty,oneof=ACTIVE INACTIVE"`
+	PlantUUID string `json:"plantUUID" binding:"omitempty,uuid"`
+	BuUUID    string `json:"buUUID" binding:"omitempty,uuid"`
+	Name      string `json:"name" binding:"omitempty,max=50"`
+	Status    string `json:"status" binding:"omitempty,oneof=ACTIVE INACTIVE"`
 }
 
 type Product struct {
-	PlantID            int    `json:"plantID" binding:"required"`
-	BuID               int    `json:"buID" binding:"required"`
+	PlantUUID          string `json:"plantUUID" binding:"required,uuid"`
+	BuUUID             string `json:"buUUID" binding:"required,uuid"`
 	ProductName        string `json:"productName" binding:"required,max=150"`
 	ProductSerialNo    string `json:"productSerialNo" binding:"omitempty,max=100"`
 	PartNo             string `json:"partNo" binding:"omitempty,max=100"`
@@ -118,8 +127,8 @@ type Product struct {
 }
 
 type UpdateProductRequest struct {
-	PlantID            int    `json:"plantID" binding:"omitempty"`
-	BuID               int    `json:"buID" binding:"omitempty"`
+	PlantUUID          string `json:"plantUUID" binding:"omitempty,uuid"`
+	BuUUID             string `json:"buUUID" binding:"omitempty,uuid"`
 	ProductName        string `json:"productName" binding:"omitempty,max=150"`
 	ProductSerialNo    string `json:"productSerialNo" binding:"omitempty,max=100"`
 	PartNo             string `json:"partNo" binding:"omitempty,max=100"`

@@ -159,7 +159,7 @@ func (h CoreHandlerRegistry) ListProductHandler(c *gin.Context) {
 
 	filterEntity := converter.FilterAPIRequestToFilterEntity(listFiltersRequest)
 
-	totalRecords, productsEntity, errResp := h.Options.ProductService.ListProduct(c.Request.Context(), &filterEntity)
+	totalRecords, totalFilteredRecords, productsEntity, errResp := h.Options.ProductService.ListProduct(c.Request.Context(), &filterEntity)
 	if errResp != nil {
 		log.Error(errResp.Error(), reqID)
 		httpUtils.ErrorResponse(c, errResp, nil)
@@ -174,7 +174,9 @@ func (h CoreHandlerRegistry) ListProductHandler(c *gin.Context) {
 	}
 
 	var productResponse coreAPIModel.ProductListResponse
+
 	productResponse.TotalRecords = totalRecords
+	productResponse.TotalFilteredRecords = totalFilteredRecords
 	productResponse.NoOfRecordsPerPage = commonConstants.NO_OF_RECORDS_PER_PAGE
 	productResponse.Product = productsListResponse
 
