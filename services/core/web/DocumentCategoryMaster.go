@@ -145,13 +145,13 @@ func (h CoreHandlerRegistry) ListDocumentCategoryMasterHandler(c *gin.Context) {
 	paramPageValue := queryParams.Get("page")
 	pageNo, _ := strconv.Atoi(paramPageValue)
 
-	paramFilterVAlue := queryParams.Get("filtersJSON")
+	paramFilterValue := queryParams.Get("filtersJSON")
 	var filtersArray []apimodel.Filter
-	json.Unmarshal([]byte(paramFilterVAlue), &filtersArray)
+	json.Unmarshal([]byte(paramFilterValue), &filtersArray)
 
-	paramSortOptionVAlue := queryParams.Get("sortOptionJSON")
+	paramSortOptionValue := queryParams.Get("sortOptionJSON")
 	var sortOption apimodel.SortOption
-	json.Unmarshal([]byte(paramSortOptionVAlue), &sortOption)
+	json.Unmarshal([]byte(paramSortOptionValue), &sortOption)
 
 	listFiltersRequest.Page = pageNo
 	listFiltersRequest.Filters = filtersArray
@@ -159,7 +159,8 @@ func (h CoreHandlerRegistry) ListDocumentCategoryMasterHandler(c *gin.Context) {
 
 	filterEntity := converter.FilterAPIRequestToFilterEntity(listFiltersRequest)
 
-	totalRecords, documentCategoryMastersEntity, errResp := h.Options.DocumentCategoryMasterService.ListDocumentCategoryMaster(c.Request.Context(), &filterEntity)
+	totalRecords, totalFilteredRecords, documentCategoryMastersEntity, errResp := h.Options.DocumentCategoryMasterService.ListDocumentCategoryMaster(c.Request.Context(), &filterEntity)
+
 	if errResp != nil {
 		log.Error(errResp.Error(), reqID)
 		httpUtils.ErrorResponse(c, errResp, nil)
@@ -169,12 +170,14 @@ func (h CoreHandlerRegistry) ListDocumentCategoryMasterHandler(c *gin.Context) {
 	documentCategoryMastersListResponse := []coreAPIModel.DocumentCategoryMasterResponse{}
 
 	for _, documentCategoryMasterEntity := range documentCategoryMastersEntity {
-		documentCategoryMasterresponse := converter.DocumentCategoryMasterEntityToDocumentCategoryMasterAPIModelResponse(documentCategoryMasterEntity)
-		documentCategoryMastersListResponse = append(documentCategoryMastersListResponse, documentCategoryMasterresponse)
+		documentCategoryMasterResponse := converter.DocumentCategoryMasterEntityToDocumentCategoryMasterAPIModelResponse(documentCategoryMasterEntity)
+		documentCategoryMastersListResponse = append(documentCategoryMastersListResponse, documentCategoryMasterResponse)
 	}
 
 	var documentCategoryMasterResponse coreAPIModel.DocumentCategoryMasterListResponse
+
 	documentCategoryMasterResponse.TotalRecords = totalRecords
+	documentCategoryMasterResponse.TotalFilteredRecords = totalFilteredRecords
 	documentCategoryMasterResponse.NoOfRecordsPerPage = commonConstants.NO_OF_RECORDS_PER_PAGE
 	documentCategoryMasterResponse.DocumentCategoryMaster = documentCategoryMastersListResponse
 

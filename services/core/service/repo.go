@@ -45,15 +45,16 @@ type PlantRepo interface {
 	// CreatePlant inserts the plant and returns its new id.
 	CreatePlant(ctx context.Context, plant entity.Plant) (int64, errors.Response)
 	GetPlantByID(ctx context.Context, id int64) (entity.Plant, errors.Response)
-	GetPlantByUUID(ctx context.Context, uuid string) (entity.Plant, errors.Response)
+	GetPlantByUUID(ctx context.Context, plantUUID string) (entity.Plant, errors.Response)
 	// PlantLocationExists reports whether the country, state and city exist and belong
 	// together (the state is in the country and the city is in the state).
 	PlantLocationExists(ctx context.Context, countryID, stateID, cityID int64) (bool, errors.Response)
 	// ListPlants returns the total matching count and one page of plants.
 	// filter carries Page, Filters, SortOption and SearchString.
-	ListPlants(ctx context.Context, filter *filters.ListFilter) (int, []entity.Plant, errors.Response)
-	UpdatePlant(ctx context.Context, id int64, plant entity.Plant) errors.Response
-	DeletePlant(ctx context.Context, id int64) errors.Response
+	ListPlants(ctx context.Context, filter *filters.ListFilter) (int, int, []entity.Plant, errors.Response)
+	UpdatePlant(ctx context.Context, plantUUID string, plant entity.Plant) errors.Response
+	PartialUpdatePlant(ctx context.Context, plantUUID string, plant entity.Plant) errors.Response
+	DeletePlant(ctx context.Context, plantUUID string) errors.Response
 }
 
 // BURepo is the persistence contract for the business_units table. The public
@@ -64,7 +65,7 @@ type BURepo interface {
 	GetBUByUUID(ctx context.Context, uuid string) (entity.BusinessUnit, errors.Response)
 	// ListBUs returns the total matching count and one page of business units.
 	// plantUUID is optional; when set, only rows of that plant are returned.
-	ListBUs(ctx context.Context, filter *filters.ListFilter, plantUUID string) (int, []entity.BusinessUnit, errors.Response)
+	ListBUs(ctx context.Context, filter *filters.ListFilter, plantUUID string) (int, int, []entity.BusinessUnit, errors.Response)
 	UpdateBU(ctx context.Context, uuid string, bu entity.BusinessUnit) errors.Response
 	DeleteBU(ctx context.Context, uuid string) errors.Response
 }
@@ -74,7 +75,7 @@ type DepartmentRepo interface {
 	PartialUpdateDepartment(ctx context.Context, department entity.Department) errors.Response
 	DeleteDepartment(ctx context.Context, departmentID string) errors.Response
 	GetDepartmentbyID(ctx context.Context, departmentID string) (entity.Department, errors.Response)
-	ListDepartment(ctx context.Context, filter *filters.ListFilter) (int, []entity.Department, errors.Response)
+	ListDepartment(ctx context.Context, filter *filters.ListFilter) (int, int, []entity.Department, errors.Response)
 	GetDepartmentDetails(ctx context.Context, selectColumns []string, table string, whereColumn []string, args []interface{}) (*entity.Department, errors.Response)
 }
 
@@ -83,7 +84,7 @@ type DocumentCategoryMasterRepo interface {
 	PartialUpdateDocumentCategoryMaster(ctx context.Context, documentCategoryMaster entity.DocumentCategoryMaster) errors.Response
 	DeleteDocumentCategoryMaster(ctx context.Context, documentCategoryMasterID string) errors.Response
 	GetDocumentCategoryMasterbyID(ctx context.Context, documentCategoryMasterID string) (entity.DocumentCategoryMaster, errors.Response)
-	ListDocumentCategoryMaster(ctx context.Context, filter *filters.ListFilter) (int, []entity.DocumentCategoryMaster, errors.Response)
+	ListDocumentCategoryMaster(ctx context.Context, filter *filters.ListFilter) (int, int, []entity.DocumentCategoryMaster, errors.Response)
 	GetDocumentCategoryMasterDetails(ctx context.Context, selectColumns []string, table string, whereColumn []string, args []interface{}) (*entity.DocumentCategoryMaster, errors.Response)
 }
 
@@ -92,7 +93,7 @@ type ManufacturingLineRepo interface {
 	PartialUpdateManufacturingLine(ctx context.Context, manufacturingLine entity.ManufacturingLine) errors.Response
 	DeleteManufacturingLine(ctx context.Context, manufacturingLineID string) errors.Response
 	GetManufacturingLinebyID(ctx context.Context, manufacturingLineID string) (entity.ManufacturingLine, errors.Response)
-	ListManufacturingLine(ctx context.Context, filter *filters.ListFilter) (int, []entity.ManufacturingLine, errors.Response)
+	ListManufacturingLine(ctx context.Context, filter *filters.ListFilter) (int, int, []entity.ManufacturingLine, errors.Response)
 	GetManufacturingLineDetails(ctx context.Context, selectColumns []string, table string, whereColumn []string, args []interface{}) (*entity.ManufacturingLine, errors.Response)
 }
 
@@ -101,7 +102,7 @@ type ProductRepo interface {
 	PartialUpdateProduct(ctx context.Context, product entity.Product) errors.Response
 	DeleteProduct(ctx context.Context, productID string) errors.Response
 	GetProductbyID(ctx context.Context, productID string) (entity.Product, errors.Response)
-	ListProduct(ctx context.Context, filter *filters.ListFilter) (int, []entity.Product, errors.Response)
+	ListProduct(ctx context.Context, filter *filters.ListFilter) (int, int, []entity.Product, errors.Response)
 	GetProductDetails(ctx context.Context, selectColumns []string, table string, whereColumn []string, args []interface{}) (*entity.Product, errors.Response)
 }
 

@@ -87,16 +87,17 @@ func (s *DepartmentServiceImpl) GetDepartmentbyID(ctx context.Context, departmen
 	return department, nil
 }
 
-func (s *DepartmentServiceImpl) ListDepartment(ctx context.Context, filter *filters.ListFilter) (int, []entity.Department, errors.Response) {
+func (s *DepartmentServiceImpl) ListDepartment(ctx context.Context, filter *filters.ListFilter) (int, int, []entity.Department, errors.Response) {
 	reqID, _ := qmsContext.GetRequestIDFromContext(ctx)
 	log.Info("core>service>department: department list started", reqID)
 
-	totalRecords, departmentsEntity, errResp := s.departmentRepo.ListDepartment(ctx, filter)
+	totalRecords, totalFilteredRecords, departmentsEntity, errResp := s.departmentRepo.ListDepartment(ctx, filter)
+
 	if errResp != nil {
 		log.Error(errResp.Error(), reqID)
-		return 0, nil, errResp
+		return 0, 0, nil, errResp
 	}
 
 	log.Info("core>service>department: department list completed", reqID)
-	return totalRecords, departmentsEntity, nil
+	return totalRecords, totalFilteredRecords, departmentsEntity, nil
 }

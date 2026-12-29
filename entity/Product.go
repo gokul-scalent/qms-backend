@@ -7,6 +7,7 @@ type Product struct {
 	UUID               string
 	Plant              Plant
 	BuID               int
+	BuUUID             string
 	BuName             string
 	ProductName        string
 	ProductSerialNo    string

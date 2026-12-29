@@ -24,7 +24,7 @@ const mysqlDuplicateEntry uint16 = 1062
 
 // buColumns is the explicit column list used by every business unit read.
 // The joined plant identifiers are aliased to the model's db tags.
-const buColumns = "bu.id, bu.uuid, bu.plant_id, bu.code, bu.name, bu.description, bu.status, bu.created_at, bu.updated_at, p.uuid AS plant_uuid, p.plant_code AS plant_code, p.plant_name AS plant_name"
+const buColumns = "bu.id, bu.uuid, bu.plant_id, bu.code, bu.name, bu.status, bu.created_at, bu.updated_at, p.uuid AS plant_uuid, p.plant_name AS plant_name"
 
 // buFrom is the joined read source; every list query joins plants.
 const buFrom = " FROM business_units bu INNER JOIN plants p ON bu.plant_id = p.id"
@@ -50,9 +50,18 @@ func (r *BURepoImpl) CreateBU(ctx context.Context, bu entity.BusinessUnit) (stri
 	reqID, _ := qmsContext.GetRequestIDFromContext(ctx)
 	log.Info("core>repo>bu: CreateBU started", reqID)
 
-	_, err := r.db.ExecContext(ctx,
-		"INSERT INTO business_units (uuid, plant_id, code, name, description, status) VALUES (?, ?, ?, ?, ?, ?)",
-		bu.UUID, bu.PlantID, bu.Code, bu.Name, buNullString(bu.Description), buStatusOrDefault(bu.Status))
+	_, err := r.db.ExecContext(
+		ctx,
+		`INSERT INTO business_units
+            (uuid, plant_id, code, name, status)
+         VALUES (?, ?, ?, ?, ?)`,
+		bu.UUID,
+		bu.PlantID,
+		bu.Code,
+		bu.Name,
+		buStatusOrDefault(bu.Status),
+	)
+
 	if err != nil {
 		log.Error("core>repo>bu: CreateBU failed: "+err.Error(), reqID)
 		return "", buMapWriteError(err)
@@ -84,20 +93,29 @@ func (r *BURepoImpl) GetBUByUUID(ctx context.Context, uuid string) (entity.Busin
 // ListBUs returns one page of non-deleted business units and the total count
 // that matches the filters, search and optional plant scope. Filters and sort
 // fields come only from model.BUModelMap; all values are bound as parameters.
-func (r *BURepoImpl) ListBUs(ctx context.Context, filter *filters.ListFilter, plantUUID string) (int, []entity.BusinessUnit, errors.Response) {
+func (r *BURepoImpl) ListBUs(ctx context.Context, filter *filters.ListFilter, plantUUID string) (int, int, []entity.BusinessUnit, errors.Response) {
 	reqID, _ := qmsContext.GetRequestIDFromContext(ctx)
 	log.Info("core>repo>bu: ListBUs started", reqID)
+
+	var totalRecords int
+	totalQuery := "SELECT COUNT(*) FROM business_units bu WHERE bu.deleted_at IS NULL"
+
+	if err := r.db.GetContext(ctx, &totalRecords, totalQuery); err != nil {
+		log.Error("core>repo>bu: ListBUs total count failed: "+err.Error(), reqID)
+		return 0, 0, nil, errors.ResponseInternalServerError(errors.INTERNAL_SERVER_ERROR)
+	}
 
 	conditions := []string{"bu.deleted_at IS NULL"}
 	args := []interface{}{}
 
 	filterClauses, filterArgs := filterPkg.CreateFilterStr(filter.Filters, model.BUModelMap)
-	// CreateFilterStr can return an empty clause (no values, wrong btw count) with no args.
+
 	for _, clause := range filterClauses {
 		if strings.TrimSpace(clause) != "" {
 			conditions = append(conditions, clause)
 		}
 	}
+
 	args = append(args, filterArgs...)
 
 	if search := strings.TrimSpace(filter.SearchString); search != "" {
@@ -113,10 +131,13 @@ func (r *BURepoImpl) ListBUs(ctx context.Context, filter *filters.ListFilter, pl
 
 	where := " WHERE " + strings.Join(conditions, " AND ")
 
-	var count int
-	if err := r.db.GetContext(ctx, &count, "SELECT COUNT(*) FROM business_units bu"+where, args...); err != nil {
-		log.Error("core>repo>bu: ListBUs count failed: "+err.Error(), reqID)
-		return 0, nil, errors.ResponseInternalServerError(errors.INTERNAL_SERVER_ERROR)
+	var totalFilteredRecords int
+
+	filteredCountQuery := "SELECT COUNT(*) FROM business_units bu" + where
+
+	if err := r.db.GetContext(ctx, &totalFilteredRecords, filteredCountQuery, args...); err != nil {
+		log.Error("core>repo>bu: ListBUs filtered count failed: "+err.Error(), reqID)
+		return 0, 0, nil, errors.ResponseInternalServerError(errors.INTERNAL_SERVER_ERROR)
 	}
 
 	orderBy := filterPkg.CreateSortStr(filter.SortOption, model.BUModelMap)
@@ -128,23 +149,29 @@ func (r *BURepoImpl) ListBUs(ctx context.Context, filter *filters.ListFilter, pl
 	if page < 1 {
 		page = 1
 	}
+
 	offset := commonConstants.NO_OF_RECORDS_PER_PAGE * (page - 1)
-	listArgs := append(append([]interface{}{}, args...), offset, commonConstants.NO_OF_RECORDS_PER_PAGE)
+
+	listArgs := append([]interface{}{}, args...)
+	listArgs = append(listArgs, offset, commonConstants.NO_OF_RECORDS_PER_PAGE)
 
 	rows := []model.BusinessUnit{}
+
 	query := "SELECT " + buColumns + buFrom + where + orderBy + " LIMIT ?,?"
+
 	if err := r.db.SelectContext(ctx, &rows, query, listArgs...); err != nil {
 		log.Error("core>repo>bu: ListBUs select failed: "+err.Error(), reqID)
-		return 0, nil, errors.ResponseInternalServerError(errors.INTERNAL_SERVER_ERROR)
+		return 0, 0, nil, errors.ResponseInternalServerError(errors.INTERNAL_SERVER_ERROR)
 	}
 
 	bus := make([]entity.BusinessUnit, 0, len(rows))
+
 	for _, row := range rows {
 		bus = append(bus, converter.BUModelToBUEntity(row))
 	}
 
 	log.Info("core>repo>bu: ListBUs completed", reqID)
-	return count, bus, nil
+	return totalRecords, totalFilteredRecords, bus, nil
 }
 
 // UpdateBU replaces the editable fields of a non-deleted business unit. MySQL
@@ -154,9 +181,67 @@ func (r *BURepoImpl) UpdateBU(ctx context.Context, uuid string, bu entity.Busine
 	reqID, _ := qmsContext.GetRequestIDFromContext(ctx)
 	log.Info("core>repo>bu: UpdateBU started", reqID)
 
-	res, err := r.db.ExecContext(ctx,
-		"UPDATE business_units SET plant_id = ?, code = ?, name = ?, description = ?, status = ? WHERE uuid = ? AND deleted_at IS NULL",
-		bu.PlantID, bu.Code, bu.Name, buNullString(bu.Description), buStatusOrDefault(bu.Status), uuid)
+	setClauses := []string{}
+	args := []interface{}{}
+
+	// Update plant only when plantUuid is supplied.
+	if bu.PlantID > 0 {
+		setClauses = append(setClauses, "plant_id = ?")
+		args = append(args, bu.PlantID)
+	}
+
+	// Update code only when supplied.
+	if strings.TrimSpace(bu.Code) != "" {
+		setClauses = append(setClauses, "code = ?")
+		args = append(args, strings.TrimSpace(bu.Code))
+	}
+
+	// Update name only when supplied.
+	if strings.TrimSpace(bu.Name) != "" {
+		setClauses = append(setClauses, "name = ?")
+		args = append(args, strings.TrimSpace(bu.Name))
+	}
+
+	// Update status only when supplied.
+	if strings.TrimSpace(bu.Status) != "" {
+		setClauses = append(setClauses, "status = ?")
+		args = append(args, strings.TrimSpace(bu.Status))
+	}
+
+	// No fields supplied: verify that the BU exists and return.
+	if len(setClauses) == 0 {
+		var one int
+
+		err := r.db.GetContext(
+			ctx,
+			&one,
+			`SELECT 1
+             FROM business_units
+             WHERE uuid = ? AND deleted_at IS NULL`,
+			uuid,
+		)
+
+		if err != nil {
+			log.Error("core>repo>bu: UpdateBU existence check failed: "+err.Error(), reqID)
+
+			if stdErrors.Is(err, sql.ErrNoRows) {
+				return errors.ResponseNotFoundError(errors.NOT_FOUND_ERROR)
+			}
+
+			return errors.ResponseInternalServerError(errors.INTERNAL_SERVER_ERROR)
+		}
+
+		log.Info("core>repo>bu: UpdateBU completed with no changes", reqID)
+		return nil
+	}
+
+	query := `UPDATE business_units
+              SET ` + strings.Join(setClauses, ", ") + `
+              WHERE uuid = ? AND deleted_at IS NULL`
+
+	args = append(args, uuid)
+
+	res, err := r.db.ExecContext(ctx, query, args...)
 	if err != nil {
 		log.Error("core>repo>bu: UpdateBU failed: "+err.Error(), reqID)
 		return buMapWriteError(err)
@@ -167,14 +252,28 @@ func (r *BURepoImpl) UpdateBU(ctx context.Context, uuid string, bu entity.Busine
 		log.Error("core>repo>bu: UpdateBU rows affected failed: "+err.Error(), reqID)
 		return errors.ResponseInternalServerError(errors.INTERNAL_SERVER_ERROR)
 	}
+
+	// MySQL may report zero affected rows when submitted values
+	// are identical to the existing values.
 	if affected == 0 {
 		var one int
-		err := r.db.GetContext(ctx, &one, "SELECT 1 FROM business_units WHERE uuid = ? AND deleted_at IS NULL", uuid)
+
+		err := r.db.GetContext(
+			ctx,
+			&one,
+			`SELECT 1
+             FROM business_units
+             WHERE uuid = ? AND deleted_at IS NULL`,
+			uuid,
+		)
+
 		if err != nil {
 			log.Error("core>repo>bu: UpdateBU existence check failed: "+err.Error(), reqID)
+
 			if stdErrors.Is(err, sql.ErrNoRows) {
 				return errors.ResponseNotFoundError(errors.NOT_FOUND_ERROR)
 			}
+
 			return errors.ResponseInternalServerError(errors.INTERNAL_SERVER_ERROR)
 		}
 	}
@@ -226,7 +325,7 @@ func buStatusOrDefault(s string) string {
 func buMapWriteError(err error) errors.Response {
 	var myErr *mysql.MySQLError
 	if stdErrors.As(err, &myErr) && myErr.Number == mysqlDuplicateEntry {
-		return errors.ResponseConflictError("bu code already exists")
+		return errors.ResponseConflictError("business unit already exists")
 	}
 	return errors.ResponseInternalServerError(errors.INTERNAL_SERVER_ERROR)
 }
