@@ -248,4 +248,73 @@ func UpdateProductAPIRequestToProductEntity(request *coreAPIModel.UpdateProductR
 	return e
 }
 
+func GaugeMasterAPIToGaugeMasterEntity(request *coreAPIModel.GaugeMaster) entity.GaugeMaster {
+	e := entity.GaugeMaster{
+
+		//  UUID : request.UUID,
+		GaugeID:                    "request.GaugeID",
+		GuageDesc:                  request.GuageDesc,
+		Plant:                      entity.Plant{ID: request.PlantID},
+		BuID:                       request.BuID,
+		GaugeType:                  request.GaugeType,
+		GoNogo:                     request.GoNogo,
+		GaugeLocation:              request.GaugeLocation,
+		Make:                       request.Make,
+		Model:                      request.Model,
+		SrNo:                       request.SrNo,
+		Sandards:                   request.Sandards,
+		Range:                      request.Range,
+		LC:                         request.LC,
+		DeptID:                     request.DeptID,
+		PaymentConditions:          request.PaymentConditions,
+		RegistrationDate:           request.RegistrationDate,
+		GaugeStatus:                request.GaugeStatus,
+		Remark:                     request.Remark,
+		CalibrationFrequencyMonths: request.CalibrationFrequencyMonths,
+		LastCalibrationDate:        request.LastCalibrationDate,
+		NextCalibrationDate:        request.NextCalibrationDate,
+		MaintenanceRequired:        request.MaintenanceRequired,
+		NewlyPurchased:             request.NewlyPurchased,
+		PurchaseRemark:             request.PurchaseRemark,
+		CreatedBy:                  1,
+		UpdatedBy:                  1,
+	}
+
+	return e
+}
+func UpdateGaugeMasterAPIRequestToGaugeMasterEntity(request *coreAPIModel.UpdateGaugeMasterRequest) entity.GaugeMaster {
+	e := entity.GaugeMaster{
+
+		UUID:                       request.UUID,
+		GaugeID:                    request.GaugeID,
+		GuageDesc:                  request.GuageDesc,
+		Plant:                      entity.Plant{ID: request.PlantID},
+		BuID:                       request.BuID,
+		GaugeType:                  request.GaugeType,
+		GoNogo:                     request.GoNogo,
+		GaugeLocation:              request.GaugeLocation,
+		Make:                       request.Make,
+		Model:                      request.Model,
+		SrNo:                       request.SrNo,
+		Sandards:                   request.Sandards,
+		Range:                      request.Range,
+		LC:                         request.LC,
+		DeptID:                     request.DeptID,
+		PaymentConditions:          request.PaymentConditions,
+		RegistrationDate:           request.RegistrationDate,
+		GaugeStatus:                request.GaugeStatus,
+		Remark:                     request.Remark,
+		CalibrationFrequencyMonths: request.CalibrationFrequencyMonths,
+		LastCalibrationDate:        request.LastCalibrationDate,
+		NextCalibrationDate:        request.NextCalibrationDate,
+		MaintenanceRequired:        request.MaintenanceRequired,
+		NewlyPurchased:             request.NewlyPurchased,
+		PurchaseRemark:             request.PurchaseRemark,
+		CreatedBy:                  request.CreatedBy,
+		UpdatedBy:                  request.UpdatedBy,
+	}
+
+	return e
+}
+
 //-----==-----==DO NOT ADD CODE BELOW THIS LINE------

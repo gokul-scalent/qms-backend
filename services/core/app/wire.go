@@ -96,7 +96,15 @@ var CoreModuleSet = wire.NewSet(
 	repo.NewCommonFunctionRepoImpl,
 	wire.Bind(new(service.CommonFunctionRepo), new(*repo.CommonFunctionRepoImpl)),
 
-// -----==-----==DO NOT ADD CODE BELOW THIS LINE------
+	
+
+ repo.NewGaugeMasterRepoImpl,
+ wire.Bind(new(service.GaugeMasterRepo), new(*repo.GaugeMasterRepoImpl)),
+
+ service.NewGaugeMasterServiceImpl,
+ wire.Bind(new(service.GaugeMasterService), new(*service.GaugeMasterServiceImpl)),
+
+//-----==-----==DO NOT ADD CODE BELOW THIS LINE------
 )
 
 func initServer(config *CoreConfig) (*web.CoreHandlerRegistry, error) {

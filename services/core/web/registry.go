@@ -21,9 +21,9 @@ type CoreHandlerRegistryOptions struct {
 	DocumentCategoryMasterService coreService.DocumentCategoryMasterService
 	ManufacturingLineService      coreService.ManufacturingLineService
 	ProductService                coreService.ProductService
-
-	Webconfig        *Webconfig
-	MicrosoftService coreService.MicrosoftService
+	GaugeMasterService            coreService.GaugeMasterService
+	Webconfig                     *Webconfig
+	MicrosoftService              coreService.MicrosoftService
 }
 
 type CoreHandlerRegistry struct {
@@ -121,6 +121,14 @@ func (h CoreHandlerRegistry) registerRoutes() (*gin.Engine, error) {
 	productRouter.DELETE("/:id", h.DeleteProductHandler)
 	productRouter.GET("/:id", h.GetProductbyIDHandler)
 	productRouter.GET("/list", h.ListProductHandler)
+
+	gaugeMasterRouter := coreRouter.Group("/gauge-master")
+	gaugeMasterRouter.POST("/", h.CreateGaugeMasterHandler)
+	gaugeMasterRouter.PATCH("/:id", h.PartialUpdateGaugeMasterHandler)
+	gaugeMasterRouter.PUT("/:id", h.UpdateGaugeMasterHandler)
+	gaugeMasterRouter.DELETE("/:id", h.DeleteGaugeMasterHandler)
+	gaugeMasterRouter.GET("/:id", h.GetGaugeMasterbyIDHandler)
+	gaugeMasterRouter.GET("/", h.ListGaugeMasterHandler)
 
 	//-----==-----==DO NOT ADD CODE BELOW THIS LINE------
 	return router, nil

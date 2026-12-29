@@ -153,4 +153,42 @@ func ProductModelToProductEntity(m model.Product) entity.Product {
 	return e
 }
 
+                  	func GaugeMasterModelToGaugeMasterEntity(m model.GaugeMaster) entity.GaugeMaster {
+	e := entity.GaugeMaster{
+		
+ ID : m.ID,
+ UUID : m.UUID.String,
+ GaugeID : m.GaugeID,
+ GuageDesc : m.GuageDesc,
+ Plant : entity.Plant{ID : m.PlantID},
+ BuID : m.BuID,
+ GaugeType : m.GaugeType,
+ GoNogo : m.GoNogo,
+ GaugeLocation : m.GaugeLocation,
+ Make : m.Make.String,
+ Model : m.Model.String,
+ SrNo : m.SrNo.String,
+ Sandards : m.Sandards.String,
+ Range : m.Range.String,
+ LC : m.LC.String,
+ DeptID : int(m.DeptID.Int64),
+ PaymentConditions : m.PaymentConditions.String,
+ RegistrationDate : m.RegistrationDate,
+ GaugeStatus : m.GaugeStatus,
+ Remark : m.Remark.String,
+ CalibrationFrequencyMonths : m.CalibrationFrequencyMonths,
+ LastCalibrationDate : m.LastCalibrationDate,
+ NextCalibrationDate : m.NextCalibrationDate,
+ MaintenanceRequired : m.MaintenanceRequired,
+ NewlyPurchased : m.NewlyPurchased,
+ PurchaseRemark : m.PurchaseRemark.String,
+ CreatedBy : m.CreatedBy,
+ UpdatedBy : m.UpdatedBy,
+ CreatedAt : m.CreatedAt,
+ UpdatedAt : m.UpdatedAt.Time,
+ DeletedAt : m.DeletedAt.Time,
+	}
+	return e
+}
+
 //-----==-----==DO NOT ADD CODE BELOW THIS LINE------

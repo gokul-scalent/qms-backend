@@ -156,4 +156,43 @@ type ProductListResponse struct {
 	Product            []ProductResponse
 }
 
+
+
+type GaugeMasterResponse struct {
+	ID int `json:"ID"`
+	UUID string `json:"uUID"`
+	GaugeID string `json:"gaugeID"`
+	GuageDesc string `json:"guageDesc"`
+	PlantID int `json:"plantID"`
+	BuID int `json:"buID"`
+	GaugeType string `json:"gaugeType"`
+	GoNogo string `json:"goNogo"`
+	GaugeLocation string `json:"gaugeLocation"`
+	Make string `json:"make"`
+	Model string `json:"model"`
+	SrNo string `json:"srNo"`
+	Sandards string `json:"sandards"`
+	Range string `json:"range"`
+	LC string `json:"lC"`
+	DeptID int `json:"deptID"`
+	PaymentConditions string `json:"paymentConditions"`
+	RegistrationDate time.Time `json:"registrationDate"`
+	GaugeStatus string `json:"gaugeStatus"`
+	Remark string `json:"remark"`
+	CalibrationFrequencyMonths int `json:"calibrationFrequencyMonths"`
+	LastCalibrationDate time.Time `json:"lastCalibrationDate"`
+	NextCalibrationDate time.Time `json:"nextCalibrationDate"`
+	MaintenanceRequired string `json:"maintenanceRequired"`
+	NewlyPurchased string `json:"newlyPurchased"`
+	PurchaseRemark string `json:"purchaseRemark"`
+	CreatedBy int `json:"createdBy"`
+	UpdatedBy int `json:"updatedBy"`
+}
+
+type GaugeMasterListResponse struct {
+	TotalRecords      	 int        	            `json:"totalRecords"`
+	NoOfRecordsPerPage 	 int               	     `json:"noOfRecordsPerPage"`
+	GaugeMaster 	[]GaugeMasterResponse
+}
+
 //-----==-----==DO NOT ADD CODE BELOW THIS LINE------

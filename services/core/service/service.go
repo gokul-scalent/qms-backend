@@ -92,4 +92,25 @@ type ProductService interface {
 	ListProduct(ctx context.Context, filter *filters.ListFilter) (int, []entity.Product, errors.Response)
 }
 
+
+type GaugeMasterService interface {
+	
+		CreateGaugeMaster(ctx context.Context, gaugeMaster entity.GaugeMaster) (int, errors.Response)
+	
+	
+		PartialUpdateGaugeMaster(ctx context.Context, gaugeMaster entity.GaugeMaster) errors.Response
+	
+	
+		UpdateGaugeMaster(ctx context.Context, gaugeMaster entity.GaugeMaster) errors.Response
+	
+	
+		DeleteGaugeMaster(ctx context.Context, gaugeMasterID int) errors.Response
+	
+	
+		GetGaugeMasterbyID(ctx context.Context, gaugeMasterID int) (entity.GaugeMaster, errors.Response)
+	
+	
+		ListGaugeMaster(ctx context.Context,  filter *filters.ListFilter) (int, []entity.GaugeMaster, errors.Response)
+	
+}
 //-----==-----==DO NOT ADD CODE BELOW THIS LINE------
