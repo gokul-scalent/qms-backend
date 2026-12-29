@@ -156,4 +156,43 @@ type ProductListResponse struct {
 	Product            []ProductResponse
 }
 
+type DeviationRequestResponse struct {
+	ID                   int       `json:"ID"`
+	UUID                 string    `json:"uUID"`
+	DeviationRequestNo   string    `json:"deviationRequestNo"`
+	Type                 string    `json:"type"`
+	Description          string    `json:"description"`
+	Criticality          string    `json:"criticality"`
+	PlantID              int       `json:"plantID"`
+	BuID                 int       `json:"buID"`
+	ProductID            int       `json:"productID"`
+	AffectedQuantity     string    `json:"affectedQuantity"`
+	SupplierName         string    `json:"supplierName"`
+	ValidityTill         time.Time `json:"validityTill"`
+	AffectedProcess      string    `json:"affectedProcess"`
+	RequiredCondition    string    `json:"requiredCondition"`
+	ActualDeviation      string    `json:"actualDeviation"`
+	ReasonForRequest     string    `json:"reasonForRequest"`
+	PotentialImpact      string    `json:"potentialImpact"`
+	ReferenceComment     string    `json:"referenceComment"`
+	IsRequestFeasible    string    `json:"isRequestFeasible"`
+	FeasibilityRemark    string    `json:"feasibilityRemark"`
+	RiskStatus           string    `json:"riskStatus"`
+	InvestigationRemark  string    `json:"investigationRemark"`
+	CapaRemark           string    `json:"capaRemark"`
+	IsRequestApproved    string    `json:"isRequestApproved"`
+	ApprovalDetails      string    `json:"approvalDetails"`
+	IsCapaEffective      string    `json:"isCapaEffective"`
+	EffectivenessRemarks string    `json:"effectivenessRemarks"`
+	Status               string    `json:"status"`
+	CreatedBy            int       `json:"createdBy"`
+	UpdatedBy            int       `json:"updatedBy"`
+}
+
+type DeviationRequestListResponse struct {
+	TotalRecords       int `json:"totalRecords"`
+	NoOfRecordsPerPage int `json:"noOfRecordsPerPage"`
+	DeviationRequest   []DeviationRequestResponse
+}
+
 //-----==-----==DO NOT ADD CODE BELOW THIS LINE------

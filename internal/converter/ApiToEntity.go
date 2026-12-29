@@ -248,4 +248,77 @@ func UpdateProductAPIRequestToProductEntity(request *coreAPIModel.UpdateProductR
 	return e
 }
 
+func DeviationRequestAPIToDeviationRequestEntity(request *coreAPIModel.DeviationRequest) entity.DeviationRequest {
+	e := entity.DeviationRequest{
+
+		UUID:                 request.UUID,
+		DeviationRequestNo:   request.DeviationRequestNo,
+		Type:                 request.Type,
+		Description:          request.Description,
+		Criticality:          request.Criticality,
+		Plant:                entity.Plant{ID: request.PlantID},
+		BuID:                 request.BuID,
+		Product:              entity.Product{ID: request.ProductID},
+		AffectedQuantity:     request.AffectedQuantity,
+		SupplierName:         request.SupplierName,
+		ValidityTill:         request.ValidityTill,
+		AffectedProcess:      request.AffectedProcess,
+		RequiredCondition:    request.RequiredCondition,
+		ActualDeviation:      request.ActualDeviation,
+		ReasonForRequest:     request.ReasonForRequest,
+		PotentialImpact:      request.PotentialImpact,
+		ReferenceComment:     request.ReferenceComment,
+		IsRequestFeasible:    request.IsRequestFeasible,
+		FeasibilityRemark:    request.FeasibilityRemark,
+		RiskStatus:           request.RiskStatus,
+		InvestigationRemark:  request.InvestigationRemark,
+		CapaRemark:           request.CapaRemark,
+		IsRequestApproved:    request.IsRequestApproved,
+		ApprovalDetails:      request.ApprovalDetails,
+		IsCapaEffective:      request.IsCapaEffective,
+		EffectivenessRemarks: request.EffectivenessRemarks,
+		Status:               request.Status,
+		CreatedBy:            request.CreatedBy,
+		UpdatedBy:            request.UpdatedBy,
+	}
+
+	return e
+}
+func UpdateDeviationRequestAPIRequestToDeviationRequestEntity(request *coreAPIModel.UpdateDeviationRequestRequest) entity.DeviationRequest {
+	e := entity.DeviationRequest{
+
+		UUID:                 request.UUID,
+		DeviationRequestNo:   request.DeviationRequestNo,
+		Type:                 request.Type,
+		Description:          request.Description,
+		Criticality:          request.Criticality,
+		Plant:                entity.Plant{ID: request.PlantID},
+		BuID:                 request.BuID,
+		Product:              entity.Product{ID: request.ProductID},
+		AffectedQuantity:     request.AffectedQuantity,
+		SupplierName:         request.SupplierName,
+		ValidityTill:         request.ValidityTill,
+		AffectedProcess:      request.AffectedProcess,
+		RequiredCondition:    request.RequiredCondition,
+		ActualDeviation:      request.ActualDeviation,
+		ReasonForRequest:     request.ReasonForRequest,
+		PotentialImpact:      request.PotentialImpact,
+		ReferenceComment:     request.ReferenceComment,
+		IsRequestFeasible:    request.IsRequestFeasible,
+		FeasibilityRemark:    request.FeasibilityRemark,
+		RiskStatus:           request.RiskStatus,
+		InvestigationRemark:  request.InvestigationRemark,
+		CapaRemark:           request.CapaRemark,
+		IsRequestApproved:    request.IsRequestApproved,
+		ApprovalDetails:      request.ApprovalDetails,
+		IsCapaEffective:      request.IsCapaEffective,
+		EffectivenessRemarks: request.EffectivenessRemarks,
+		Status:               request.Status,
+		CreatedBy:            request.CreatedBy,
+		UpdatedBy:            request.UpdatedBy,
+	}
+
+	return e
+}
+
 //-----==-----==DO NOT ADD CODE BELOW THIS LINE------

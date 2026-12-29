@@ -153,4 +153,44 @@ func ProductModelToProductEntity(m model.Product) entity.Product {
 	return e
 }
 
+func DeviationRequestModelToDeviationRequestEntity(m model.DeviationRequest) entity.DeviationRequest {
+	e := entity.DeviationRequest{
+
+		ID:                   m.ID,
+		UUID:                 m.UUID.String,
+		DeviationRequestNo:   m.DeviationRequestNo,
+		Type:                 m.Type,
+		Description:          m.Description,
+		Criticality:          m.Criticality,
+		Plant:                entity.Plant{ID: m.PlantID},
+		BuID:                 m.BuID,
+		Product:              entity.Product{ID: m.ProductID},
+		AffectedQuantity:     m.AffectedQuantity,
+		SupplierName:         m.SupplierName.String,
+		ValidityTill:         m.ValidityTill.Time,
+		AffectedProcess:      m.AffectedProcess.String,
+		RequiredCondition:    m.RequiredCondition.String,
+		ActualDeviation:      m.ActualDeviation.String,
+		ReasonForRequest:     m.ReasonForRequest.String,
+		PotentialImpact:      m.PotentialImpact.String,
+		ReferenceComment:     m.ReferenceComment.String,
+		IsRequestFeasible:    m.IsRequestFeasible.String,
+		FeasibilityRemark:    m.FeasibilityRemark.String,
+		RiskStatus:           m.RiskStatus.String,
+		InvestigationRemark:  m.InvestigationRemark.String,
+		CapaRemark:           m.CapaRemark.String,
+		IsRequestApproved:    m.IsRequestApproved.String,
+		ApprovalDetails:      m.ApprovalDetails.String,
+		IsCapaEffective:      m.IsCapaEffective.String,
+		EffectivenessRemarks: m.EffectivenessRemarks.String,
+		Status:               m.Status,
+		CreatedBy:            int(m.CreatedBy.Int64),
+		UpdatedBy:            int(m.UpdatedBy.Int64),
+		CreatedAt:            m.CreatedAt,
+		UpdatedAt:            m.UpdatedAt,
+		DeletedAt:            m.DeletedAt.Time,
+	}
+	return e
+}
+
 //-----==-----==DO NOT ADD CODE BELOW THIS LINE------

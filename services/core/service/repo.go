@@ -109,4 +109,18 @@ type CommonFunctionRepo interface {
 	GenerateUUID(ctx context.Context, tableName string) (string, error)
 }
 
+type DeviationRequestRepo interface {
+	CreateDeviationRequest(ctx context.Context, deviationRequest entity.DeviationRequest) (int, errors.Response)
+
+	PartialUpdateDeviationRequest(ctx context.Context, deviationRequest entity.DeviationRequest) errors.Response
+
+	DeleteDeviationRequest(ctx context.Context, deviationRequestID int) errors.Response
+
+	GetDeviationRequestbyID(ctx context.Context, deviationRequestID int) (entity.DeviationRequest, errors.Response)
+
+	ListDeviationRequest(ctx context.Context, filter *filters.ListFilter) (int, []entity.DeviationRequest, errors.Response)
+
+	GetDeviationRequestDetails(ctx context.Context, selectColumns []string, table string, whereColumn []string, args []interface{}) (*entity.DeviationRequest, errors.Response)
+}
+
 //-----==-----==DO NOT ADD CODE BELOW THIS LINE------

@@ -96,6 +96,12 @@ var CoreModuleSet = wire.NewSet(
 	repo.NewCommonFunctionRepoImpl,
 	wire.Bind(new(service.CommonFunctionRepo), new(*repo.CommonFunctionRepoImpl)),
 
+	repo.NewDeviationRequestRepoImpl,
+	wire.Bind(new(service.DeviationRequestRepo), new(*repo.DeviationRequestRepoImpl)),
+
+	service.NewDeviationRequestServiceImpl,
+	wire.Bind(new(service.DeviationRequestService), new(*service.DeviationRequestServiceImpl)),
+
 // -----==-----==DO NOT ADD CODE BELOW THIS LINE------
 )
 

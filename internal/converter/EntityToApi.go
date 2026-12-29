@@ -134,4 +134,41 @@ func ProductEntityToProductAPIModelResponse(e entity.Product) coreAPIModel.Produ
 	return list
 }
 
+func DeviationRequestEntityToDeviationRequestAPIModelResponse(e entity.DeviationRequest) coreAPIModel.DeviationRequestResponse {
+	list := coreAPIModel.DeviationRequestResponse{
+
+		ID:                   e.ID,
+		UUID:                 e.UUID,
+		DeviationRequestNo:   e.DeviationRequestNo,
+		Type:                 e.Type,
+		Description:          e.Description,
+		Criticality:          e.Criticality,
+		PlantID:              e.Plant.ID,
+		BuID:                 e.BuID,
+		ProductID:            e.Product.ID,
+		AffectedQuantity:     e.AffectedQuantity,
+		SupplierName:         e.SupplierName,
+		ValidityTill:         e.ValidityTill,
+		AffectedProcess:      e.AffectedProcess,
+		RequiredCondition:    e.RequiredCondition,
+		ActualDeviation:      e.ActualDeviation,
+		ReasonForRequest:     e.ReasonForRequest,
+		PotentialImpact:      e.PotentialImpact,
+		ReferenceComment:     e.ReferenceComment,
+		IsRequestFeasible:    e.IsRequestFeasible,
+		FeasibilityRemark:    e.FeasibilityRemark,
+		RiskStatus:           e.RiskStatus,
+		InvestigationRemark:  e.InvestigationRemark,
+		CapaRemark:           e.CapaRemark,
+		IsRequestApproved:    e.IsRequestApproved,
+		ApprovalDetails:      e.ApprovalDetails,
+		IsCapaEffective:      e.IsCapaEffective,
+		EffectivenessRemarks: e.EffectivenessRemarks,
+		Status:               e.Status,
+		CreatedBy:            e.CreatedBy,
+		UpdatedBy:            e.UpdatedBy,
+	}
+	return list
+}
+
 //-----==-----==DO NOT ADD CODE BELOW THIS LINE------

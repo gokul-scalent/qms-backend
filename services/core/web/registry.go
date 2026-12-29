@@ -21,6 +21,7 @@ type CoreHandlerRegistryOptions struct {
 	DocumentCategoryMasterService coreService.DocumentCategoryMasterService
 	ManufacturingLineService      coreService.ManufacturingLineService
 	ProductService                coreService.ProductService
+	DeviationRequestService       coreService.DeviationRequestService
 
 	Webconfig        *Webconfig
 	MicrosoftService coreService.MicrosoftService
@@ -121,6 +122,18 @@ func (h CoreHandlerRegistry) registerRoutes() (*gin.Engine, error) {
 	productRouter.DELETE("/:id", h.DeleteProductHandler)
 	productRouter.GET("/:id", h.GetProductbyIDHandler)
 	productRouter.GET("/list", h.ListProductHandler)
+
+	deviationRequestRouter := coreRouter.Group("/deviation-request")
+
+	deviationRequestRouter.POST("/", h.CreateDeviationRequestHandler)
+
+	deviationRequestRouter.PATCH("/:id", h.PartialUpdateDeviationRequestHandler)
+
+	deviationRequestRouter.DELETE("/:id", h.DeleteDeviationRequestHandler)
+
+	deviationRequestRouter.GET("/:id", h.GetDeviationRequestbyIDHandler)
+
+	deviationRequestRouter.GET("/", h.ListDeviationRequestHandler)
 
 	//-----==-----==DO NOT ADD CODE BELOW THIS LINE------
 	return router, nil
