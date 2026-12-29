@@ -156,4 +156,19 @@ type ProductListResponse struct {
 	Product            []ProductResponse
 }
 
+type PpapLevelDocumentResponse struct {
+	ID           int    `json:"ID"`
+	UUID         string `json:"uUID"`
+	DocumentName string `json:"documentName"`
+	Level        string `json:"level"`
+	IsMandatory  string `json:"isMandatory"`
+	Status       string `json:"status"`
+}
+
+type PpapLevelDocumentListResponse struct {
+	TotalRecords       int `json:"totalRecords"`
+	NoOfRecordsPerPage int `json:"noOfRecordsPerPage"`
+	PpapLevelDocument  []PpapLevelDocumentResponse
+}
+
 //-----==-----==DO NOT ADD CODE BELOW THIS LINE------

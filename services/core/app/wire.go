@@ -96,7 +96,13 @@ var CoreModuleSet = wire.NewSet(
 	repo.NewCommonFunctionRepoImpl,
 	wire.Bind(new(service.CommonFunctionRepo), new(*repo.CommonFunctionRepoImpl)),
 
-// -----==-----==DO NOT ADD CODE BELOW THIS LINE------
+	repo.NewPpapLevelDocumentRepoImpl,
+	wire.Bind(new(service.PpapLevelDocumentRepo), new(*repo.PpapLevelDocumentRepoImpl)),
+
+	service.NewPpapLevelDocumentServiceImpl,
+	wire.Bind(new(service.PpapLevelDocumentService), new(*service.PpapLevelDocumentServiceImpl)),
+
+	// -----==-----==DO NOT ADD CODE BELOW THIS LINE------
 )
 
 func initServer(config *CoreConfig) (*web.CoreHandlerRegistry, error) {

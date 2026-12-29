@@ -153,4 +153,20 @@ func ProductModelToProductEntity(m model.Product) entity.Product {
 	return e
 }
 
+func PpapLevelDocumentModelToPpapLevelDocumentEntity(m model.PpapLevelDocument) entity.PpapLevelDocument {
+	e := entity.PpapLevelDocument{
+
+		ID:           m.ID,
+		UUID:         m.UUID.String,
+		DocumentName: m.DocumentName,
+		Level:        m.Level,
+		IsMandatory:  m.IsMandatory,
+		Status:       m.Status,
+		CreatedAt:    m.CreatedAt,
+		UpdatedAt:    m.UpdatedAt.Time,
+		DeletedAt:    m.DeletedAt.Time,
+	}
+	return e
+}
+
 //-----==-----==DO NOT ADD CODE BELOW THIS LINE------

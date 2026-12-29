@@ -128,4 +128,18 @@ type UpdateProductRequest struct {
 	Status             string `json:"status" binding:"omitempty,oneof=ACTIVE INACTIVE"`
 }
 
+type PpapLevelDocument struct {
+	DocumentName string `json:"documentName" binding:"required"`
+	Level        string `json:"level" binding:"required"`
+	IsMandatory  string `json:"isMandatory" binding:"required"`
+	Status       string `json:"status" binding:"omitempty,oneof=ACTIVE INACTIVE"`
+}
+
+type UpdatePpapLevelDocumentRequest struct {
+	DocumentName string `json:"documentName" binding:"omitempty"`
+	Level        string `json:"level" binding:"omitempty"`
+	IsMandatory  string `json:"isMandatory" binding:"omitempty"`
+	Status       string `json:"status" binding:"omitempty,oneof=ACTIVE INACTIVE"`
+}
+
 //-----==-----==DO NOT ADD CODE BELOW THIS LINE------
