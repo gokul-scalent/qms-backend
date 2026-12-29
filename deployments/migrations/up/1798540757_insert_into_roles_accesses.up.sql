@@ -1,5 +1,5 @@
 
-INSERT INTO `qmsdb`.`role_accesses` (`role_id`, `uri`, `method`)
+INSERT INTO `role_accesses` (`role_id`, `uri`, `method`)
 VALUES
 (1, '/qms-core/plant/list', 'GET'),
 (1, '/qms-core/plant/{id}', 'GET'),
