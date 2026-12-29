@@ -65,7 +65,6 @@ type PlantRequest struct {
 	Status       string `json:"status" binding:"omitempty,oneof=ACTIVE INACTIVE"`
 }
 
-// CreateBURequest is used when creating a business unit.
 type CreateBURequest struct {
 	PlantUUID string `json:"plantUUID" binding:"required,uuid"`
 	Code      string `json:"code" binding:"required,max=50"`
@@ -73,8 +72,6 @@ type CreateBURequest struct {
 	Status    string `json:"status" binding:"omitempty,oneof=ACTIVE INACTIVE"`
 }
 
-// UpdateBURequest is used when partially updating a business unit.
-// Only non-empty fields are updated.
 type UpdateBURequest struct {
 	PlantUUID string `json:"plantUUID" binding:"omitempty,uuid"`
 	Code      string `json:"code" binding:"omitempty,max=50"`
