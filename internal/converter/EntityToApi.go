@@ -101,33 +101,33 @@ func DocumentCategoryMasterEntityToDocumentCategoryMasterAPIModelResponse(e enti
 }
 
 func ManufacturingLineEntityToManufacturingLineAPIModelResponse(e entity.ManufacturingLine) coreAPIModel.ManufacturingLineResponse {
-	list := coreAPIModel.ManufacturingLineResponse{
-
-		ID:     e.ID,
-		UUID:   e.UUID,
-		Name:   e.Name,
-		Status: e.Status,
+	return coreAPIModel.ManufacturingLineResponse{
+		ID:        e.ID,
+		UUID:      e.UUID,
+		PlantUUID: e.Plant.UUID,
+		PlantName: e.Plant.PlantName,
+		BuUUID:    e.BuUUID,
+		BuName:    e.BuName,
+		Name:      e.Name,
+		Status:    e.Status,
 	}
-	return list
 }
 
 func ProductEntityToProductAPIModelResponse(e entity.Product) coreAPIModel.ProductResponse {
-	list := coreAPIModel.ProductResponse{
-
+	return coreAPIModel.ProductResponse{
 		ID:                 e.ID,
 		UUID:               e.UUID,
-		PlantID:            e.Plant.ID,
-		BuID:               e.BuID,
+		PlantUUID:          e.Plant.UUID,
+		PlantName:          e.Plant.PlantName,
+		BuUUID:             e.BuUUID,
+		BuName:             e.BuName,
 		ProductName:        e.ProductName,
 		ProductSerialNo:    e.ProductSerialNo,
 		PartNo:             e.PartNo,
 		ProductDescription: e.ProductDescription,
 		Status:             e.Status,
 		BatchNo:            e.BatchNo,
-		PlantName:          e.Plant.PlantName,
-		BuName:             e.BuName,
 	}
-	return list
 }
 
 //-----==-----==DO NOT ADD CODE BELOW THIS LINE------

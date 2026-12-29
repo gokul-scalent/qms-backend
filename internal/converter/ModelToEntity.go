@@ -116,26 +116,29 @@ func DocumentCategoryMasterModelToDocumentCategoryMasterEntity(m model.DocumentC
 }
 
 func ManufacturingLineModelToManufacturingLineEntity(m model.ManufacturingLine) entity.ManufacturingLine {
-	e := entity.ManufacturingLine{
-
+	return entity.ManufacturingLine{
 		ID:        m.ID,
 		UUID:      m.UUID.String,
+		Plant:     entity.Plant{ID: m.PlantID, UUID: m.PlantUUID, PlantName: m.PlantName},
+		BuID:      m.BuID,
+		BuUUID:    m.BuUUID,
+		BuName:    m.BuName,
 		Name:      m.Name,
 		Status:    m.Status,
 		CreatedAt: m.CreatedAt,
 		UpdatedAt: m.UpdatedAt.Time,
 		DeletedAt: m.DeletedAt.Time,
 	}
-	return e
 }
 
 func ProductModelToProductEntity(m model.Product) entity.Product {
-	e := entity.Product{
-
+	return entity.Product{
 		ID:                 m.ID,
 		UUID:               m.UUID.String,
-		Plant:              entity.Plant{ID: m.PlantID, PlantName: m.PlantName},
+		Plant:              entity.Plant{ID: m.PlantID, UUID: m.PlantUUID, PlantName: m.PlantName},
 		BuID:               m.BuID,
+		BuUUID:             m.BuUUID,
+		BuName:             m.BuName,
 		ProductName:        m.ProductName,
 		ProductSerialNo:    m.ProductSerialNo.String,
 		PartNo:             m.PartNo.String,
@@ -145,9 +148,7 @@ func ProductModelToProductEntity(m model.Product) entity.Product {
 		UpdatedAt:          m.UpdatedAt.Time,
 		DeletedAt:          m.DeletedAt.Time,
 		BatchNo:            m.BatchNo.String,
-		BuName:             m.BuName,
 	}
-	return e
 }
 
 //-----==-----==DO NOT ADD CODE BELOW THIS LINE------

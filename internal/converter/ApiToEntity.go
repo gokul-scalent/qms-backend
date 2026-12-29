@@ -200,32 +200,27 @@ func UpdateDocumentCategoryMasterAPIRequestToDocumentCategoryMasterEntity(reques
 }
 
 func ManufacturingLineAPIToManufacturingLineEntity(request *coreAPIModel.ManufacturingLine) entity.ManufacturingLine {
-	e := entity.ManufacturingLine{
-
-		// UUID:   request.UUID,
+	return entity.ManufacturingLine{
+		Plant:  entity.Plant{UUID: request.PlantUUID},
+		BuUUID: request.BuUUID,
 		Name:   request.Name,
 		Status: request.Status,
 	}
-
-	return e
 }
-func UpdateManufacturingLineAPIRequestToManufacturingLineEntity(request *coreAPIModel.UpdateManufacturingLineRequest) entity.ManufacturingLine {
-	e := entity.ManufacturingLine{
 
-		// UUID:   request.UUID,
+func UpdateManufacturingLineAPIRequestToManufacturingLineEntity(request *coreAPIModel.UpdateManufacturingLineRequest) entity.ManufacturingLine {
+	return entity.ManufacturingLine{
+		Plant:  entity.Plant{UUID: request.PlantUUID},
+		BuUUID: request.BuUUID,
 		Name:   request.Name,
 		Status: request.Status,
 	}
-
-	return e
 }
 
 func ProductAPIToProductEntity(request *coreAPIModel.Product) entity.Product {
-	e := entity.Product{
-
-		// UUID:               request.UUID,
-		Plant:              entity.Plant{ID: request.PlantID},
-		BuID:               request.BuID,
+	return entity.Product{
+		Plant:              entity.Plant{UUID: request.PlantUUID},
+		BuUUID:             request.BuUUID,
 		ProductName:        request.ProductName,
 		ProductSerialNo:    request.ProductSerialNo,
 		PartNo:             request.PartNo,
@@ -233,15 +228,12 @@ func ProductAPIToProductEntity(request *coreAPIModel.Product) entity.Product {
 		Status:             request.Status,
 		BatchNo:            request.BatchNo,
 	}
-
-	return e
 }
-func UpdateProductAPIRequestToProductEntity(request *coreAPIModel.UpdateProductRequest) entity.Product {
-	e := entity.Product{
 
-		// UUID:               request.UUID,
-		Plant:              entity.Plant{ID: request.PlantID},
-		BuID:               request.BuID,
+func UpdateProductAPIRequestToProductEntity(request *coreAPIModel.UpdateProductRequest) entity.Product {
+	return entity.Product{
+		Plant:              entity.Plant{UUID: request.PlantUUID},
+		BuUUID:             request.BuUUID,
 		ProductName:        request.ProductName,
 		ProductSerialNo:    request.ProductSerialNo,
 		PartNo:             request.PartNo,
@@ -249,8 +241,6 @@ func UpdateProductAPIRequestToProductEntity(request *coreAPIModel.UpdateProductR
 		Status:             request.Status,
 		BatchNo:            request.BatchNo,
 	}
-
-	return e
 }
 
 //-----==-----==DO NOT ADD CODE BELOW THIS LINE------

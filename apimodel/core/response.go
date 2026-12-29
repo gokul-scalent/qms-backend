@@ -123,10 +123,14 @@ type DocumentCategoryMasterListResponse struct {
 }
 
 type ManufacturingLineResponse struct {
-	ID     int    `json:"-"`
-	UUID   string `json:"uUID"`
-	Name   string `json:"name"`
-	Status string `json:"status"`
+	ID        int    `json:"-"`
+	UUID      string `json:"uUID"`
+	PlantUUID string `json:"plantUUID"`
+	PlantName string `json:"plantName"`
+	BuUUID    string `json:"buUUID"`
+	BuName    string `json:"buName"`
+	Name      string `json:"name"`
+	Status    string `json:"status"`
 }
 
 type ManufacturingLineListResponse struct {
@@ -139,9 +143,9 @@ type ManufacturingLineListResponse struct {
 type ProductResponse struct {
 	ID                 int    `json:"-"`
 	UUID               string `json:"uUID"`
-	PlantID            int    `json:"plantID"`
+	PlantUUID          string `json:"plantUUID"`
 	PlantName          string `json:"plantName"`
-	BuID               int    `json:"buID"`
+	BuUUID             string `json:"buUUID"`
 	BuName             string `json:"buName"`
 	ProductName        string `json:"productName"`
 	ProductSerialNo    string `json:"productSerialNo"`
