@@ -19,12 +19,19 @@ import (
 )
 
 type GaugeMasterRepoImpl struct {
-	db *sqlx.DB
+	db                       *sqlx.DB
+	gaugeMaintenancePlanRepo *GaugeMaintenancePlanRepoImpl
 }
 
 func NewGaugeMasterRepoImpl(db *sqlx.DB) (*GaugeMasterRepoImpl, error) {
+	gaugeMaintenancePlanRepo, err := NewGaugeMaintenancePlanRepoImpl(db)
+	if err != nil {
+		return nil, err
+	}
+
 	return &GaugeMasterRepoImpl{
-		db: db,
+		db:                       db,
+		gaugeMaintenancePlanRepo: gaugeMaintenancePlanRepo,
 	}, nil
 }
 
@@ -346,19 +353,31 @@ func (r *GaugeMasterRepoImpl) UpdateGaugeMaster(ctx context.Context, gaugeMaster
 	return nil
 }
 
-func (r *GaugeMasterRepoImpl) DeleteGaugeMaster(ctx context.Context, gaugeMasterID int) errors.Response {
+func (r *GaugeMasterRepoImpl) DeleteGaugeMaster(ctx context.Context, gaugeMasterUUID string) errors.Response {
 	reqID, _ := qmsContext.GetRequestIDFromContext(ctx)
-	log.Info("core>repo>gaugeMaster: DeleteGaugeMaster started for gauge master id "+strconv.Itoa(gaugeMasterID), reqID)
+	log.Info("core>repo>gaugeMaster: DeleteGaugeMaster started for gauge master id "+gaugeMasterUUID, reqID)
 
-	query := "UPDATE gauge_master SET deleted_at = ? WHERE id = ?"
+	gaugeMaster, errResp := r.GetGaugeMasterbyUUID(ctx, gaugeMasterUUID)
+	if errResp != nil {
+		return errResp
+	}
 
-	_, err := r.db.Exec(query, time.Now(), gaugeMasterID)
+	for _, plan := range gaugeMaster.GaugeMaintenancePlan {
+		if errResp := r.gaugeMaintenancePlanRepo.DeleteGaugeMaintenancePlan(ctx, plan.ID); errResp != nil {
+			log.Error(errResp.Error(), reqID)
+			return errResp
+		}
+	}
+
+	query := "UPDATE gauge_master SET deleted_at = ? WHERE uuid = ?"
+
+	_, err := r.db.Exec(query, time.Now(), gaugeMasterUUID)
 	if err != nil {
 		log.Error(err.Error(), reqID)
 		return errors.ResponseInternalServerError(errors.INTERNAL_SERVER_ERROR)
 	}
 
-	log.Info("core>repo>gaugeMaster: DeleteGaugeMaster completed for gauge master id "+strconv.Itoa(gaugeMasterID), reqID)
+	log.Info("core>repo>gaugeMaster: DeleteGaugeMaster completed for gauge master id "+gaugeMasterUUID, reqID)
 	return nil
 }
 

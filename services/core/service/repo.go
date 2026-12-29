@@ -114,7 +114,7 @@ type GaugeMasterRepo interface {
 	CreateGaugeMaster(ctx context.Context, gaugeMaster entity.GaugeMaster) (int, errors.Response)
 	PartialUpdateGaugeMaster(ctx context.Context, gaugeMaster entity.GaugeMaster) errors.Response
 	UpdateGaugeMaster(ctx context.Context, gaugeMaster entity.GaugeMaster) errors.Response
-	DeleteGaugeMaster(ctx context.Context, gaugeMasterID int) errors.Response
+	DeleteGaugeMaster(ctx context.Context, gaugeMasterUUID string) errors.Response
 	GetGaugeMasterbyUUID(ctx context.Context, gaugeMasterUUID string) (entity.GaugeMaster, errors.Response)
 	ListGaugeMaster(ctx context.Context, filter *filters.ListFilter) (int, []entity.GaugeMaster, errors.Response)
 	GetGaugeMasterDetails(ctx context.Context, selectColumns []string, table string, whereColumn []string, args []interface{}) (*entity.GaugeMaster, errors.Response)

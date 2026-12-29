@@ -63,17 +63,17 @@ func (s *GaugeMasterServiceImpl) UpdateGaugeMaster(ctx context.Context, gaugeMas
 	return nil
 }
 
-func (s *GaugeMasterServiceImpl) DeleteGaugeMaster(ctx context.Context, gaugeMasterID int) errors.Response {
+func (s *GaugeMasterServiceImpl) DeleteGaugeMaster(ctx context.Context, gaugeMasterUUID string) errors.Response {
 	reqID, _ := falconContext.GetRequestIDFromContext(ctx)
-	log.Info("core>service>gaugeMaster: delete gauge master started for gauge master id "+strconv.Itoa(gaugeMasterID), reqID)
+	log.Info("core>service>gaugeMaster: delete gauge master started for gauge master uuid "+gaugeMasterUUID, reqID)
 
-	errResp := s.gaugeMasterRepo.DeleteGaugeMaster(ctx, gaugeMasterID)
+	errResp := s.gaugeMasterRepo.DeleteGaugeMaster(ctx, gaugeMasterUUID)
 	if errResp != nil {
 		log.Error(errResp.Error(), reqID)
 		return errResp
 	}
 
-	log.Info("core>service>gaugeMaster: delete gauge master completed for gauge master id "+strconv.Itoa(gaugeMasterID), reqID)
+	log.Info("core>service>gaugeMaster: delete gauge master completed for gauge master uuid "+gaugeMasterUUID, reqID)
 	return nil
 }
 
