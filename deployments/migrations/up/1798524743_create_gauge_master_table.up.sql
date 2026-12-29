@@ -2,7 +2,7 @@ CREATE TABLE IF NOT EXISTS `guage_master` (
     `id` INT UNSIGNED NOT NULL AUTO_INCREMENT
         COMMENT 'Primary key; auto-incrementing gauge record ID',
 
-    `uuid` CHAR(36) NOT NULL
+    `uuid` CHAR(36) NOT NULL DEFAULT (UUID())
         COMMENT 'Unique UUID for external identification of the gauge record',
 
     `gauge_id` VARCHAR(60) NOT NULL

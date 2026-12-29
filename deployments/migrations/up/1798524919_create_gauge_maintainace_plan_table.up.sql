@@ -2,7 +2,7 @@ CREATE TABLE IF NOT EXISTS `gauge_maintenance_plans` (
     `id` INT UNSIGNED NOT NULL AUTO_INCREMENT
         COMMENT 'Primary key; auto-incrementing maintenance plan ID',
 
-    `uuid` CHAR(36) NOT NULL
+    `uuid` CHAR(36) NOT NULL DEFAULT (UUID())
         COMMENT 'Unique UUID for external identification of the maintenance plan',
 
     `gauge_id` INT UNSIGNED NOT NULL
