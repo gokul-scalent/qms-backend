@@ -1,4 +1,4 @@
-CREATE TABLE IF NOT EXISTS `guage_master` (
+CREATE TABLE IF NOT EXISTS `gauge_master` (
     `id` INT UNSIGNED NOT NULL AUTO_INCREMENT
         COMMENT 'Primary key; auto-incrementing gauge record ID',
 
