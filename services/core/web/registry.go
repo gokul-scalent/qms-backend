@@ -22,6 +22,7 @@ type CoreHandlerRegistryOptions struct {
 	ManufacturingLineService      coreService.ManufacturingLineService
 	ProductService                coreService.ProductService
 	GaugeMasterService            coreService.GaugeMasterService
+	GaugeMaintenancePlanService   coreService.GaugeMaintenancePlanService
 	Webconfig                     *Webconfig
 	MicrosoftService              coreService.MicrosoftService
 }
@@ -124,11 +125,21 @@ func (h CoreHandlerRegistry) registerRoutes() (*gin.Engine, error) {
 
 	gaugeMasterRouter := coreRouter.Group("/gauge-master")
 	gaugeMasterRouter.POST("/", h.CreateGaugeMasterHandler)
-	gaugeMasterRouter.PATCH("/:id", h.PartialUpdateGaugeMasterHandler)
-	gaugeMasterRouter.PUT("/:id", h.UpdateGaugeMasterHandler)
-	gaugeMasterRouter.DELETE("/:id", h.DeleteGaugeMasterHandler)
-	gaugeMasterRouter.GET("/:id", h.GetGaugeMasterbyIDHandler)
-	gaugeMasterRouter.GET("/", h.ListGaugeMasterHandler)
+
+	gaugeMasterRouter.PATCH("/:uuid", h.PartialUpdateGaugeMasterHandler)
+	gaugeMasterRouter.PUT("/:uuid", h.UpdateGaugeMasterHandler)
+	gaugeMasterRouter.DELETE("/:uuid", h.DeleteGaugeMasterHandler)
+
+	gaugeMasterRouter.GET("/:uuid", h.GetGaugeMasterbyUUIDHandler)
+	gaugeMasterRouter.GET("/list", h.ListGaugeMasterHandler)
+
+	// gaugeMaintenancePlanRouter := coreRouter.Group("/gauge-maintenance-plan")
+	// gaugeMaintenancePlanRouter.POST("/", h.CreateGaugeMaintenancePlanHandler)
+	// gaugeMaintenancePlanRouter.PATCH("/:id", h.PartialUpdateGaugeMaintenancePlanHandler)
+	// gaugeMaintenancePlanRouter.PUT("/:id", h.UpdateGaugeMaintenancePlanHandler)
+	// gaugeMaintenancePlanRouter.DELETE("/:id", h.DeleteGaugeMaintenancePlanHandler)
+	// gaugeMaintenancePlanRouter.GET("/:id", h.GetGaugeMaintenancePlanbyIDHandler)
+	// gaugeMaintenancePlanRouter.GET("/", h.ListGaugeMaintenancePlanHandler)
 
 	//-----==-----==DO NOT ADD CODE BELOW THIS LINE------
 	return router, nil

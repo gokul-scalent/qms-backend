@@ -109,28 +109,24 @@ type CommonFunctionRepo interface {
 	GenerateUUID(ctx context.Context, tableName string) (string, error)
 }
 
-
 type GaugeMasterRepo interface {
-	
-		CreateGaugeMaster(ctx context.Context, gaugeMaster entity.GaugeMaster) (int, errors.Response)
-	
-	
-		PartialUpdateGaugeMaster(ctx context.Context, gaugeMaster entity.GaugeMaster) errors.Response
-	
-	
-		UpdateGaugeMaster(ctx context.Context, gaugeMaster entity.GaugeMaster) errors.Response
-	
-	
-		DeleteGaugeMaster(ctx context.Context, gaugeMasterID int) errors.Response
-	
-	
-		GetGaugeMasterbyID(ctx context.Context, gaugeMasterID int) (entity.GaugeMaster, errors.Response)
-	
-	
-		ListGaugeMaster(ctx context.Context,  filter *filters.ListFilter) (int, []entity.GaugeMaster, errors.Response)
-	
+	CreateGaugeMaster(ctx context.Context, gaugeMaster entity.GaugeMaster) (int, errors.Response)
+	PartialUpdateGaugeMaster(ctx context.Context, gaugeMaster entity.GaugeMaster) errors.Response
+	UpdateGaugeMaster(ctx context.Context, gaugeMaster entity.GaugeMaster) errors.Response
+	DeleteGaugeMaster(ctx context.Context, gaugeMasterID int) errors.Response
+	GetGaugeMasterbyUUID(ctx context.Context, gaugeMasterUUID string) (entity.GaugeMaster, errors.Response)
+	ListGaugeMaster(ctx context.Context, filter *filters.ListFilter) (int, []entity.GaugeMaster, errors.Response)
 	GetGaugeMasterDetails(ctx context.Context, selectColumns []string, table string, whereColumn []string, args []interface{}) (*entity.GaugeMaster, errors.Response)
 }
 
+type GaugeMaintenancePlanRepo interface {
+	CreateGaugeMaintenancePlan(ctx context.Context, gaugeMaintenancePlan entity.GaugeMaintenancePlan) (int, errors.Response)
+	PartialUpdateGaugeMaintenancePlan(ctx context.Context, gaugeMaintenancePlan entity.GaugeMaintenancePlan) errors.Response
+	UpdateGaugeMaintenancePlan(ctx context.Context, gaugeMaintenancePlan entity.GaugeMaintenancePlan) errors.Response
+	DeleteGaugeMaintenancePlan(ctx context.Context, gaugeMaintenancePlanID int) errors.Response
+	GetGaugeMaintenancePlanbyID(ctx context.Context, gaugeMaintenancePlanID int) (entity.GaugeMaintenancePlan, errors.Response)
+	ListGaugeMaintenancePlan(ctx context.Context, filter *filters.ListFilter) (int, []entity.GaugeMaintenancePlan, errors.Response)
+	GetGaugeMaintenancePlanDetails(ctx context.Context, selectColumns []string, table string, whereColumn []string, args []interface{}) (*entity.GaugeMaintenancePlan, errors.Response)
+}
 
 //-----==-----==DO NOT ADD CODE BELOW THIS LINE------

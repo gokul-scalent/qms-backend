@@ -104,6 +104,14 @@ var CoreModuleSet = wire.NewSet(
  service.NewGaugeMasterServiceImpl,
  wire.Bind(new(service.GaugeMasterService), new(*service.GaugeMasterServiceImpl)),
 
+
+
+ repo.NewGaugeMaintenancePlanRepoImpl,
+ wire.Bind(new(service.GaugeMaintenancePlanRepo), new(*repo.GaugeMaintenancePlanRepoImpl)),
+
+ service.NewGaugeMaintenancePlanServiceImpl,
+ wire.Bind(new(service.GaugeMaintenancePlanService), new(*service.GaugeMaintenancePlanServiceImpl)),
+
 //-----==-----==DO NOT ADD CODE BELOW THIS LINE------
 )
 

@@ -1,25 +1,22 @@
-
 package web
 
 import (
-	"net/http"
 	"encoding/json"
+	"net/http"
 	"strconv"
 	"strings"
+
 	"github.com/gin-gonic/gin"
 	"github.com/scalent.io/qms-backend/apimodel"
 	coreAPIModel "github.com/scalent.io/qms-backend/apimodel/core"
+	commonConstants "github.com/scalent.io/qms-backend/entity/commonConstants"
 	"github.com/scalent.io/qms-backend/internal/converter"
 	"github.com/scalent.io/qms-backend/pkg/context"
 	"github.com/scalent.io/qms-backend/pkg/errors"
 	"github.com/scalent.io/qms-backend/pkg/log"
 	httpUtils "github.com/scalent.io/qms-backend/pkg/utils"
 	"github.com/scalent.io/qms-backend/pkg/validation"
-	commonConstants "github.com/scalent.io/qms-backend/entity/commonConstants"
-	
 )
-
-
 
 func (h CoreHandlerRegistry) CreateGaugeMasterHandler(c *gin.Context) {
 	reqID, _ := context.GetRequestIDFromContext(c.Request.Context())
@@ -35,20 +32,16 @@ func (h CoreHandlerRegistry) CreateGaugeMasterHandler(c *gin.Context) {
 
 	gaugeMasterEntity := converter.GaugeMasterAPIToGaugeMasterEntity(gaugeMasterRequest)
 
-	gaugeMasterID,errResp := h.Options.GaugeMasterService.CreateGaugeMaster(c.Request.Context(), gaugeMasterEntity)
+	gaugeMasterID, errResp := h.Options.GaugeMasterService.CreateGaugeMaster(c.Request.Context(), gaugeMasterEntity)
 	if errResp != nil {
 		log.Error(errResp.Error(), reqID)
 		httpUtils.ErrorResponse(c, errResp, nil)
 		return
 	}
 
-
 	log.Info("core>web>gaugeMaster: create gauge master completed & gauge master id is "+strconv.Itoa(gaugeMasterID), reqID)
 	httpUtils.DataResponse(c, http.StatusOK, "GaugeMaster created successfully", nil)
 }
-
-
-
 
 func (h CoreHandlerRegistry) PartialUpdateGaugeMasterHandler(c *gin.Context) {
 	reqID, _ := context.GetRequestIDFromContext(c.Request.Context())
@@ -84,13 +77,9 @@ func (h CoreHandlerRegistry) PartialUpdateGaugeMasterHandler(c *gin.Context) {
 		return
 	}
 
-
 	log.Info("core>web>gaugeMaster: partial update gauge master completed successfully for gauge master id "+gaugeMasterIDStr, reqID)
 	httpUtils.DataResponse(c, http.StatusOK, "partial update gauge master completed successfully", nil)
 }
-
-
-
 
 func (h CoreHandlerRegistry) UpdateGaugeMasterHandler(c *gin.Context) {
 	reqID, _ := context.GetRequestIDFromContext(c.Request.Context())
@@ -130,56 +119,43 @@ func (h CoreHandlerRegistry) UpdateGaugeMasterHandler(c *gin.Context) {
 	httpUtils.DataResponse(c, http.StatusOK, "web: update gauge master completed successfully", nil)
 }
 
-
-
-
 func (h CoreHandlerRegistry) DeleteGaugeMasterHandler(c *gin.Context) {
 	reqID, _ := context.GetRequestIDFromContext(c.Request.Context())
 	log.Info("core>web>gaugeMaster: delete gauge master started", reqID)
 
-	gaugeMasterIDstr := c.Param("id")
-	gaugeMasterIDstr = strings.TrimSpace(gaugeMasterIDstr)
+	gaugeMasterUUIDstr := c.Param("uuid")
+	gaugeMasterUUID := strings.TrimSpace(gaugeMasterUUIDstr)
 
-	gaugeMasterID, err := strconv.Atoi(gaugeMasterIDstr)
-	if err != nil {
-		log.Error("invalid gaugeMaster id", reqID)
-		httpUtils.ErrorResponse(c, errors.ResponseBadRequestError("invalid gaugeMaster id"), nil)
-		return
-	}
+	log.Info("core>web>gaugeMaster: delete gauge master started for gauge master uuid "+gaugeMasterUUID, reqID)
 
-	log.Info("core>web>gaugeMaster: delete gauge master started for gauge master id "+strconv.Itoa(gaugeMasterID), reqID)
-
-	errResp := h.Options.GaugeMasterService.DeleteGaugeMaster(c.Request.Context(), gaugeMasterID)
+	errResp := h.Options.GaugeMasterService.DeleteGaugeMaster(c.Request.Context(), gaugeMasterUUID)
 	if errResp != nil {
 		log.Error(errResp.Error(), reqID)
 		httpUtils.ErrorResponse(c, errResp, nil)
 		return
 	}
 
-	log.Info("core>web>gaugeMaster: delete gauge master completed for gauge master id "+strconv.Itoa(gaugeMasterID), reqID)
+	log.Info("core>web>gaugeMaster: delete gauge master completed for gauge master uuid "+gaugeMasterUUID, reqID)
 	httpUtils.DataResponse(c, http.StatusOK, "gauge master deleted successfully", nil)
 }
 
-
-
-
-func (h CoreHandlerRegistry) GetGaugeMasterbyIDHandler(c *gin.Context) {
+func (h CoreHandlerRegistry) GetGaugeMasterbyUUIDHandler(c *gin.Context) {
 	reqID, _ := context.GetRequestIDFromContext(c.Request.Context())
 	log.Info("core>web>gaugeMaster: get gauge master started", reqID)
 
-	gaugeMasterIDstr := c.Param("id")
-	gaugeMasterIDstr = strings.TrimSpace(gaugeMasterIDstr)
+	gaugeMasterUUIDstr := c.Param("uuid")
+	gaugeMasterUUID := strings.TrimSpace(gaugeMasterUUIDstr)
 
-	gaugeMasterID, err := strconv.Atoi(gaugeMasterIDstr)
-	if err != nil {
-		log.Error("invalid gaugeMaster id", reqID)
-		httpUtils.ErrorResponse(c, errors.ResponseBadRequestError("invalid gaugeMaster id"), nil)
-		return
-	}
+	// gaugeMasterUUID, err := strconv.Atoi(gaugeMasterUUIDstr)
+	// if err != nil {
+	// 	log.Error("invalid gaugeMaster uuid", reqID)
+	// 	httpUtils.ErrorResponse(c, errors.ResponseBadRequestError("invalid gaugeMaster uuid"), nil)
+	// 	return
+	// }
 
-	log.Info("core>web>gaugeMaster:get gauge master started for gauge master id "+gaugeMasterIDstr, reqID)
+	log.Info("core>web>gaugeMaster:get gauge master started for gauge master uuid "+gaugeMasterUUIDstr, reqID)
 
-	gaugeMaster, errResp := h.Options.GaugeMasterService.GetGaugeMasterbyID(c.Request.Context(), gaugeMasterID)
+	gaugeMaster, errResp := h.Options.GaugeMasterService.GetGaugeMasterbyUUID(c.Request.Context(), gaugeMasterUUID)
 	if errResp != nil {
 		log.Error(errResp.Error(), reqID)
 		httpUtils.ErrorResponse(c, errResp, nil)
@@ -188,12 +164,9 @@ func (h CoreHandlerRegistry) GetGaugeMasterbyIDHandler(c *gin.Context) {
 
 	gaugeMasterResponse := converter.GaugeMasterEntityToGaugeMasterAPIModelResponse(gaugeMaster)
 
-	log.Info("core>web>gaugeMaster: gauge master fetched successfully for gauge master id "+strconv.Itoa(gaugeMasterID), reqID)
+	log.Info("core>web>gaugeMaster: gauge master fetched successfully for gauge master uuid "+gaugeMasterUUIDstr, reqID)
 	httpUtils.DataResponse(c, http.StatusOK, "gauge master fetched successfully", gaugeMasterResponse)
 }
-
-
-
 
 func (h CoreHandlerRegistry) ListGaugeMasterHandler(c *gin.Context) {
 	reqID, _ := context.GetRequestIDFromContext(c.Request.Context())
@@ -235,12 +208,10 @@ func (h CoreHandlerRegistry) ListGaugeMasterHandler(c *gin.Context) {
 	}
 
 	var gaugeMasterResponse coreAPIModel.GaugeMasterListResponse
-    gaugeMasterResponse.TotalRecords=totalRecords
-	gaugeMasterResponse.NoOfRecordsPerPage=commonConstants.NO_OF_RECORDS_PER_PAGE
-	gaugeMasterResponse.GaugeMaster=gaugeMastersListResponse
-
+	gaugeMasterResponse.TotalRecords = totalRecords
+	gaugeMasterResponse.NoOfRecordsPerPage = commonConstants.NO_OF_RECORDS_PER_PAGE
+	gaugeMasterResponse.GaugeMaster = gaugeMastersListResponse
 
 	log.Info("core>web>gaugeMaster: gauge master list completed", reqID)
 	httpUtils.DataResponse(c, http.StatusOK, "gauge masters fetched successfully", gaugeMasterResponse)
 }
-
