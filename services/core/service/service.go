@@ -14,6 +14,11 @@ type LoginService interface {
 	LogOut(ctx context.Context) errors.Response
 }
 
+type CommunicationService interface {
+	SendEmail(ctx context.Context, email string, otp string, otppurpose string, otpExpiryTime int) errors.Response
+	SendNotification(ctx context.Context, notificationPurpose string, user entity.User) errors.Response
+}
+
 type MicrosoftService interface {
 	GenerateLoginLink(ctx context.Context) (string, errors.Response)
 	LoginWithMicrosoft(ctx context.Context, code string, oauthState string) (*entity.User, string, errors.Response)

@@ -7,6 +7,7 @@ import (
 	"github.com/scalent.io/qms-backend/pkg/db/cache"
 	"github.com/scalent.io/qms-backend/pkg/db/sqlx"
 	"github.com/scalent.io/qms-backend/pkg/server"
+	"github.com/scalent.io/qms-backend/services/core/service"
 	"github.com/scalent.io/qms-backend/services/core/web"
 
 	"github.com/spf13/viper"
@@ -21,6 +22,7 @@ type CoreConfig struct {
 
 	WebConfig            web.Webconfig                    `mapstructure:"web"`
 	MicrosoftOAuthConfig microsoauth.MicrosoftOAuthConfig `mapstructure:"microsoftOAuthConfig"`
+	Service              service.Config
 }
 
 var config CoreConfig
@@ -50,4 +52,8 @@ func NewWebConfig() *web.Webconfig {
 
 func NewMicrosoftOAuthConfig() *microsoauth.MicrosoftOAuthConfig {
 	return &config.MicrosoftOAuthConfig
+}
+
+func NewServiceConfig() *service.Config {
+	return &config.Service
 }

@@ -23,6 +23,7 @@ var CoreModuleSet = wire.NewSet(
 	cache.NewRedisInstance,
 	casbin.InitCasbin,
 	sqlx.NewDBConn,
+	NewServiceConfig,
 
 	wire.Struct(new(web.CoreHandlerRegistryOptions), "*"),
 	web.NewCoreHandlerRegistry,
@@ -119,6 +120,9 @@ var CoreModuleSet = wire.NewSet(
 
 	repo.NewDeviationRequestsLogRepoImpl,
 	wire.Bind(new(service.DeviationRequestsLogRepo), new(*repo.DeviationRequestsLogRepoImpl)),
+
+	service.NewCommunicationServiceImpl,
+	wire.Bind(new(service.CommunicationService), new(*service.CommunicationServiceImpl)),
 
 // -----==-----==DO NOT ADD CODE BELOW THIS LINE------
 )
