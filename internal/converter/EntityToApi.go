@@ -130,6 +130,63 @@ func ProductEntityToProductAPIModelResponse(e entity.Product) coreAPIModel.Produ
 	}
 }
 
+func GaugeMasterEntityToGaugeMasterAPIModelResponse(e entity.GaugeMaster) coreAPIModel.GaugeMasterResponse {
+	gaugeMaintenancePlans := make([]coreAPIModel.GaugeMaintenancePlanResponse, 0, len(e.GaugeMaintenancePlan))
+	for _, plan := range e.GaugeMaintenancePlan {
+		gaugeMaintenancePlans = append(gaugeMaintenancePlans, GaugeMaintenancePlanEntityToGaugeMaintenancePlanAPIModelResponse(plan))
+	}
+
+	list := coreAPIModel.GaugeMasterResponse{
+		ID:                         e.ID,
+		UUID:                       e.UUID,
+		GaugeID:                    e.GaugeID,
+		GuageDesc:                  e.GuageDesc,
+		PlantID:                    e.Plant.ID,
+		BuID:                       e.BuID,
+		GaugeType:                  e.GaugeType,
+		GoNogo:                     e.GoNogo,
+		GaugeLocation:              e.GaugeLocation,
+		Make:                       e.Make,
+		Model:                      e.Model,
+		SrNo:                       e.SrNo,
+		Sandards:                   e.Sandards,
+		Range:                      e.Range,
+		LC:                         e.LC,
+		DeptID:                     e.DeptID,
+		PaymentConditions:          e.PaymentConditions,
+		RegistrationDate:           e.RegistrationDate,
+		GaugeStatus:                e.GaugeStatus,
+		Remark:                     e.Remark,
+		CalibrationFrequencyMonths: e.CalibrationFrequencyMonths,
+		LastCalibrationDate:        e.LastCalibrationDate,
+		NextCalibrationDate:        e.NextCalibrationDate,
+		MaintenanceRequired:        e.MaintenanceRequired,
+		NewlyPurchased:             e.NewlyPurchased,
+		PurchaseRemark:             e.PurchaseRemark,
+		CreatedBy:                  e.CreatedBy,
+		UpdatedBy:                  e.UpdatedBy,
+		GaugeMaintenancePlan:       gaugeMaintenancePlans,
+	}
+	return list
+}
+
+func GaugeMaintenancePlanEntityToGaugeMaintenancePlanAPIModelResponse(e entity.GaugeMaintenancePlan) coreAPIModel.GaugeMaintenancePlanResponse {
+	list := coreAPIModel.GaugeMaintenancePlanResponse{
+
+		ID:                  e.ID,
+		UUID:                e.UUID,
+		GaugeID:             e.GaugeID,
+		Frequency:           e.Frequency,
+		ByInternal:          e.ByInternal,
+		ByExternal:          e.ByExternal,
+		ChecksheetPath:      e.ChecksheetPath,
+		Remark:              e.Remark,
+		LastMaintenanceDate: e.LastMaintenanceDate,
+		CreatedBy:           e.CreatedBy,
+	}
+	return list
+}
+
 func DeviationRequestEntityToDeviationRequestAPIModelResponse(e entity.DeviationRequest) coreAPIModel.DeviationRequestResponse {
 	list := coreAPIModel.DeviationRequestResponse{
 

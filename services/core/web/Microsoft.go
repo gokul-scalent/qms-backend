@@ -78,8 +78,8 @@ func (h CoreHandlerRegistry) handleMicrosoftLogin(c *gin.Context, code string, s
 	}
 
 	// Store QMS Redis session token in HttpOnly cookie.
-	c.SetSameSite(http.SameSiteLaxMode)
-	c.SetCookie("token", token, commonConstants.SESSION_TTL*60, "/", "", h.Options.Webconfig.CookieSecure, true)
+	c.SetSameSite(http.SameSiteNoneMode)
+	c.SetCookie("token", token, commonConstants.SESSION_TTL*60, "/", "", true, true)
 
 	// Redirect to frontend without exposing token.
 	c.Redirect(http.StatusFound, h.Options.Webconfig.DashboardRedirectLink)

@@ -97,6 +97,18 @@ var CoreModuleSet = wire.NewSet(
 	repo.NewCommonFunctionRepoImpl,
 	wire.Bind(new(service.CommonFunctionRepo), new(*repo.CommonFunctionRepoImpl)),
 
+	repo.NewGaugeMasterRepoImpl,
+	wire.Bind(new(service.GaugeMasterRepo), new(*repo.GaugeMasterRepoImpl)),
+
+	service.NewGaugeMasterServiceImpl,
+	wire.Bind(new(service.GaugeMasterService), new(*service.GaugeMasterServiceImpl)),
+
+	repo.NewGaugeMaintenancePlanRepoImpl,
+	wire.Bind(new(service.GaugeMaintenancePlanRepo), new(*repo.GaugeMaintenancePlanRepoImpl)),
+
+	service.NewGaugeMaintenancePlanServiceImpl,
+	wire.Bind(new(service.GaugeMaintenancePlanService), new(*service.GaugeMaintenancePlanServiceImpl)),
+
 	repo.NewDeviationRequestRepoImpl,
 	wire.Bind(new(service.DeviationRequestRepo), new(*repo.DeviationRequestRepoImpl)),
 
