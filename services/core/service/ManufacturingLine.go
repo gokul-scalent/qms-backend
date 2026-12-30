@@ -87,16 +87,16 @@ func (s *ManufacturingLineServiceImpl) GetManufacturingLinebyID(ctx context.Cont
 	return manufacturingLine, nil
 }
 
-func (s *ManufacturingLineServiceImpl) ListManufacturingLine(ctx context.Context, filter *filters.ListFilter) (int, []entity.ManufacturingLine, errors.Response) {
+func (s *ManufacturingLineServiceImpl) ListManufacturingLine(ctx context.Context, filter *filters.ListFilter) (int, int, []entity.ManufacturingLine, errors.Response) {
 	reqID, _ := qmsContext.GetRequestIDFromContext(ctx)
 	log.Info("core>service>manufacturingLine: manufacturing line list started", reqID)
 
-	totalRecords, manufacturingLinesEntity, errResp := s.manufacturingLineRepo.ListManufacturingLine(ctx, filter)
+	totalRecords, totalFilteredRecords, manufacturingLinesEntity, errResp := s.manufacturingLineRepo.ListManufacturingLine(ctx, filter)
 	if errResp != nil {
 		log.Error(errResp.Error(), reqID)
-		return 0, nil, errResp
+		return 0, 0, nil, errResp
 	}
 
 	log.Info("core>service>manufacturingLine: manufacturing line list completed", reqID)
-	return totalRecords, manufacturingLinesEntity, nil
+	return totalRecords, totalFilteredRecords, manufacturingLinesEntity, nil
 }

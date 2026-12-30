@@ -87,16 +87,17 @@ func (s *DocumentCategoryMasterServiceImpl) GetDocumentCategoryMasterbyID(ctx co
 	return documentCategoryMaster, nil
 }
 
-func (s *DocumentCategoryMasterServiceImpl) ListDocumentCategoryMaster(ctx context.Context, filter *filters.ListFilter) (int, []entity.DocumentCategoryMaster, errors.Response) {
+func (s *DocumentCategoryMasterServiceImpl) ListDocumentCategoryMaster(ctx context.Context, filter *filters.ListFilter) (int, int, []entity.DocumentCategoryMaster, errors.Response) {
 	reqID, _ := qmsContext.GetRequestIDFromContext(ctx)
 	log.Info("core>service>documentCategoryMaster: document category master list started", reqID)
 
-	totalRecords, documentCategoryMastersEntity, errResp := s.documentCategoryMasterRepo.ListDocumentCategoryMaster(ctx, filter)
+	totalRecords, totalFilteredRecords, documentCategoryMastersEntity, errResp := s.documentCategoryMasterRepo.ListDocumentCategoryMaster(ctx, filter)
+
 	if errResp != nil {
 		log.Error(errResp.Error(), reqID)
-		return 0, nil, errResp
+		return 0, 0, nil, errResp
 	}
 
 	log.Info("core>service>documentCategoryMaster: document category master list completed", reqID)
-	return totalRecords, documentCategoryMastersEntity, nil
+	return totalRecords, totalFilteredRecords, documentCategoryMastersEntity, nil
 }

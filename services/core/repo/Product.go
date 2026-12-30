@@ -34,9 +34,9 @@ func (r *ProductRepoImpl) CreateProduct(ctx context.Context, product entity.Prod
 	reqID, _ := qmsContext.GetRequestIDFromContext(ctx)
 	log.Info("core>repo>product: CreateProduct started", reqID)
 
-	query := "INSERT INTO products (uuid, plant_id, bu_id, product_name, product_serial_no, part_no, product_description, status, batch_no) VALUES(?, ?, ?, ?, ?, ?, ?, ?, ?)"
+	query := "INSERT INTO products (uuid, plant_id, bu_id, product_name, product_serial_no, part_no, product_description, status, batch_no) VALUES(?, (SELECT id FROM plants WHERE uuid=?), (SELECT id FROM business_units WHERE uuid=?), ?, ?, ?, ?, ?, ?)"
 
-	result, err := r.db.Exec(query, product.UUID, product.Plant.ID, product.BuID, product.ProductName, product.ProductSerialNo, product.PartNo, product.ProductDescription, product.Status, product.BatchNo)
+	result, err := r.db.Exec(query, product.UUID, product.Plant.UUID, product.BuUUID, product.ProductName, product.ProductSerialNo, product.PartNo, product.ProductDescription, product.Status, product.BatchNo)
 	if err != nil {
 		log.Error(err.Error(), reqID)
 		if mysqlErr, ok := err.(*mysql.MySQLError); ok {
@@ -44,6 +44,9 @@ func (r *ProductRepoImpl) CreateProduct(ctx context.Context, product entity.Prod
 				return 0, errors.ResponseBadRequestError(
 					fmt.Sprintf("Product with name '%s' already exists", product.ProductName),
 				)
+			}
+			if mysqlErr.Number == 1048 {
+				return 0, errors.ResponseBadRequestError("invalid plant or business unit")
 			}
 		}
 		return 0, errors.ResponseInternalServerError(errors.INTERNAL_SERVER_ERROR)
@@ -61,7 +64,7 @@ func (r *ProductRepoImpl) CreateProduct(ctx context.Context, product entity.Prod
 
 func (r *ProductRepoImpl) PartialUpdateProduct(ctx context.Context, product entity.Product) errors.Response {
 	reqID, _ := qmsContext.GetRequestIDFromContext(ctx)
-	log.Info("core>repo>product:  PartialUpdateProduct started for product id "+strconv.Itoa(product.ID), reqID)
+	log.Info("core>repo>product: PartialUpdateProduct started for product id "+strconv.Itoa(product.ID), reqID)
 
 	columns := []string{}
 	args := []interface{}{}
@@ -71,9 +74,9 @@ func (r *ProductRepoImpl) PartialUpdateProduct(ctx context.Context, product enti
 		args = append(args, product.BatchNo)
 	}
 
-	if product.BuID != 0 {
-		columns = append(columns, "bu_id=?")
-		args = append(args, product.BuID)
+	if product.BuUUID != "" {
+		columns = append(columns, "bu_id=(SELECT id FROM business_units WHERE uuid=?)")
+		args = append(args, product.BuUUID)
 	}
 
 	if product.PartNo != "" {
@@ -81,9 +84,9 @@ func (r *ProductRepoImpl) PartialUpdateProduct(ctx context.Context, product enti
 		args = append(args, product.PartNo)
 	}
 
-	if product.Plant.ID != 0 {
-		columns = append(columns, "plant_id=?")
-		args = append(args, product.Plant.ID)
+	if product.Plant.UUID != "" {
+		columns = append(columns, "plant_id=(SELECT id FROM plants WHERE uuid=?)")
+		args = append(args, product.Plant.UUID)
 	}
 
 	if product.ProductDescription != "" {
@@ -111,11 +114,21 @@ func (r *ProductRepoImpl) PartialUpdateProduct(ctx context.Context, product enti
 	columnStr := strings.Join(columns, ", ")
 
 	if columnStr != "" {
-		query := "UPDATE products SET " + columnStr + " WHERE  uuid=?  AND products.deleted_at IS NULL"
+		query := "UPDATE products SET " + columnStr + " WHERE uuid=? AND deleted_at IS NULL"
 
 		_, err := r.db.Exec(query, args...)
 		if err != nil {
 			log.Error(err.Error(), reqID)
+			if mysqlErr, ok := err.(*mysql.MySQLError); ok {
+				if mysqlErr.Number == 1062 {
+					return errors.ResponseBadRequestError(
+						fmt.Sprintf("Product with name '%s' already exists", product.ProductName),
+					)
+				}
+				if mysqlErr.Number == 1048 {
+					return errors.ResponseBadRequestError("invalid plant or business unit")
+				}
+			}
 			return errors.ResponseInternalServerError(errors.INTERNAL_SERVER_ERROR)
 		}
 	}
@@ -145,106 +158,112 @@ func (r *ProductRepoImpl) GetProductbyID(ctx context.Context, productID string) 
 	log.Info("core>repo>product: GetProductbyID started for product id "+productID, reqID)
 
 	query := `
-    SELECT 
-        products.*,
-        plants.plant_name AS plant_name,
-        business_units.name AS bu_name
-    		FROM products
-    	LEFT JOIN plants ON plants.id = products.plant_id
-    	LEFT JOIN business_units ON business_units.id = products.bu_id
-    	WHERE products.uuid = ?
-    	  AND products.deleted_at IS NULL
+		SELECT
+			products.*,
+			COALESCE(plants.plant_name, '') AS plant_name,
+			COALESCE(business_units.name, '') AS bu_name,
+			COALESCE(plants.uuid, '') AS plant_uuid,
+			COALESCE(business_units.uuid, '') AS bu_uuid
+		FROM products
+		LEFT JOIN plants ON plants.id = products.plant_id
+		LEFT JOIN business_units ON business_units.id = products.bu_id
+		WHERE products.uuid = ? AND products.deleted_at IS NULL
 	`
 
 	productModel := model.Product{}
-	productEntity := entity.Product{}
 
 	err := r.db.Get(&productModel, query, productID)
 	if err != nil {
 		log.Error(err.Error(), reqID)
-		return productEntity, errors.ResponseNotFoundError(errors.NOT_FOUND_ERROR)
+		return entity.Product{}, errors.ResponseNotFoundError(errors.NOT_FOUND_ERROR)
 	}
 
-	productEntity = converter.ProductModelToProductEntity(productModel)
-
 	log.Info("core>repo>product: GetProductbyID completed for product id "+productID, reqID)
-	return productEntity, nil
+	return converter.ProductModelToProductEntity(productModel), nil
 }
 
-func (r *ProductRepoImpl) ListProduct(ctx context.Context, filter *filters.ListFilter) (int, []entity.Product, errors.Response) {
+func (r *ProductRepoImpl) ListProduct(ctx context.Context, filter *filters.ListFilter) (int, int, []entity.Product, errors.Response) {
 	reqID, _ := qmsContext.GetRequestIDFromContext(ctx)
 	log.Info("core>repo>product: ListProduct started", reqID)
 
-	queryStatement := `
-    SELECT 
-        products.*,
-        plants.plant_name AS plant_name,
-        business_units.name AS bu_name
-    FROM products
-    LEFT JOIN plants ON plants.id = products.plant_id
-    LEFT JOIN business_units ON business_units.id = products.bu_id
+	baseQuery := `
+		FROM products
+		LEFT JOIN plants ON plants.id = products.plant_id
+		LEFT JOIN business_units ON business_units.id = products.bu_id
 	`
 
-	modelmap := model.ProductModelMap
+	modelmap := make(map[string]model.FieldStruct, len(model.ProductModelMap))
+
+	for key, field := range model.ProductModelMap {
+		field.FieldName = "products." + field.FieldName
+		modelmap[key] = field
+	}
+
+	var totalRecords int
+
+	err := r.db.GetContext(ctx, &totalRecords, "SELECT COUNT(id) FROM products WHERE deleted_at IS NULL")
+	if err != nil {
+		log.Error(err.Error(), reqID)
+		return 0, 0, nil, errors.ResponseInternalServerError(errors.INTERNAL_SERVER_ERROR)
+	}
 
 	whereStr, args := filterPkg.CreateFilterStr(filter.Filters, modelmap)
 
-	nullString := " AND products.deleted_at IS NULL "
+	conditions := []string{"products.deleted_at IS NULL"}
 
-	if len(whereStr) == 0 {
-		nullString = "  products.deleted_at IS NULL "
+	for _, clause := range whereStr {
+		if strings.TrimSpace(clause) != "" {
+			conditions = append(conditions, clause)
+		}
 	}
 
-	whereString := strings.Join(whereStr, " AND ")
-	whereString = "WHERE " + whereString
+	whereString := " WHERE " + strings.Join(conditions, " AND ")
 
-	queryStatement = queryStatement + whereString + nullString
+	var totalFilteredRecords int
 
-	sortStr := filterPkg.CreateSortStr(filter.SortOption, modelmap)
-	queryStatement = queryStatement + sortStr
-
-	var limitQueryStmt string
-
-	emptySortOption := filters.SortOption{}
-
-	totalRecordQueryStatement := "SELECT COUNT(id) as totalRecords FROM (" + queryStatement + ") as result  "
-	var count int
-	err := r.db.Get(&count, totalRecordQueryStatement, args...)
+	err = r.db.GetContext(ctx, &totalFilteredRecords, "SELECT COUNT(products.id) "+baseQuery+whereString, args...)
 	if err != nil {
 		log.Error(err.Error(), reqID)
-		return 0, nil, errors.ResponseInternalServerError(errors.INTERNAL_SERVER_ERROR)
+		return 0, 0, nil, errors.ResponseInternalServerError(errors.INTERNAL_SERVER_ERROR)
 	}
 
-	if filter.Page == 0 && len(filter.Filters) == 0 && filter.SortOption == emptySortOption {
-		limitQueryStmt = queryStatement
+	queryStatement := `
+		SELECT
+			products.*,
+			COALESCE(plants.plant_name, '') AS plant_name,
+			COALESCE(business_units.name, '') AS bu_name,
+			COALESCE(plants.uuid, '') AS plant_uuid,
+			COALESCE(business_units.uuid, '') AS bu_uuid
+	` + baseQuery + whereString + filterPkg.CreateSortStr(filter.SortOption, modelmap)
 
-	} else if filter.Page == 0 || filter.Page != 0 || len(filter.Filters) > 0 || filter.SortOption != emptySortOption {
-		if filter.Page == 0 {
-			filter.Page = 1
+	queryArgs := append([]interface{}{}, args...)
+
+	if filter.Page != 0 || len(filter.Filters) > 0 || filter.SortOption != (filters.SortOption{}) {
+		page := filter.Page
+		if page < 1 {
+			page = 1
 		}
 
-		offset := commonConstants.NO_OF_RECORDS_PER_PAGE * (filter.Page - 1)
-		limitQueryStmt = queryStatement + " LIMIT ?,?"
-		args = append(args, offset, commonConstants.NO_OF_RECORDS_PER_PAGE)
+		queryStatement += " LIMIT ?,?"
+		queryArgs = append(queryArgs, commonConstants.NO_OF_RECORDS_PER_PAGE*(page-1), commonConstants.NO_OF_RECORDS_PER_PAGE)
 	}
 
 	productsModel := []model.Product{}
 
-	err = r.db.Select(&productsModel, limitQueryStmt, args...)
+	err = r.db.SelectContext(ctx, &productsModel, queryStatement, queryArgs...)
 	if err != nil {
 		log.Error(err.Error(), reqID)
-		return 0, nil, errors.ResponseInternalServerError(errors.INTERNAL_SERVER_ERROR)
+		return 0, 0, nil, errors.ResponseInternalServerError(errors.INTERNAL_SERVER_ERROR)
 	}
 
-	productEntities := []entity.Product{}
+	productEntities := make([]entity.Product, 0, len(productsModel))
 
 	for _, productModel := range productsModel {
-		productEntity := converter.ProductModelToProductEntity(productModel)
-		productEntities = append(productEntities, productEntity)
+		productEntities = append(productEntities, converter.ProductModelToProductEntity(productModel))
 	}
 
 	log.Info("core>repo>product: ListProduct completed", reqID)
-	return count, productEntities, nil
+	return totalRecords, totalFilteredRecords, productEntities, nil
 }
 
 func (r *ProductRepoImpl) GetProductDetails(ctx context.Context, selectColumns []string, table string, whereColumn []string, args []interface{}) (*entity.Product, errors.Response) {
