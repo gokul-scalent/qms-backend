@@ -364,7 +364,7 @@ func (r *GaugeMasterRepoImpl) PartialUpdateGaugeMaster(ctx context.Context, gaug
 	}
 
 	if gaugeMaster.Range != "" {
-		columns = append(columns, "range=?")
+		columns = append(columns, "`range`=?")
 		args = append(args, gaugeMaster.Range)
 	}
 
@@ -395,16 +395,83 @@ func (r *GaugeMasterRepoImpl) PartialUpdateGaugeMaster(ctx context.Context, gaug
 
 	args = append(args, gaugeMaster.UUID)
 
+	tx, err := r.db.BeginTxx(ctx, nil)
+	if err != nil {
+		log.Error("core>repo>gaugeMaster: failed to start partial update transaction: "+err.Error(), reqID)
+		return errors.ResponseInternalServerError("failed to start gauge master update")
+	}
+	defer tx.Rollback()
+	log.Info("============================>>>>>"+gaugeMaster.MaintenanceRequired, "")
+	maintenanceRequired := strings.EqualFold(strings.TrimSpace(gaugeMaster.MaintenanceRequired), "YES")
+	maintenanceNotRequired := strings.EqualFold(strings.TrimSpace(gaugeMaster.MaintenanceRequired), "NO")
+	var gaugeMasterID int
+	if maintenanceRequired || maintenanceNotRequired {
+		if err := tx.GetContext(ctx, &gaugeMasterID,
+			"SELECT id FROM gauge_master WHERE uuid = ? AND deleted_at IS NULL FOR UPDATE",
+			gaugeMaster.UUID); err != nil {
+			log.Error("core>repo>gaugeMaster: gauge master not found during maintenance plan update: "+err.Error(), reqID)
+			return errors.ResponseNotFoundError("gauge master not found")
+		}
+	}
+	log.Info("=============gaugeMasterID===============>>>>>"+strconv.Itoa(gaugeMasterID), "")
+
 	columnStr := strings.Join(columns, ", ")
-
 	if columnStr != "" {
-		query := "UPDATE gauge_master SET " + columnStr + " WHERE  uuid=?  AND gauge_master.deleted_at IS NULL"
-
-		_, err := r.db.Exec(query, args...)
-		if err != nil {
-			log.Error(err.Error(), reqID)
+		query := "UPDATE gauge_master SET " + columnStr + " WHERE uuid = ? AND deleted_at IS NULL"
+		if _, err := tx.ExecContext(ctx, query, args...); err != nil {
+			log.Error("core>repo>gaugeMaster: partial update failed: "+err.Error(), reqID)
 			return errors.ResponseInternalServerError("failed to update gauge master")
 		}
+	}
+
+	if maintenanceRequired {
+		if _, err := tx.ExecContext(ctx,
+			"UPDATE gauge_maintenance_plans SET deleted_at = NOW() WHERE gauge_id = ? AND deleted_at IS NULL",
+			gaugeMasterID); err != nil {
+			log.Error("core>repo>gaugeMaster: failed to remove existing maintenance plans: "+err.Error(), reqID)
+			return errors.ResponseInternalServerError("failed to replace gauge maintenance plans")
+		}
+
+		insertPlanQuery := `INSERT INTO gauge_maintenance_plans (
+			gauge_id, frequency, by_internal, by_external, checksheet_path,
+			last_maintenance_date, remark, created_by
+		) VALUES (?, ?, ?, ?, ?, ?, ?, ?)`
+		log.Info("=============insertPlanQuery===============>>>>>"+insertPlanQuery, "")
+		log.Info("=============insertPlanQuery===============>>>>>"+fmt.Sprintf("%+v", gaugeMaster.GaugeMaintenancePlan), "")
+
+		for _, plan := range gaugeMaster.GaugeMaintenancePlan {
+			lastMaintenanceDate, ok := toSQLDate(plan.LastMaintenanceDate)
+			if !ok {
+				return errors.ResponseBadRequestError("invalid lastMaintenanceDate in gauge maintenance plan")
+			}
+			log.Info("=============insertPlanQuery===============>>>>>"+fmt.Sprintf("%+v", plan), "")
+
+			if _, err := tx.ExecContext(ctx, insertPlanQuery,
+				gaugeMasterID,
+				plan.Frequency,
+				plan.ByInternal,
+				plan.ByExternal,
+				plan.ChecksheetPath,
+				lastMaintenanceDate,
+				plan.Remark,
+				gaugeMaster.UpdatedBy,
+			); err != nil {
+				log.Error("core>repo>gaugeMaster: failed to insert replacement maintenance plan: "+err.Error(), reqID)
+				return errors.ResponseInternalServerError("failed to create replacement gauge maintenance plan")
+			}
+		}
+	} else if maintenanceNotRequired {
+		if _, err := tx.ExecContext(ctx,
+			"UPDATE gauge_maintenance_plans SET deleted_at = NOW() WHERE gauge_id = ? AND deleted_at IS NULL",
+			gaugeMasterID); err != nil {
+			log.Error("core>repo>gaugeMaster: failed to delete maintenance plans when maintenance is disabled: "+err.Error(), reqID)
+			return errors.ResponseInternalServerError("failed to remove gauge maintenance plans")
+		}
+	}
+
+	if err := tx.Commit(); err != nil {
+		log.Error("core>repo>gaugeMaster: partial update transaction commit failed: "+err.Error(), reqID)
+		return errors.ResponseInternalServerError("failed to complete gauge master update")
 	}
 
 	log.Info("core>repo>gaugeMaster: PartialUpdateGaugeMaster completed for gauge master id "+gaugeMaster.UUID, reqID)

@@ -304,6 +304,7 @@ func UpdateGaugeMasterAPIRequestToGaugeMasterEntity(request *coreAPIModel.Update
 		NewlyPurchased:             request.NewlyPurchased,
 		PurchaseRemark:             request.PurchaseRemark,
 		UpdatedBy:                  request.UpdatedBy,
+		GaugeMaintenancePlan:       GaugeMaintenancePlanAPIToGaugeMaintenancePlanEntity(request.GaugeMaintenancePlan),
 	}
 
 	return e

@@ -2,6 +2,7 @@ package service
 
 import (
 	"context"
+	"fmt"
 	"strconv"
 
 	"github.com/scalent.io/qms-backend/entity"
@@ -51,7 +52,7 @@ func (s *GaugeMasterServiceImpl) PartialUpdateGaugeMaster(ctx context.Context, g
 		return errResp
 	}
 	gaugeMaster.UpdatedBy = userID
-
+	log.Info("==================>>>>"+fmt.Sprintf("%+v", gaugeMaster), "")
 	errResp = s.gaugeMasterRepo.PartialUpdateGaugeMaster(ctx, gaugeMaster)
 	if errResp != nil {
 		log.Error(errResp.Error(), reqID)
