@@ -118,7 +118,7 @@ func initServer(config2 *CoreConfig) (*web.CoreHandlerRegistry, error) {
 	if err != nil {
 		return nil, err
 	}
-	ppapLevelDocumentServiceImpl, err := service.NewPpapLevelDocumentServiceImpl(ppapLevelDocumentRepoImpl, commonFunctionRepoImpl)
+	ppapLevelDocumentServiceImpl, err := service.NewPpapLevelDocumentServiceImpl(ppapLevelDocumentRepoImpl)
 	if err != nil {
 		return nil, err
 	}
