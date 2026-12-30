@@ -152,8 +152,7 @@ func ProductModelToProductEntity(m model.Product) entity.Product {
 }
 
 func PpapLevelDocumentModelToPpapLevelDocumentEntity(m model.PpapLevelDocument) entity.PpapLevelDocument {
-	e := entity.PpapLevelDocument{
-
+	return entity.PpapLevelDocument{
 		ID:           m.ID,
 		UUID:         m.UUID.String,
 		DocumentName: m.DocumentName,
@@ -164,7 +163,6 @@ func PpapLevelDocumentModelToPpapLevelDocumentEntity(m model.PpapLevelDocument) 
 		UpdatedAt:    m.UpdatedAt.Time,
 		DeletedAt:    m.DeletedAt.Time,
 	}
-	return e
 }
 
 //-----==-----==DO NOT ADD CODE BELOW THIS LINE------

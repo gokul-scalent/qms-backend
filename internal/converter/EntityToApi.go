@@ -131,8 +131,7 @@ func ProductEntityToProductAPIModelResponse(e entity.Product) coreAPIModel.Produ
 }
 
 func PpapLevelDocumentEntityToPpapLevelDocumentAPIModelResponse(e entity.PpapLevelDocument) coreAPIModel.PpapLevelDocumentResponse {
-	list := coreAPIModel.PpapLevelDocumentResponse{
-
+	return coreAPIModel.PpapLevelDocumentResponse{
 		ID:           e.ID,
 		UUID:         e.UUID,
 		DocumentName: e.DocumentName,
@@ -140,7 +139,6 @@ func PpapLevelDocumentEntityToPpapLevelDocumentAPIModelResponse(e entity.PpapLev
 		IsMandatory:  e.IsMandatory,
 		Status:       e.Status,
 	}
-	return list
 }
 
 //-----==-----==DO NOT ADD CODE BELOW THIS LINE------

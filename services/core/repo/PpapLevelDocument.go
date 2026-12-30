@@ -6,6 +6,7 @@ import (
 	"strings"
 	"time"
 
+	"github.com/go-sql-driver/mysql"
 	"github.com/jmoiron/sqlx"
 	"github.com/scalent.io/qms-backend/entity"
 	commonConstants "github.com/scalent.io/qms-backend/entity/commonConstants"
@@ -34,9 +35,18 @@ func (r *PpapLevelDocumentRepoImpl) CreatePpapLevelDocument(ctx context.Context,
 
 	query := "INSERT INTO ppap_level_documents (uuid, document_name, level, is_mandatory, status) VALUES(?, ?, ?, ?, ?)"
 
-	result, err := r.readDB.Exec(query, ppapLevelDocument.UUID, ppapLevelDocument.DocumentName, ppapLevelDocument.Level, ppapLevelDocument.IsMandatory, ppapLevelDocument.Status)
+	result, err := r.readDB.ExecContext(ctx, query, ppapLevelDocument.UUID, ppapLevelDocument.DocumentName, ppapLevelDocument.Level, ppapLevelDocument.IsMandatory, ppapLevelDocument.Status)
 	if err != nil {
 		log.Error(err.Error(), reqID)
+
+		if mysqlErr, ok := err.(*mysql.MySQLError); ok {
+			if mysqlErr.Number == 1062 {
+				return 0, errors.ResponseBadRequestError(
+					"PPAP level document with this name already exists",
+				)
+			}
+		}
+
 		return 0, errors.ResponseInternalServerError(errors.INTERNAL_SERVER_ERROR)
 	}
 
@@ -52,7 +62,7 @@ func (r *PpapLevelDocumentRepoImpl) CreatePpapLevelDocument(ctx context.Context,
 
 func (r *PpapLevelDocumentRepoImpl) PartialUpdatePpapLevelDocument(ctx context.Context, ppapLevelDocument entity.PpapLevelDocument) errors.Response {
 	reqID, _ := qmsContext.GetRequestIDFromContext(ctx)
-	log.Info("core>repo>ppapLevelDocument:  PartialUpdatePpapLevelDocument started for ppap level document id "+strconv.Itoa(ppapLevelDocument.ID), reqID)
+	log.Info("core>repo>ppapLevelDocument: PartialUpdatePpapLevelDocument started for uuid "+ppapLevelDocument.UUID, reqID)
 
 	columns := []string{}
 	args := []interface{}{}
@@ -77,135 +87,175 @@ func (r *PpapLevelDocumentRepoImpl) PartialUpdatePpapLevelDocument(ctx context.C
 		args = append(args, ppapLevelDocument.Status)
 	}
 
-	args = append(args, ppapLevelDocument.ID)
+	args = append(args, ppapLevelDocument.UUID)
 
 	columnStr := strings.Join(columns, ", ")
 
 	if columnStr != "" {
-		query := "UPDATE ppap_level_documents SET " + columnStr + " WHERE  id=?  AND ppap_level_documents.deleted_at IS NULL"
+		query := "UPDATE ppap_level_documents SET " + columnStr + " WHERE uuid=? AND deleted_at IS NULL"
 
-		_, err := r.readDB.Exec(query, args...)
+		_, err := r.readDB.ExecContext(ctx, query, args...)
 		if err != nil {
 			log.Error(err.Error(), reqID)
+
+			if mysqlErr, ok := err.(*mysql.MySQLError); ok {
+				if mysqlErr.Number == 1062 {
+					return errors.ResponseBadRequestError(
+						"PPAP level document with this name already exists",
+					)
+				}
+			}
+
 			return errors.ResponseInternalServerError(errors.INTERNAL_SERVER_ERROR)
 		}
 	}
 
-	log.Info("core>repo>ppapLevelDocument: PartialUpdatePpapLevelDocument completed for ppap level document id "+strconv.Itoa(ppapLevelDocument.ID), reqID)
+	log.Info("core>repo>ppapLevelDocument: PartialUpdatePpapLevelDocument completed for uuid "+ppapLevelDocument.UUID, reqID)
 	return nil
 }
 
 func (r *PpapLevelDocumentRepoImpl) UpdatePpapLevelDocument(ctx context.Context, ppapLevelDocument entity.PpapLevelDocument) errors.Response {
 	reqID, _ := qmsContext.GetRequestIDFromContext(ctx)
-	log.Info("core>repo>ppapLevelDocument: UpdatePpapLevelDocument started for ppap level document id "+strconv.Itoa(ppapLevelDocument.ID), reqID)
+	log.Info("core>repo>ppapLevelDocument: UpdatePpapLevelDocument started for uuid "+ppapLevelDocument.UUID, reqID)
 
-	query := "UPDATE ppap_level_documents SET uuid=?, document_name=?, level=?, is_mandatory=?, status=? WHERE id=?  	AND deleted_at IS NULL"
+	query := "UPDATE ppap_level_documents SET document_name=?, level=?, is_mandatory=?, status=? WHERE uuid=? AND deleted_at IS NULL"
 
-	_, err := r.readDB.Exec(query, ppapLevelDocument.UUID, ppapLevelDocument.DocumentName, ppapLevelDocument.Level, ppapLevelDocument.IsMandatory, ppapLevelDocument.Status, ppapLevelDocument.ID)
+	_, err := r.readDB.ExecContext(
+		ctx,
+		query,
+		ppapLevelDocument.DocumentName,
+		ppapLevelDocument.Level,
+		ppapLevelDocument.IsMandatory,
+		ppapLevelDocument.Status,
+		ppapLevelDocument.UUID,
+	)
+	if err != nil {
+		log.Error(err.Error(), reqID)
+
+		if mysqlErr, ok := err.(*mysql.MySQLError); ok {
+			if mysqlErr.Number == 1062 {
+				return errors.ResponseBadRequestError(
+					"PPAP level document with this name already exists",
+				)
+			}
+		}
+
+		return errors.ResponseInternalServerError(errors.INTERNAL_SERVER_ERROR)
+	}
+
+	log.Info("core>repo>ppapLevelDocument: UpdatePpapLevelDocument completed for uuid "+ppapLevelDocument.UUID, reqID)
+	return nil
+}
+
+func (r *PpapLevelDocumentRepoImpl) DeletePpapLevelDocument(ctx context.Context, ppapLevelDocumentID string) errors.Response {
+	reqID, _ := qmsContext.GetRequestIDFromContext(ctx)
+	log.Info("core>repo>ppapLevelDocument: DeletePpapLevelDocument started for uuid "+ppapLevelDocumentID, reqID)
+
+	query := "UPDATE ppap_level_documents SET deleted_at=? WHERE uuid=? AND deleted_at IS NULL"
+
+	_, err := r.readDB.ExecContext(ctx, query, time.Now(), ppapLevelDocumentID)
 	if err != nil {
 		log.Error(err.Error(), reqID)
 		return errors.ResponseInternalServerError(errors.INTERNAL_SERVER_ERROR)
 	}
 
-	log.Info("core>repo>ppapLevelDocument: UpdatePpapLevelDocument completed for ppap level document id "+strconv.Itoa(ppapLevelDocument.ID), reqID)
+	log.Info("core>repo>ppapLevelDocument: DeletePpapLevelDocument completed for uuid "+ppapLevelDocumentID, reqID)
 	return nil
 }
 
-func (r *PpapLevelDocumentRepoImpl) DeletePpapLevelDocument(ctx context.Context, ppapLevelDocumentID int) errors.Response {
+func (r *PpapLevelDocumentRepoImpl) GetPpapLevelDocumentbyID(ctx context.Context, ppapLevelDocumentID string) (entity.PpapLevelDocument, errors.Response) {
 	reqID, _ := qmsContext.GetRequestIDFromContext(ctx)
-	log.Info("core>repo>ppapLevelDocument: DeletePpapLevelDocument started for ppap level document id "+strconv.Itoa(ppapLevelDocumentID), reqID)
+	log.Info("core>repo>ppapLevelDocument: GetPpapLevelDocumentbyID started for uuid "+ppapLevelDocumentID, reqID)
 
-	query := "UPDATE ppap_level_documents SET deleted_at = ? WHERE id = ?"
-
-	_, err := r.readDB.Exec(query, time.Now(), ppapLevelDocumentID)
-	if err != nil {
-		log.Error(err.Error(), reqID)
-		return errors.ResponseInternalServerError(errors.INTERNAL_SERVER_ERROR)
-	}
-
-	log.Info("core>repo>ppapLevelDocument: DeletePpapLevelDocument completed for ppap level document id "+strconv.Itoa(ppapLevelDocumentID), reqID)
-	return nil
-}
-
-func (r *PpapLevelDocumentRepoImpl) GetPpapLevelDocumentbyID(ctx context.Context, ppapLevelDocumentID int) (entity.PpapLevelDocument, errors.Response) {
-	reqID, _ := qmsContext.GetRequestIDFromContext(ctx)
-	log.Info("core>repo>ppapLevelDocument: GetPpapLevelDocumentbyID started for ppap level document id "+strconv.Itoa(ppapLevelDocumentID), reqID)
-
-	query := "SELECT * FROM ppap_level_documents WHERE ppap_level_documents.id=? AND ppap_level_documents.deleted_at IS NULL"
+	query := "SELECT * FROM ppap_level_documents WHERE uuid=? AND deleted_at IS NULL"
 
 	ppapLevelDocumentModel := model.PpapLevelDocument{}
-	ppapLevelDocumentEntity := entity.PpapLevelDocument{}
 
-	err := r.readDB.Get(&ppapLevelDocumentModel, query, ppapLevelDocumentID)
+	err := r.readDB.GetContext(ctx, &ppapLevelDocumentModel, query, ppapLevelDocumentID)
 	if err != nil {
 		log.Error(err.Error(), reqID)
-		return ppapLevelDocumentEntity, errors.ResponseNotFoundError(errors.NOT_FOUND_ERROR)
+		return entity.PpapLevelDocument{}, errors.ResponseNotFoundError(errors.NOT_FOUND_ERROR)
 	}
 
-	ppapLevelDocumentEntity = converter.PpapLevelDocumentModelToPpapLevelDocumentEntity(ppapLevelDocumentModel)
+	ppapLevelDocumentEntity := converter.PpapLevelDocumentModelToPpapLevelDocumentEntity(ppapLevelDocumentModel)
 
-	log.Info("core>repo>ppapLevelDocument: GetPpapLevelDocumentbyID completed for ppap level document id "+strconv.Itoa(ppapLevelDocumentID), reqID)
+	log.Info("core>repo>ppapLevelDocument: GetPpapLevelDocumentbyID completed for uuid "+ppapLevelDocumentID, reqID)
 	return ppapLevelDocumentEntity, nil
 }
 
-func (r *PpapLevelDocumentRepoImpl) ListPpapLevelDocument(ctx context.Context, filter *filters.ListFilter) (int, []entity.PpapLevelDocument, errors.Response) {
+func (r *PpapLevelDocumentRepoImpl) ListPpapLevelDocument(ctx context.Context, filter *filters.ListFilter) (int, int, []entity.PpapLevelDocument, errors.Response) {
 	reqID, _ := qmsContext.GetRequestIDFromContext(ctx)
 	log.Info("core>repo>ppapLevelDocument: ListPpapLevelDocument started", reqID)
 
-	queryStatement := "SELECT * FROM ppap_level_documents "
+	baseQuery := " FROM ppap_level_documents "
 
 	modelmap := model.PpapLevelDocumentModelMap
 
 	whereStr, args := filterPkg.CreateFilterStr(filter.Filters, modelmap)
 
-	nullString := " AND ppap_level_documents.deleted_at IS NULL "
+	conditions := []string{"ppap_level_documents.deleted_at IS NULL"}
 
-	if len(whereStr) == 0 {
-		nullString = "  ppap_level_documents.deleted_at IS NULL "
+	for _, clause := range whereStr {
+		if strings.TrimSpace(clause) != "" {
+			conditions = append(conditions, clause)
+		}
 	}
 
-	whereString := strings.Join(whereStr, " AND ")
-	whereString = "WHERE " + whereString
+	whereString := " WHERE " + strings.Join(conditions, " AND ")
 
-	queryStatement = queryStatement + whereString + nullString
+	var totalRecords int
 
-	sortStr := filterPkg.CreateSortStr(filter.SortOption, modelmap)
-	queryStatement = queryStatement + sortStr
-
-	var limitQueryStmt string
-
-	emptySortOption := filters.SortOption{}
-
-	totalRecordQueryStatement := "SELECT COUNT(id) as totalRecords FROM (" + queryStatement + ") as result  "
-	var count int
-	err := r.readDB.Get(&count, totalRecordQueryStatement, args...)
+	err := r.readDB.GetContext(
+		ctx,
+		&totalRecords,
+		"SELECT COUNT(id) FROM ppap_level_documents WHERE deleted_at IS NULL",
+	)
 	if err != nil {
 		log.Error(err.Error(), reqID)
-		return 0, nil, errors.ResponseInternalServerError(errors.INTERNAL_SERVER_ERROR)
+		return 0, 0, nil, errors.ResponseInternalServerError(errors.INTERNAL_SERVER_ERROR)
 	}
 
-	if filter.Page == 0 && len(filter.Filters) == 0 && filter.SortOption == emptySortOption {
-		limitQueryStmt = queryStatement
+	var totalFilteredRecords int
 
-	} else if filter.Page == 0 || filter.Page != 0 || len(filter.Filters) > 0 || filter.SortOption != emptySortOption {
-		if filter.Page == 0 {
-			filter.Page = 1
+	err = r.readDB.GetContext(
+		ctx,
+		&totalFilteredRecords,
+		"SELECT COUNT(ppap_level_documents.id)"+baseQuery+whereString,
+		args...,
+	)
+	if err != nil {
+		log.Error(err.Error(), reqID)
+		return 0, 0, nil, errors.ResponseInternalServerError(errors.INTERNAL_SERVER_ERROR)
+	}
+
+	queryStatement := "SELECT ppap_level_documents.*" + baseQuery + whereString +
+		filterPkg.CreateSortStr(filter.SortOption, modelmap)
+
+	queryArgs := append([]interface{}{}, args...)
+
+	if filter.Page != 0 || len(filter.Filters) > 0 || filter.SortOption != (filters.SortOption{}) {
+		page := filter.Page
+		if page < 1 {
+			page = 1
 		}
 
-		offset := commonConstants.NO_OF_RECORDS_PER_PAGE * (filter.Page - 1)
-		limitQueryStmt = queryStatement + " LIMIT ?,?"
-		args = append(args, offset, commonConstants.NO_OF_RECORDS_PER_PAGE)
+		queryStatement += " LIMIT ?,?"
+		queryArgs = append(
+			queryArgs,
+			commonConstants.NO_OF_RECORDS_PER_PAGE*(page-1),
+			commonConstants.NO_OF_RECORDS_PER_PAGE,
+		)
 	}
 
 	ppapLevelDocumentsModel := []model.PpapLevelDocument{}
 
-	err = r.readDB.Select(&ppapLevelDocumentsModel, limitQueryStmt, args...)
+	err = r.readDB.SelectContext(ctx, &ppapLevelDocumentsModel, queryStatement, queryArgs...)
 	if err != nil {
 		log.Error(err.Error(), reqID)
-		return 0, nil, errors.ResponseInternalServerError(errors.INTERNAL_SERVER_ERROR)
+		return 0, 0, nil, errors.ResponseInternalServerError(errors.INTERNAL_SERVER_ERROR)
 	}
 
-	ppapLevelDocumentEntities := []entity.PpapLevelDocument{}
+	ppapLevelDocumentEntities := make([]entity.PpapLevelDocument, 0, len(ppapLevelDocumentsModel))
 
 	for _, ppapLevelDocumentModel := range ppapLevelDocumentsModel {
 		ppapLevelDocumentEntity := converter.PpapLevelDocumentModelToPpapLevelDocumentEntity(ppapLevelDocumentModel)
@@ -213,7 +263,7 @@ func (r *PpapLevelDocumentRepoImpl) ListPpapLevelDocument(ctx context.Context, f
 	}
 
 	log.Info("core>repo>ppapLevelDocument: ListPpapLevelDocument completed", reqID)
-	return count, ppapLevelDocumentEntities, nil
+	return totalRecords, totalFilteredRecords, ppapLevelDocumentEntities, nil
 }
 
 func (r *PpapLevelDocumentRepoImpl) GetPpapLevelDocumentDetails(ctx context.Context, selectColumns []string, table string, whereColumn []string, args []interface{}) (*entity.PpapLevelDocument, errors.Response) {
@@ -226,7 +276,8 @@ func (r *PpapLevelDocumentRepoImpl) GetPpapLevelDocumentDetails(ctx context.Cont
 	ppapLevelDocumentModel := model.PpapLevelDocument{}
 
 	query := "SELECT " + selectStr + " FROM " + table + " WHERE " + whereStr
-	err := r.readDB.Get(&ppapLevelDocumentModel, query, args...)
+
+	err := r.readDB.GetContext(ctx, &ppapLevelDocumentModel, query, args...)
 	if err != nil {
 		log.Error(err.Error(), reqID)
 		return nil, errors.ResponseInternalServerError(errors.INTERNAL_SERVER_ERROR)

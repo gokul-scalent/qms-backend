@@ -97,9 +97,9 @@ type PpapLevelDocumentService interface {
 	CreatePpapLevelDocument(ctx context.Context, ppapLevelDocument entity.PpapLevelDocument) (int, errors.Response)
 	PartialUpdatePpapLevelDocument(ctx context.Context, ppapLevelDocument entity.PpapLevelDocument) errors.Response
 	UpdatePpapLevelDocument(ctx context.Context, ppapLevelDocument entity.PpapLevelDocument) errors.Response
-	DeletePpapLevelDocument(ctx context.Context, ppapLevelDocumentID int) errors.Response
-	GetPpapLevelDocumentbyID(ctx context.Context, ppapLevelDocumentID int) (entity.PpapLevelDocument, errors.Response)
-	ListPpapLevelDocument(ctx context.Context, filter *filters.ListFilter) (int, []entity.PpapLevelDocument, errors.Response)
+	DeletePpapLevelDocument(ctx context.Context, ppapLevelDocumentUUID string) errors.Response
+	GetPpapLevelDocumentbyID(ctx context.Context, ppapLevelDocumentUUID string) (entity.PpapLevelDocument, errors.Response)
+	ListPpapLevelDocument(ctx context.Context, filter *filters.ListFilter) (int, int, []entity.PpapLevelDocument, errors.Response)
 }
 
 //-----==-----==DO NOT ADD CODE BELOW THIS LINE------

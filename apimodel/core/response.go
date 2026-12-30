@@ -163,7 +163,7 @@ type ProductListResponse struct {
 }
 
 type PpapLevelDocumentResponse struct {
-	ID           int    `json:"ID"`
+	ID           int    `json:"-"`
 	UUID         string `json:"uUID"`
 	DocumentName string `json:"documentName"`
 	Level        string `json:"level"`
@@ -172,9 +172,10 @@ type PpapLevelDocumentResponse struct {
 }
 
 type PpapLevelDocumentListResponse struct {
-	TotalRecords       int `json:"totalRecords"`
-	NoOfRecordsPerPage int `json:"noOfRecordsPerPage"`
-	PpapLevelDocument  []PpapLevelDocumentResponse
+	TotalRecords         int                         `json:"totalRecords"`
+	TotalFilteredRecords int                         `json:"totalFilteredRecords"`
+	NoOfRecordsPerPage   int                         `json:"noOfRecordsPerPage"`
+	PpapLevelDocument    []PpapLevelDocumentResponse `json:"ppapLevelDocument"`
 }
 
 //-----==-----==DO NOT ADD CODE BELOW THIS LINE------
