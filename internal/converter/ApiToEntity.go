@@ -243,4 +243,104 @@ func UpdateProductAPIRequestToProductEntity(request *coreAPIModel.UpdateProductR
 	}
 }
 
+func GaugeMasterAPIToGaugeMasterEntity(request *coreAPIModel.GaugeMaster) entity.GaugeMaster {
+	e := entity.GaugeMaster{
+
+		GaugeID:                    request.GaugeID, // needs to create dynamic gaugeID
+		GuageDesc:                  request.GuageDesc,
+		Plant:                      entity.Plant{ID: request.PlantID},
+		BuID:                       request.BuID,
+		GaugeType:                  request.GaugeType,
+		GoNogo:                     request.GoNogo,
+		GaugeLocation:              request.GaugeLocation,
+		Make:                       request.Make,
+		Model:                      request.Model,
+		SrNo:                       request.SrNo,
+		Sandards:                   request.Sandards,
+		Range:                      request.Range,
+		LC:                         request.LC,
+		DeptID:                     request.DeptID,
+		PaymentConditions:          request.PaymentConditions,
+		RegistrationDate:           request.RegistrationDate,
+		GaugeStatus:                request.GaugeStatus,
+		Remark:                     request.Remark,
+		CalibrationFrequencyMonths: request.CalibrationFrequencyMonths,
+		LastCalibrationDate:        request.LastCalibrationDate,
+		NextCalibrationDate:        request.NextCalibrationDate,
+		MaintenanceRequired:        request.MaintenanceRequired,
+		NewlyPurchased:             request.NewlyPurchased,
+		PurchaseRemark:             request.PurchaseRemark,
+		GaugeMaintenancePlan:       GaugeMaintenancePlanAPIToGaugeMaintenancePlanEntity(request.GaugeMaintenancePlan),
+		CreatedBy:                  0,
+		UpdatedBy:                  0,
+	}
+
+	return e
+}
+func UpdateGaugeMasterAPIRequestToGaugeMasterEntity(request *coreAPIModel.UpdateGaugeMasterRequest) entity.GaugeMaster {
+	e := entity.GaugeMaster{
+
+		GuageDesc:                  request.GuageDesc,
+		Plant:                      entity.Plant{ID: request.PlantID},
+		BuID:                       request.BuID,
+		GaugeType:                  request.GaugeType,
+		GoNogo:                     request.GoNogo,
+		GaugeLocation:              request.GaugeLocation,
+		Make:                       request.Make,
+		Model:                      request.Model,
+		SrNo:                       request.SrNo,
+		Sandards:                   request.Sandards,
+		Range:                      request.Range,
+		LC:                         request.LC,
+		DeptID:                     request.DeptID,
+		PaymentConditions:          request.PaymentConditions,
+		RegistrationDate:           request.RegistrationDate,
+		GaugeStatus:                request.GaugeStatus,
+		Remark:                     request.Remark,
+		CalibrationFrequencyMonths: request.CalibrationFrequencyMonths,
+		LastCalibrationDate:        request.LastCalibrationDate,
+		NextCalibrationDate:        request.NextCalibrationDate,
+		MaintenanceRequired:        request.MaintenanceRequired,
+		NewlyPurchased:             request.NewlyPurchased,
+		PurchaseRemark:             request.PurchaseRemark,
+		UpdatedBy:                  request.UpdatedBy,
+		GaugeMaintenancePlan:       GaugeMaintenancePlanAPIToGaugeMaintenancePlanEntity(request.GaugeMaintenancePlan),
+	}
+
+	return e
+}
+
+func GaugeMaintenancePlanAPIToGaugeMaintenancePlanEntity(gaugeMaintenancePlans []coreAPIModel.GaugeMaintenancePlan) []entity.GaugeMaintenancePlan {
+	var entities []entity.GaugeMaintenancePlan
+	for _, gaugeMaintenancePlan := range gaugeMaintenancePlans {
+		e := entity.GaugeMaintenancePlan{
+
+			Frequency:           gaugeMaintenancePlan.Frequency,
+			ByInternal:          gaugeMaintenancePlan.ByInternal,
+			ByExternal:          gaugeMaintenancePlan.ByExternal,
+			ChecksheetPath:      gaugeMaintenancePlan.ChecksheetPath,
+			Remark:              gaugeMaintenancePlan.Remark,
+			LastMaintenanceDate: gaugeMaintenancePlan.LastMaintenanceDate,
+		}
+		entities = append(entities, e)
+	}
+
+	return entities
+}
+func UpdateGaugeMaintenancePlanAPIRequestToGaugeMaintenancePlanEntity(request *coreAPIModel.UpdateGaugeMaintenancePlanRequest) entity.GaugeMaintenancePlan {
+	e := entity.GaugeMaintenancePlan{
+
+		GaugeID:             request.GaugeID,
+		Frequency:           request.Frequency,
+		ByInternal:          request.ByInternal,
+		ByExternal:          request.ByExternal,
+		ChecksheetPath:      request.ChecksheetPath,
+		Remark:              request.Remark,
+		LastMaintenanceDate: request.LastMaintenanceDate,
+		CreatedBy:           request.CreatedBy,
+	}
+
+	return e
+}
+
 //-----==-----==DO NOT ADD CODE BELOW THIS LINE------
