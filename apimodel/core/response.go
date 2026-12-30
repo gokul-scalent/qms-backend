@@ -239,4 +239,95 @@ type DeviationActionPlanListResponse struct {
 	DeviationActionPlan []DeviationActionPlanResponse
 }
 
+type DeviationCftMemberResponse struct {
+	ID                   int    `json:"ID"`
+	DeviationRequestID   int    `json:"deviationRequestID"`
+	DepartmentID         int    `json:"departmentID"`
+	UserID               int    `json:"userID"`
+	IsRequestFeasible    string `json:"isRequestFeasible"`
+	FeasibilityRemark    string `json:"feasibilityRemark"`
+	RiskStatus           string `json:"riskStatus"`
+	IsValIDationRequired string `json:"isValIDationRequired"`
+	ValIDationRemark     string `json:"valIDationRemark"`
+}
+
+type DeviationCftMemberListResponse struct {
+	TotalRecords       int `json:"totalRecords"`
+	NoOfRecordsPerPage int `json:"noOfRecordsPerPage"`
+	DeviationCftMember []DeviationCftMemberResponse
+}
+
+type DeviationWorkflowStepResponse struct {
+	ID                 int       `json:"ID"`
+	DeviationRequestID int       `json:"deviationRequestID"`
+	StepName           string    `json:"stepName"`
+	SequenceNo         int       `json:"sequenceNo"`
+	Status             string    `json:"status"`
+	StartedAt          time.Time `json:"startedAt"`
+	CompletedAt        time.Time `json:"completedAt"`
+}
+
+type DeviationWorkflowStepListResponse struct {
+	TotalRecords          int `json:"totalRecords"`
+	NoOfRecordsPerPage    int `json:"noOfRecordsPerPage"`
+	DeviationWorkflowStep []DeviationWorkflowStepResponse
+}
+
+type DeviationWorkflowStepsUserResponse struct {
+	ID                       int       `json:"ID"`
+	DeviationWorkflowStepsID int       `json:"deviationWorkflowStepsID"`
+	AssignedUserID           int       `json:"assignedUserID"`
+	Status                   string    `json:"status"`
+	AssignedAt               time.Time `json:"assignedAt"`
+	CompletedAt              time.Time `json:"completedAt"`
+}
+
+type DeviationWorkflowStepsUserListResponse struct {
+	TotalRecords               int `json:"totalRecords"`
+	NoOfRecordsPerPage         int `json:"noOfRecordsPerPage"`
+	DeviationWorkflowStepsUser []DeviationWorkflowStepsUserResponse
+}
+
+type DeviationRequestsLogResponse struct {
+	ID                       int       `json:"ID"`
+	DeviationRequestID       int       `json:"deviationRequestID"`
+	DeviationWorkflowStepsID int       `json:"deviationWorkflowStepsID"`
+	DeviationRequestNo       string    `json:"deviationRequestNo"`
+	DeviationType            string    `json:"deviationType"`
+	DeviationDescription     string    `json:"deviationDescription"`
+	Criticality              string    `json:"criticality"`
+	PlantID                  int       `json:"plantID"`
+	BuID                     int       `json:"buID"`
+	ProductID                int       `json:"productID"`
+	ItemCode                 string    `json:"itemCode"`
+	BatchNo                  string    `json:"batchNo"`
+	AffectedQuantity         string    `json:"affectedQuantity"`
+	SupplierName             string    `json:"supplierName"`
+	ValIDityTill             time.Time `json:"valIDityTill"`
+	AffectedProcess          string    `json:"affectedProcess"`
+	RequiredCondition        string    `json:"requiredCondition"`
+	ActualDeviation          string    `json:"actualDeviation"`
+	ReasonForRequest         string    `json:"reasonForRequest"`
+	PotentialImpact          string    `json:"potentialImpact"`
+	ReferenceComment         string    `json:"referenceComment"`
+	IsRequestFeasible        string    `json:"isRequestFeasible"`
+	FeasibilityRemark        string    `json:"feasibilityRemark"`
+	RiskStatus               string    `json:"riskStatus"`
+	InvestigationRemark      string    `json:"investigationRemark"`
+	CapaRemark               string    `json:"capaRemark"`
+	IsRequestApproved        string    `json:"isRequestApproved"`
+	ApprovalDetails          string    `json:"approvalDetails"`
+	IsCapaEffective          string    `json:"isCapaEffective"`
+	EffectivenessRemarks     string    `json:"effectivenessRemarks"`
+	Status                   string    `json:"status"`
+	CreatedBy                int       `json:"createdBy"`
+	UpdatedBy                int       `json:"updatedBy"`
+}
+
+type DeviationRequestsLogListResponse struct {
+	TotalRecords         int `json:"totalRecords"`
+	NoOfRecordsPerPage   int `json:"noOfRecordsPerPage"`
+	DeviationRequestsLog []DeviationRequestsLogResponse
+}
+
 //-----==-----==DO NOT ADD CODE BELOW THIS LINE------

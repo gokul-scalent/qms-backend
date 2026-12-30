@@ -12,7 +12,7 @@ import (
 	"github.com/scalent.io/qms-backend/entity/filters"
 	"github.com/scalent.io/qms-backend/internal/converter"
 	"github.com/scalent.io/qms-backend/model"
-	falconContext "github.com/scalent.io/qms-backend/pkg/context"
+	qmsContext "github.com/scalent.io/qms-backend/pkg/context"
 	"github.com/scalent.io/qms-backend/pkg/errors"
 	filterPkg "github.com/scalent.io/qms-backend/pkg/filter"
 	"github.com/scalent.io/qms-backend/pkg/log"
@@ -29,7 +29,7 @@ func NewDeviationRequestRepoImpl(db *sqlx.DB) (*DeviationRequestRepoImpl, error)
 }
 
 func (r *DeviationRequestRepoImpl) CreateDeviationRequest(ctx context.Context, deviationRequest entity.DeviationRequest) (int, errors.Response) {
-	reqID, _ := falconContext.GetRequestIDFromContext(ctx)
+	reqID, _ := qmsContext.GetRequestIDFromContext(ctx)
 	log.Info("core>repo>deviationRequest: CreateDeviationRequest started", reqID)
 
 	query := "INSERT INTO deviation_requests (uuid, deviation_request_no, type, description, criticality, plant_id, bu_id, product_id, affected_quantity, supplier_name, validity_till, affected_process, required_condition, actual_deviation, reason_for_request, potential_impact, reference_comment, is_request_feasible, feasibility_remark, risk_status, investigation_remark, capa_remark, is_request_approved, approval_details, is_capa_effective, effectiveness_remarks, status, created_by, updated_by) VALUES(?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)"
@@ -51,7 +51,7 @@ func (r *DeviationRequestRepoImpl) CreateDeviationRequest(ctx context.Context, d
 }
 
 func (r *DeviationRequestRepoImpl) PartialUpdateDeviationRequest(ctx context.Context, deviationRequest entity.DeviationRequest) errors.Response {
-	reqID, _ := falconContext.GetRequestIDFromContext(ctx)
+	reqID, _ := qmsContext.GetRequestIDFromContext(ctx)
 	log.Info("core>repo>deviationRequest:  PartialUpdateDeviationRequest started for deviation request id "+strconv.Itoa(deviationRequest.ID), reqID)
 
 	columns := []string{}
@@ -216,7 +216,7 @@ func (r *DeviationRequestRepoImpl) PartialUpdateDeviationRequest(ctx context.Con
 }
 
 func (r *DeviationRequestRepoImpl) DeleteDeviationRequest(ctx context.Context, deviationRequestID int) errors.Response {
-	reqID, _ := falconContext.GetRequestIDFromContext(ctx)
+	reqID, _ := qmsContext.GetRequestIDFromContext(ctx)
 	log.Info("core>repo>deviationRequest: DeleteDeviationRequest started for deviation request id "+strconv.Itoa(deviationRequestID), reqID)
 
 	query := "UPDATE deviation_requests SET deleted_at = ? WHERE id = ?"
@@ -232,7 +232,7 @@ func (r *DeviationRequestRepoImpl) DeleteDeviationRequest(ctx context.Context, d
 }
 
 func (r *DeviationRequestRepoImpl) GetDeviationRequestbyID(ctx context.Context, deviationRequestID int) (entity.DeviationRequest, errors.Response) {
-	reqID, _ := falconContext.GetRequestIDFromContext(ctx)
+	reqID, _ := qmsContext.GetRequestIDFromContext(ctx)
 	log.Info("core>repo>deviationRequest: GetDeviationRequestbyID started for deviation request id "+strconv.Itoa(deviationRequestID), reqID)
 
 	query := "SELECT * FROM deviation_requests WHERE deviation_requests.id=? AND deviation_requests.deleted_at IS NULL"
@@ -253,7 +253,7 @@ func (r *DeviationRequestRepoImpl) GetDeviationRequestbyID(ctx context.Context, 
 }
 
 func (r *DeviationRequestRepoImpl) ListDeviationRequest(ctx context.Context, filter *filters.ListFilter) (int, []entity.DeviationRequest, errors.Response) {
-	reqID, _ := falconContext.GetRequestIDFromContext(ctx)
+	reqID, _ := qmsContext.GetRequestIDFromContext(ctx)
 	log.Info("core>repo>deviationRequest: ListDeviationRequest started", reqID)
 
 	queryStatement := "SELECT * FROM deviation_requests "
@@ -321,7 +321,7 @@ func (r *DeviationRequestRepoImpl) ListDeviationRequest(ctx context.Context, fil
 }
 
 func (r *DeviationRequestRepoImpl) GetDeviationRequestDetails(ctx context.Context, selectColumns []string, table string, whereColumn []string, args []interface{}) (*entity.DeviationRequest, errors.Response) {
-	reqID, _ := falconContext.GetRequestIDFromContext(ctx)
+	reqID, _ := qmsContext.GetRequestIDFromContext(ctx)
 	log.Info("core>repo>deviationRequest: GetDeviationRequestDetails started", reqID)
 
 	selectStr := strings.Join(selectColumns, ", ")

@@ -365,4 +365,166 @@ func UpdateDeviationActionPlanAPIRequestToDeviationActionPlanEntity(request *cor
 	return e
 }
 
+func DeviationCftMemberAPIToDeviationCftMemberEntity(request *coreAPIModel.DeviationCftMember) entity.DeviationCftMember {
+	e := entity.DeviationCftMember{
+
+		DeviationRequest:     entity.DeviationRequest{ID: request.DeviationRequestID},
+		Department:           entity.Department{ID: request.DepartmentID},
+		User:                 entity.User{ID: request.UserID},
+		IsRequestFeasible:    request.IsRequestFeasible,
+		FeasibilityRemark:    request.FeasibilityRemark,
+		RiskStatus:           request.RiskStatus,
+		IsValIDationRequired: request.IsValIDationRequired,
+		ValIDationRemark:     request.ValIDationRemark,
+	}
+
+	return e
+}
+func UpdateDeviationCftMemberAPIRequestToDeviationCftMemberEntity(request *coreAPIModel.UpdateDeviationCftMemberRequest) entity.DeviationCftMember {
+	e := entity.DeviationCftMember{
+
+		DeviationRequest:     entity.DeviationRequest{ID: request.DeviationRequestID},
+		Department:           entity.Department{ID: request.DepartmentID},
+		User:                 entity.User{ID: request.UserID},
+		IsRequestFeasible:    request.IsRequestFeasible,
+		FeasibilityRemark:    request.FeasibilityRemark,
+		RiskStatus:           request.RiskStatus,
+		IsValIDationRequired: request.IsValIDationRequired,
+		ValIDationRemark:     request.ValIDationRemark,
+	}
+
+	return e
+}
+
+func DeviationWorkflowStepAPIToDeviationWorkflowStepEntity(request *coreAPIModel.DeviationWorkflowStep) entity.DeviationWorkflowStep {
+	e := entity.DeviationWorkflowStep{
+
+		DeviationRequest: entity.DeviationRequest{ID: request.DeviationRequestID},
+		StepName:         request.StepName,
+		SequenceNo:       request.SequenceNo,
+		Status:           request.Status,
+		StartedAt:        request.StartedAt,
+		CompletedAt:      request.CompletedAt,
+	}
+
+	return e
+}
+func UpdateDeviationWorkflowStepAPIRequestToDeviationWorkflowStepEntity(request *coreAPIModel.UpdateDeviationWorkflowStepRequest) entity.DeviationWorkflowStep {
+	e := entity.DeviationWorkflowStep{
+
+		DeviationRequest: entity.DeviationRequest{ID: request.DeviationRequestID},
+		StepName:         request.StepName,
+		SequenceNo:       request.SequenceNo,
+		Status:           request.Status,
+		StartedAt:        request.StartedAt,
+		CompletedAt:      request.CompletedAt,
+	}
+
+	return e
+}
+
+func DeviationWorkflowStepsUserAPIToDeviationWorkflowStepsUserEntity(request *coreAPIModel.DeviationWorkflowStepsUser) entity.DeviationWorkflowStepsUser {
+	e := entity.DeviationWorkflowStepsUser{
+
+		DeviationWorkflowSteps: entity.DeviationWorkflowStep{ID: request.DeviationWorkflowStepsID},
+		AssignedUserID:         request.AssignedUserID,
+		Status:                 request.Status,
+		AssignedAt:             request.AssignedAt,
+		CompletedAt:            request.CompletedAt,
+	}
+
+	return e
+}
+func UpdateDeviationWorkflowStepsUserAPIRequestToDeviationWorkflowStepsUserEntity(request *coreAPIModel.UpdateDeviationWorkflowStepsUserRequest) entity.DeviationWorkflowStepsUser {
+	e := entity.DeviationWorkflowStepsUser{
+
+		DeviationWorkflowSteps: entity.DeviationWorkflowStep{ID: request.DeviationWorkflowStepsID},
+		AssignedUserID:         request.AssignedUserID,
+		Status:                 request.Status,
+		AssignedAt:             request.AssignedAt,
+		CompletedAt:            request.CompletedAt,
+	}
+
+	return e
+}
+
+func DeviationRequestsLogAPIToDeviationRequestsLogEntity(request *coreAPIModel.DeviationRequestsLog) entity.DeviationRequestsLog {
+	e := entity.DeviationRequestsLog{
+
+		DeviationRequest:       entity.DeviationRequest{ID: request.DeviationRequestID},
+		DeviationWorkflowSteps: entity.DeviationWorkflowStep{ID: request.DeviationWorkflowStepsID},
+		DeviationRequestNo:     request.DeviationRequestNo,
+		DeviationType:          request.DeviationType,
+		DeviationDescription:   request.DeviationDescription,
+		Criticality:            request.Criticality,
+		Plant:                  entity.Plant{ID: request.PlantID},
+		BuID:                   request.BuID,
+		Product:                entity.Product{ID: request.ProductID},
+		ItemCode:               request.ItemCode,
+		BatchNo:                request.BatchNo,
+		AffectedQuantity:       request.AffectedQuantity,
+		SupplierName:           request.SupplierName,
+		ValIDityTill:           request.ValIDityTill,
+		AffectedProcess:        request.AffectedProcess,
+		RequiredCondition:      request.RequiredCondition,
+		ActualDeviation:        request.ActualDeviation,
+		ReasonForRequest:       request.ReasonForRequest,
+		PotentialImpact:        request.PotentialImpact,
+		ReferenceComment:       request.ReferenceComment,
+		IsRequestFeasible:      request.IsRequestFeasible,
+		FeasibilityRemark:      request.FeasibilityRemark,
+		RiskStatus:             request.RiskStatus,
+		InvestigationRemark:    request.InvestigationRemark,
+		CapaRemark:             request.CapaRemark,
+		IsRequestApproved:      request.IsRequestApproved,
+		ApprovalDetails:        request.ApprovalDetails,
+		IsCapaEffective:        request.IsCapaEffective,
+		EffectivenessRemarks:   request.EffectivenessRemarks,
+		Status:                 request.Status,
+		CreatedBy:              request.CreatedBy,
+		UpdatedBy:              request.UpdatedBy,
+	}
+
+	return e
+}
+func UpdateDeviationRequestsLogAPIRequestToDeviationRequestsLogEntity(request *coreAPIModel.UpdateDeviationRequestsLogRequest) entity.DeviationRequestsLog {
+	e := entity.DeviationRequestsLog{
+
+		DeviationRequest:       entity.DeviationRequest{ID: request.DeviationRequestID},
+		DeviationWorkflowSteps: entity.DeviationWorkflowStep{ID: request.DeviationWorkflowStepsID},
+		DeviationRequestNo:     request.DeviationRequestNo,
+		DeviationType:          request.DeviationType,
+		DeviationDescription:   request.DeviationDescription,
+		Criticality:            request.Criticality,
+		Plant:                  entity.Plant{ID: request.PlantID},
+		BuID:                   request.BuID,
+		Product:                entity.Product{ID: request.ProductID},
+		ItemCode:               request.ItemCode,
+		BatchNo:                request.BatchNo,
+		AffectedQuantity:       request.AffectedQuantity,
+		SupplierName:           request.SupplierName,
+		ValIDityTill:           request.ValIDityTill,
+		AffectedProcess:        request.AffectedProcess,
+		RequiredCondition:      request.RequiredCondition,
+		ActualDeviation:        request.ActualDeviation,
+		ReasonForRequest:       request.ReasonForRequest,
+		PotentialImpact:        request.PotentialImpact,
+		ReferenceComment:       request.ReferenceComment,
+		IsRequestFeasible:      request.IsRequestFeasible,
+		FeasibilityRemark:      request.FeasibilityRemark,
+		RiskStatus:             request.RiskStatus,
+		InvestigationRemark:    request.InvestigationRemark,
+		CapaRemark:             request.CapaRemark,
+		IsRequestApproved:      request.IsRequestApproved,
+		ApprovalDetails:        request.ApprovalDetails,
+		IsCapaEffective:        request.IsCapaEffective,
+		EffectivenessRemarks:   request.EffectivenessRemarks,
+		Status:                 request.Status,
+		CreatedBy:              request.CreatedBy,
+		UpdatedBy:              request.UpdatedBy,
+	}
+
+	return e
+}
+
 //-----==-----==DO NOT ADD CODE BELOW THIS LINE------

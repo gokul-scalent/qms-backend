@@ -201,4 +201,87 @@ func DeviationActionPlanEntityToDeviationActionPlanAPIModelResponse(e entity.Dev
 	return list
 }
 
+func DeviationCftMemberEntityToDeviationCftMemberAPIModelResponse(e entity.DeviationCftMember) coreAPIModel.DeviationCftMemberResponse {
+	list := coreAPIModel.DeviationCftMemberResponse{
+
+		ID:                   e.ID,
+		DeviationRequestID:   e.DeviationRequest.ID,
+		DepartmentID:         e.Department.ID,
+		UserID:               e.User.ID,
+		IsRequestFeasible:    e.IsRequestFeasible,
+		FeasibilityRemark:    e.FeasibilityRemark,
+		RiskStatus:           e.RiskStatus,
+		IsValIDationRequired: e.IsValIDationRequired,
+		ValIDationRemark:     e.ValIDationRemark,
+	}
+	return list
+}
+
+func DeviationWorkflowStepEntityToDeviationWorkflowStepAPIModelResponse(e entity.DeviationWorkflowStep) coreAPIModel.DeviationWorkflowStepResponse {
+	list := coreAPIModel.DeviationWorkflowStepResponse{
+
+		ID:                 e.ID,
+		DeviationRequestID: e.DeviationRequest.ID,
+		StepName:           e.StepName,
+		SequenceNo:         e.SequenceNo,
+		Status:             e.Status,
+		StartedAt:          e.StartedAt,
+		CompletedAt:        e.CompletedAt,
+	}
+	return list
+}
+
+func DeviationWorkflowStepsUserEntityToDeviationWorkflowStepsUserAPIModelResponse(e entity.DeviationWorkflowStepsUser) coreAPIModel.DeviationWorkflowStepsUserResponse {
+	list := coreAPIModel.DeviationWorkflowStepsUserResponse{
+
+		ID:                       e.ID,
+		DeviationWorkflowStepsID: e.DeviationWorkflowSteps.ID,
+		AssignedUserID:           e.AssignedUserID,
+		Status:                   e.Status,
+		AssignedAt:               e.AssignedAt,
+		CompletedAt:              e.CompletedAt,
+	}
+	return list
+}
+
+func DeviationRequestsLogEntityToDeviationRequestsLogAPIModelResponse(e entity.DeviationRequestsLog) coreAPIModel.DeviationRequestsLogResponse {
+	list := coreAPIModel.DeviationRequestsLogResponse{
+
+		ID:                       e.ID,
+		DeviationRequestID:       e.DeviationRequest.ID,
+		DeviationWorkflowStepsID: e.DeviationWorkflowSteps.ID,
+		DeviationRequestNo:       e.DeviationRequestNo,
+		DeviationType:            e.DeviationType,
+		DeviationDescription:     e.DeviationDescription,
+		Criticality:              e.Criticality,
+		PlantID:                  e.Plant.ID,
+		BuID:                     e.BuID,
+		ProductID:                e.Product.ID,
+		ItemCode:                 e.ItemCode,
+		BatchNo:                  e.BatchNo,
+		AffectedQuantity:         e.AffectedQuantity,
+		SupplierName:             e.SupplierName,
+		ValIDityTill:             e.ValIDityTill,
+		AffectedProcess:          e.AffectedProcess,
+		RequiredCondition:        e.RequiredCondition,
+		ActualDeviation:          e.ActualDeviation,
+		ReasonForRequest:         e.ReasonForRequest,
+		PotentialImpact:          e.PotentialImpact,
+		ReferenceComment:         e.ReferenceComment,
+		IsRequestFeasible:        e.IsRequestFeasible,
+		FeasibilityRemark:        e.FeasibilityRemark,
+		RiskStatus:               e.RiskStatus,
+		InvestigationRemark:      e.InvestigationRemark,
+		CapaRemark:               e.CapaRemark,
+		IsRequestApproved:        e.IsRequestApproved,
+		ApprovalDetails:          e.ApprovalDetails,
+		IsCapaEffective:          e.IsCapaEffective,
+		EffectivenessRemarks:     e.EffectivenessRemarks,
+		Status:                   e.Status,
+		CreatedBy:                e.CreatedBy,
+		UpdatedBy:                e.UpdatedBy,
+	}
+	return list
+}
+
 //-----==-----==DO NOT ADD CODE BELOW THIS LINE------

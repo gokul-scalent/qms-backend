@@ -133,4 +133,28 @@ type DeviationActionPlanRepo interface {
 	GetDeviationActionPlanDetails(ctx context.Context, selectColumns []string, table string, whereColumn []string, args []interface{}) (*entity.DeviationActionPlan, errors.Response)
 }
 
+type DeviationCftMemberRepo interface {
+	CreateDeviationCftMember(ctx context.Context, deviationCftMember entity.DeviationCftMember) (int, errors.Response)
+	GetDeviationCftMemberbyID(ctx context.Context, deviationCftMemberID int) (entity.DeviationCftMember, errors.Response)
+	GetDeviationCftMemberDetails(ctx context.Context, selectColumns []string, table string, whereColumn []string, args []interface{}) (*entity.DeviationCftMember, errors.Response)
+}
+
+type DeviationWorkflowStepRepo interface {
+	CreateDeviationWorkflowStep(ctx context.Context, deviationWorkflowStep entity.DeviationWorkflowStep) (int, errors.Response)
+	GetDeviationWorkflowStepbyID(ctx context.Context, deviationWorkflowStepID int) (entity.DeviationWorkflowStep, errors.Response)
+	GetDeviationWorkflowStepDetails(ctx context.Context, selectColumns []string, table string, whereColumn []string, args []interface{}) (*entity.DeviationWorkflowStep, errors.Response)
+}
+
+type DeviationWorkflowStepsUserRepo interface {
+	CreateDeviationWorkflowStepsUser(ctx context.Context, deviationWorkflowStepsUser entity.DeviationWorkflowStepsUser) (int, errors.Response)
+	GetDeviationWorkflowStepsUserbyID(ctx context.Context, deviationWorkflowStepsUserID int) (entity.DeviationWorkflowStepsUser, errors.Response)
+	GetDeviationWorkflowStepsUserDetails(ctx context.Context, selectColumns []string, table string, whereColumn []string, args []interface{}) (*entity.DeviationWorkflowStepsUser, errors.Response)
+}
+
+type DeviationRequestsLogRepo interface {
+	CreateDeviationRequestsLog(ctx context.Context, deviationRequestsLog entity.DeviationRequestsLog) (int, errors.Response)
+	GetDeviationRequestsLogbyID(ctx context.Context, deviationRequestsLogID int) (entity.DeviationRequestsLog, errors.Response)
+	GetDeviationRequestsLogDetails(ctx context.Context, selectColumns []string, table string, whereColumn []string, args []interface{}) (*entity.DeviationRequestsLog, errors.Response)
+}
+
 //-----==-----==DO NOT ADD CODE BELOW THIS LINE------

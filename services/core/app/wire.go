@@ -108,6 +108,18 @@ var CoreModuleSet = wire.NewSet(
 	repo.NewDeviationActionPlanRepoImpl,
 	wire.Bind(new(service.DeviationActionPlanRepo), new(*repo.DeviationActionPlanRepoImpl)),
 
+	repo.NewDeviationCftMemberRepoImpl,
+	wire.Bind(new(service.DeviationCftMemberRepo), new(*repo.DeviationCftMemberRepoImpl)),
+
+	repo.NewDeviationWorkflowStepRepoImpl,
+	wire.Bind(new(service.DeviationWorkflowStepRepo), new(*repo.DeviationWorkflowStepRepoImpl)),
+
+	repo.NewDeviationWorkflowStepsUserRepoImpl,
+	wire.Bind(new(service.DeviationWorkflowStepsUserRepo), new(*repo.DeviationWorkflowStepsUserRepoImpl)),
+
+	repo.NewDeviationRequestsLogRepoImpl,
+	wire.Bind(new(service.DeviationRequestsLogRepo), new(*repo.DeviationRequestsLogRepoImpl)),
+
 // -----==-----==DO NOT ADD CODE BELOW THIS LINE------
 )
 

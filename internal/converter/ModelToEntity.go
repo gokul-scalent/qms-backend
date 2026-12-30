@@ -231,4 +231,96 @@ func DeviationActionPlanModelToDeviationActionPlanEntity(m model.DeviationAction
 	return e
 }
 
+func DeviationCftMemberModelToDeviationCftMemberEntity(m model.DeviationCftMember) entity.DeviationCftMember {
+	e := entity.DeviationCftMember{
+
+		ID:                   m.ID,
+		DeviationRequest:     entity.DeviationRequest{ID: m.DeviationRequestID},
+		Department:           entity.Department{ID: m.DepartmentID},
+		User:                 entity.User{ID: m.UserID},
+		IsRequestFeasible:    m.IsRequestFeasible.String,
+		FeasibilityRemark:    m.FeasibilityRemark.String,
+		RiskStatus:           m.RiskStatus.String,
+		IsValIDationRequired: m.IsValIDationRequired.String,
+		ValIDationRemark:     m.ValIDationRemark.String,
+		CreatedAt:            m.CreatedAt,
+		UpdatedAt:            m.UpdatedAt.Time,
+		DeletedAt:            m.DeletedAt.Time,
+	}
+	return e
+}
+
+func DeviationWorkflowStepModelToDeviationWorkflowStepEntity(m model.DeviationWorkflowStep) entity.DeviationWorkflowStep {
+	e := entity.DeviationWorkflowStep{
+
+		ID:               m.ID,
+		DeviationRequest: entity.DeviationRequest{ID: m.DeviationRequestID},
+		StepName:         m.StepName,
+		SequenceNo:       m.SequenceNo,
+		Status:           m.Status,
+		StartedAt:        m.StartedAt.Time,
+		CompletedAt:      m.CompletedAt.Time,
+		CreatedAt:        m.CreatedAt,
+		UpdatedAt:        m.UpdatedAt,
+	}
+	return e
+}
+
+func DeviationWorkflowStepsUserModelToDeviationWorkflowStepsUserEntity(m model.DeviationWorkflowStepsUser) entity.DeviationWorkflowStepsUser {
+	e := entity.DeviationWorkflowStepsUser{
+
+		ID:                     m.ID,
+		DeviationWorkflowSteps: entity.DeviationWorkflowStep{ID: m.DeviationWorkflowStepsID},
+		AssignedUserID:         m.AssignedUserID,
+		Status:                 m.Status,
+		AssignedAt:             m.AssignedAt,
+		CompletedAt:            m.CompletedAt.Time,
+		CreatedAt:              m.CreatedAt,
+		UpdatedAt:              m.UpdatedAt,
+	}
+	return e
+}
+
+func DeviationRequestsLogModelToDeviationRequestsLogEntity(m model.DeviationRequestsLog) entity.DeviationRequestsLog {
+	e := entity.DeviationRequestsLog{
+
+		ID:                     m.ID,
+		DeviationRequest:       entity.DeviationRequest{ID: m.DeviationRequestID},
+		DeviationWorkflowSteps: entity.DeviationWorkflowStep{ID: int(m.DeviationWorkflowStepsID.Int64)},
+		DeviationRequestNo:     m.DeviationRequestNo,
+		DeviationType:          m.DeviationType,
+		DeviationDescription:   m.DeviationDescription,
+		Criticality:            m.Criticality,
+		Plant:                  entity.Plant{ID: m.PlantID},
+		BuID:                   m.BuID,
+		Product:                entity.Product{ID: m.ProductID},
+		ItemCode:               m.ItemCode,
+		BatchNo:                m.BatchNo,
+		AffectedQuantity:       m.AffectedQuantity,
+		SupplierName:           m.SupplierName.String,
+		ValIDityTill:           m.ValIDityTill.Time,
+		AffectedProcess:        m.AffectedProcess.String,
+		RequiredCondition:      m.RequiredCondition.String,
+		ActualDeviation:        m.ActualDeviation.String,
+		ReasonForRequest:       m.ReasonForRequest.String,
+		PotentialImpact:        m.PotentialImpact.String,
+		ReferenceComment:       m.ReferenceComment.String,
+		IsRequestFeasible:      m.IsRequestFeasible.String,
+		FeasibilityRemark:      m.FeasibilityRemark.String,
+		RiskStatus:             m.RiskStatus.String,
+		InvestigationRemark:    m.InvestigationRemark.String,
+		CapaRemark:             m.CapaRemark.String,
+		IsRequestApproved:      m.IsRequestApproved.String,
+		ApprovalDetails:        m.ApprovalDetails.String,
+		IsCapaEffective:        m.IsCapaEffective.String,
+		EffectivenessRemarks:   m.EffectivenessRemarks.String,
+		Status:                 m.Status,
+		CreatedBy:              int(m.CreatedBy.Int64),
+		UpdatedBy:              int(m.UpdatedBy.Int64),
+		CreatedAt:              m.CreatedAt,
+		UpdatedAt:              m.UpdatedAt.Time,
+	}
+	return e
+}
+
 //-----==-----==DO NOT ADD CODE BELOW THIS LINE------

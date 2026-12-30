@@ -232,4 +232,130 @@ type UpdateDeviationActionPlanRequest struct {
 	CreatedBy          int       `json:"createdBy" binding:"omitempty"`
 }
 
+type DeviationCftMember struct {
+	DeviationRequestID   int    `json:"deviationRequestID" binding:"required"`
+	DepartmentID         int    `json:"departmentID" binding:"required"`
+	UserID               int    `json:"userID" binding:"required"`
+	IsRequestFeasible    string `json:"isRequestFeasible" binding:"omitempty"`
+	FeasibilityRemark    string `json:"feasibilityRemark" binding:"omitempty"`
+	RiskStatus           string `json:"riskStatus" binding:"omitempty"`
+	IsValIDationRequired string `json:"isValIDationRequired" binding:"omitempty"`
+	ValIDationRemark     string `json:"valIDationRemark" binding:"omitempty"`
+}
+
+type UpdateDeviationCftMemberRequest struct {
+	DeviationRequestID   int    `json:"deviationRequestID" binding:"omitempty"`
+	DepartmentID         int    `json:"departmentID" binding:"omitempty"`
+	UserID               int    `json:"userID" binding:"omitempty"`
+	IsRequestFeasible    string `json:"isRequestFeasible" binding:"omitempty"`
+	FeasibilityRemark    string `json:"feasibilityRemark" binding:"omitempty"`
+	RiskStatus           string `json:"riskStatus" binding:"omitempty"`
+	IsValIDationRequired string `json:"isValIDationRequired" binding:"omitempty"`
+	ValIDationRemark     string `json:"valIDationRemark" binding:"omitempty"`
+}
+
+type DeviationWorkflowStep struct {
+	DeviationRequestID int       `json:"deviationRequestID" binding:"required"`
+	StepName           string    `json:"stepName" binding:"required"`
+	SequenceNo         int       `json:"sequenceNo" binding:"required"`
+	Status             string    `json:"status" binding:"required"`
+	StartedAt          time.Time `json:"startedAt" binding:"omitempty"`
+	CompletedAt        time.Time `json:"completedAt" binding:"omitempty"`
+}
+
+type UpdateDeviationWorkflowStepRequest struct {
+	DeviationRequestID int       `json:"deviationRequestID" binding:"omitempty"`
+	StepName           string    `json:"stepName" binding:"omitempty"`
+	SequenceNo         int       `json:"sequenceNo" binding:"omitempty"`
+	Status             string    `json:"status" binding:"omitempty"`
+	StartedAt          time.Time `json:"startedAt" binding:"omitempty"`
+	CompletedAt        time.Time `json:"completedAt" binding:"omitempty"`
+}
+
+type DeviationWorkflowStepsUser struct {
+	DeviationWorkflowStepsID int       `json:"deviationWorkflowStepsID" binding:"required"`
+	AssignedUserID           int       `json:"assignedUserID" binding:"required"`
+	Status                   string    `json:"status" binding:"required"`
+	AssignedAt               time.Time `json:"assignedAt" binding:"required"`
+	CompletedAt              time.Time `json:"completedAt" binding:"omitempty"`
+}
+
+type UpdateDeviationWorkflowStepsUserRequest struct {
+	DeviationWorkflowStepsID int       `json:"deviationWorkflowStepsID" binding:"omitempty"`
+	AssignedUserID           int       `json:"assignedUserID" binding:"omitempty"`
+	Status                   string    `json:"status" binding:"omitempty"`
+	AssignedAt               time.Time `json:"assignedAt" binding:"omitempty"`
+	CompletedAt              time.Time `json:"completedAt" binding:"omitempty"`
+}
+
+type DeviationRequestsLog struct {
+	DeviationRequestID       int       `json:"deviationRequestID" binding:"required"`
+	DeviationWorkflowStepsID int       `json:"deviationWorkflowStepsID" binding:"omitempty"`
+	DeviationRequestNo       string    `json:"deviationRequestNo" binding:"required"`
+	DeviationType            string    `json:"deviationType" binding:"required"`
+	DeviationDescription     string    `json:"deviationDescription" binding:"required"`
+	Criticality              string    `json:"criticality" binding:"required"`
+	PlantID                  int       `json:"plantID" binding:"required"`
+	BuID                     int       `json:"buID" binding:"required"`
+	ProductID                int       `json:"productID" binding:"required"`
+	ItemCode                 string    `json:"itemCode" binding:"required"`
+	BatchNo                  string    `json:"batchNo" binding:"required"`
+	AffectedQuantity         string    `json:"affectedQuantity" binding:"required"`
+	SupplierName             string    `json:"supplierName" binding:"omitempty"`
+	ValIDityTill             time.Time `json:"valIDityTill" binding:"omitempty"`
+	AffectedProcess          string    `json:"affectedProcess" binding:"omitempty"`
+	RequiredCondition        string    `json:"requiredCondition" binding:"required"`
+	ActualDeviation          string    `json:"actualDeviation" binding:"required"`
+	ReasonForRequest         string    `json:"reasonForRequest" binding:"required"`
+	PotentialImpact          string    `json:"potentialImpact" binding:"required"`
+	ReferenceComment         string    `json:"referenceComment" binding:"required"`
+	IsRequestFeasible        string    `json:"isRequestFeasible" binding:"omitempty"`
+	FeasibilityRemark        string    `json:"feasibilityRemark" binding:"omitempty"`
+	RiskStatus               string    `json:"riskStatus" binding:"omitempty"`
+	InvestigationRemark      string    `json:"investigationRemark" binding:"omitempty"`
+	CapaRemark               string    `json:"capaRemark" binding:"omitempty"`
+	IsRequestApproved        string    `json:"isRequestApproved" binding:"omitempty"`
+	ApprovalDetails          string    `json:"approvalDetails" binding:"omitempty"`
+	IsCapaEffective          string    `json:"isCapaEffective" binding:"omitempty"`
+	EffectivenessRemarks     string    `json:"effectivenessRemarks" binding:"omitempty"`
+	Status                   string    `json:"status" binding:"required"`
+	CreatedBy                int       `json:"createdBy" binding:"omitempty"`
+	UpdatedBy                int       `json:"updatedBy" binding:"omitempty"`
+}
+
+type UpdateDeviationRequestsLogRequest struct {
+	DeviationRequestID       int       `json:"deviationRequestID" binding:"omitempty"`
+	DeviationWorkflowStepsID int       `json:"deviationWorkflowStepsID" binding:"omitempty"`
+	DeviationRequestNo       string    `json:"deviationRequestNo" binding:"omitempty"`
+	DeviationType            string    `json:"deviationType" binding:"omitempty"`
+	DeviationDescription     string    `json:"deviationDescription" binding:"omitempty"`
+	Criticality              string    `json:"criticality" binding:"omitempty"`
+	PlantID                  int       `json:"plantID" binding:"omitempty"`
+	BuID                     int       `json:"buID" binding:"omitempty"`
+	ProductID                int       `json:"productID" binding:"omitempty"`
+	ItemCode                 string    `json:"itemCode" binding:"omitempty"`
+	BatchNo                  string    `json:"batchNo" binding:"omitempty"`
+	AffectedQuantity         string    `json:"affectedQuantity" binding:"omitempty"`
+	SupplierName             string    `json:"supplierName" binding:"omitempty"`
+	ValIDityTill             time.Time `json:"valIDityTill" binding:"omitempty"`
+	AffectedProcess          string    `json:"affectedProcess" binding:"omitempty"`
+	RequiredCondition        string    `json:"requiredCondition" binding:"omitempty"`
+	ActualDeviation          string    `json:"actualDeviation" binding:"omitempty"`
+	ReasonForRequest         string    `json:"reasonForRequest" binding:"omitempty"`
+	PotentialImpact          string    `json:"potentialImpact" binding:"omitempty"`
+	ReferenceComment         string    `json:"referenceComment" binding:"omitempty"`
+	IsRequestFeasible        string    `json:"isRequestFeasible" binding:"omitempty"`
+	FeasibilityRemark        string    `json:"feasibilityRemark" binding:"omitempty"`
+	RiskStatus               string    `json:"riskStatus" binding:"omitempty"`
+	InvestigationRemark      string    `json:"investigationRemark" binding:"omitempty"`
+	CapaRemark               string    `json:"capaRemark" binding:"omitempty"`
+	IsRequestApproved        string    `json:"isRequestApproved" binding:"omitempty"`
+	ApprovalDetails          string    `json:"approvalDetails" binding:"omitempty"`
+	IsCapaEffective          string    `json:"isCapaEffective" binding:"omitempty"`
+	EffectivenessRemarks     string    `json:"effectivenessRemarks" binding:"omitempty"`
+	Status                   string    `json:"status" binding:"omitempty"`
+	CreatedBy                int       `json:"createdBy" binding:"omitempty"`
+	UpdatedBy                int       `json:"updatedBy" binding:"omitempty"`
+}
+
 //-----==-----==DO NOT ADD CODE BELOW THIS LINE------
