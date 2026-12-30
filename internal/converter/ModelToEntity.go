@@ -44,16 +44,17 @@ func RoleModelToRoleEntity(m model.Role) entity.Role {
 	return e
 }
 
-// PlantModelToPlantEntity maps a plants row to a Plant entity, trimming strings
-// and mapping NULL columns to empty strings (a NULL updated_at stays nil).
 func PlantModelToPlantEntity(m model.Plant) entity.Plant {
 	var updatedAt *time.Time
+
 	if m.UpdatedAt.Valid {
 		t := m.UpdatedAt.Time
 		updatedAt = &t
 	}
+
 	return entity.Plant{
 		ID:           m.ID,
+		UUID:         m.UUID.String,
 		PlantName:    strings.TrimSpace(m.PlantName),
 		AddressLine1: strings.TrimSpace(m.AddressLine1.String),
 		AddressLine2: strings.TrimSpace(m.AddressLine2.String),
@@ -70,22 +71,18 @@ func PlantModelToPlantEntity(m model.Plant) entity.Plant {
 	}
 }
 
-// BUModelToBUEntity maps a business_units row (joined with plants) to a
-// BusinessUnit entity, trimming strings and unwrapping NULL columns.
 func BUModelToBUEntity(m model.BusinessUnit) entity.BusinessUnit {
 	return entity.BusinessUnit{
-		ID:          m.ID,
-		UUID:        strings.TrimSpace(m.UUID),
-		PlantID:     m.PlantID,
-		PlantUUID:   strings.TrimSpace(m.PlantUUID),
-		PlantCode:   strings.TrimSpace(m.PlantCode),
-		PlantName:   strings.TrimSpace(m.PlantName),
-		Code:        strings.TrimSpace(m.Code),
-		Name:        strings.TrimSpace(m.Name),
-		Description: strings.TrimSpace(m.Description.String),
-		Status:      strings.TrimSpace(m.Status),
-		CreatedAt:   m.CreatedAt,
-		UpdatedAt:   m.UpdatedAt,
+		ID:        m.ID,
+		UUID:      strings.TrimSpace(m.UUID),
+		PlantID:   m.PlantID,
+		PlantUUID: strings.TrimSpace(m.PlantUUID),
+		PlantName: strings.TrimSpace(m.PlantName),
+		Code:      strings.TrimSpace(m.Code),
+		Name:      strings.TrimSpace(m.Name),
+		Status:    strings.TrimSpace(m.Status),
+		CreatedAt: m.CreatedAt,
+		UpdatedAt: m.UpdatedAt,
 	}
 }
 
@@ -119,26 +116,29 @@ func DocumentCategoryMasterModelToDocumentCategoryMasterEntity(m model.DocumentC
 }
 
 func ManufacturingLineModelToManufacturingLineEntity(m model.ManufacturingLine) entity.ManufacturingLine {
-	e := entity.ManufacturingLine{
-
+	return entity.ManufacturingLine{
 		ID:        m.ID,
 		UUID:      m.UUID.String,
+		Plant:     entity.Plant{ID: m.PlantID, UUID: m.PlantUUID, PlantName: m.PlantName},
+		BuID:      m.BuID,
+		BuUUID:    m.BuUUID,
+		BuName:    m.BuName,
 		Name:      m.Name,
 		Status:    m.Status,
 		CreatedAt: m.CreatedAt,
 		UpdatedAt: m.UpdatedAt.Time,
 		DeletedAt: m.DeletedAt.Time,
 	}
-	return e
 }
 
 func ProductModelToProductEntity(m model.Product) entity.Product {
-	e := entity.Product{
-
+	return entity.Product{
 		ID:                 m.ID,
 		UUID:               m.UUID.String,
-		Plant:              entity.Plant{ID: m.PlantID, PlantName: m.PlantName},
+		Plant:              entity.Plant{ID: m.PlantID, UUID: m.PlantUUID, PlantName: m.PlantName},
 		BuID:               m.BuID,
+		BuUUID:             m.BuUUID,
+		BuName:             m.BuName,
 		ProductName:        m.ProductName,
 		ProductSerialNo:    m.ProductSerialNo.String,
 		PartNo:             m.PartNo.String,
@@ -148,9 +148,7 @@ func ProductModelToProductEntity(m model.Product) entity.Product {
 		UpdatedAt:          m.UpdatedAt.Time,
 		DeletedAt:          m.DeletedAt.Time,
 		BatchNo:            m.BatchNo.String,
-		BuName:             m.BuName,
 	}
-	return e
 }
 
 func DeviationRequestModelToDeviationRequestEntity(m model.DeviationRequest) entity.DeviationRequest {

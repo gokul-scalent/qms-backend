@@ -145,13 +145,13 @@ func (h CoreHandlerRegistry) ListManufacturingLineHandler(c *gin.Context) {
 	paramPageValue := queryParams.Get("page")
 	pageNo, _ := strconv.Atoi(paramPageValue)
 
-	paramFilterVAlue := queryParams.Get("filtersJSON")
+	paramFilterValue := queryParams.Get("filtersJSON")
 	var filtersArray []apimodel.Filter
-	json.Unmarshal([]byte(paramFilterVAlue), &filtersArray)
+	json.Unmarshal([]byte(paramFilterValue), &filtersArray)
 
-	paramSortOptionVAlue := queryParams.Get("sortOptionJSON")
+	paramSortOptionValue := queryParams.Get("sortOptionJSON")
 	var sortOption apimodel.SortOption
-	json.Unmarshal([]byte(paramSortOptionVAlue), &sortOption)
+	json.Unmarshal([]byte(paramSortOptionValue), &sortOption)
 
 	listFiltersRequest.Page = pageNo
 	listFiltersRequest.Filters = filtersArray
@@ -159,7 +159,7 @@ func (h CoreHandlerRegistry) ListManufacturingLineHandler(c *gin.Context) {
 
 	filterEntity := converter.FilterAPIRequestToFilterEntity(listFiltersRequest)
 
-	totalRecords, manufacturingLinesEntity, errResp := h.Options.ManufacturingLineService.ListManufacturingLine(c.Request.Context(), &filterEntity)
+	totalRecords, totalFilteredRecords, manufacturingLinesEntity, errResp := h.Options.ManufacturingLineService.ListManufacturingLine(c.Request.Context(), &filterEntity)
 	if errResp != nil {
 		log.Error(errResp.Error(), reqID)
 		httpUtils.ErrorResponse(c, errResp, nil)
@@ -169,12 +169,15 @@ func (h CoreHandlerRegistry) ListManufacturingLineHandler(c *gin.Context) {
 	manufacturingLinesListResponse := []coreAPIModel.ManufacturingLineResponse{}
 
 	for _, manufacturingLineEntity := range manufacturingLinesEntity {
-		manufacturingLineresponse := converter.ManufacturingLineEntityToManufacturingLineAPIModelResponse(manufacturingLineEntity)
-		manufacturingLinesListResponse = append(manufacturingLinesListResponse, manufacturingLineresponse)
+		manufacturingLineResponse := converter.ManufacturingLineEntityToManufacturingLineAPIModelResponse(manufacturingLineEntity)
+
+		manufacturingLinesListResponse = append(manufacturingLinesListResponse, manufacturingLineResponse)
 	}
 
 	var manufacturingLineResponse coreAPIModel.ManufacturingLineListResponse
+
 	manufacturingLineResponse.TotalRecords = totalRecords
+	manufacturingLineResponse.TotalFilteredRecords = totalFilteredRecords
 	manufacturingLineResponse.NoOfRecordsPerPage = commonConstants.NO_OF_RECORDS_PER_PAGE
 	manufacturingLineResponse.ManufacturingLine = manufacturingLinesListResponse
 

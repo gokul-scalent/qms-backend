@@ -66,7 +66,11 @@ func initServer(config2 *CoreConfig) (*web.CoreHandlerRegistry, error) {
 	if err != nil {
 		return nil, err
 	}
-	plantServiceImpl, err := service.NewPlantServiceImpl(plantRepoImpl)
+	commonFunctionRepoImpl, err := repo.NewCommonFunctionRepoImpl(db)
+	if err != nil {
+		return nil, err
+	}
+	plantServiceImpl, err := service.NewPlantServiceImpl(plantRepoImpl, commonFunctionRepoImpl)
 	if err != nil {
 		return nil, err
 	}
@@ -74,15 +78,11 @@ func initServer(config2 *CoreConfig) (*web.CoreHandlerRegistry, error) {
 	if err != nil {
 		return nil, err
 	}
-	buServiceImpl, err := service.NewBUServiceImpl(buRepoImpl, plantRepoImpl)
+	buServiceImpl, err := service.NewBUServiceImpl(buRepoImpl, plantRepoImpl, commonFunctionRepoImpl)
 	if err != nil {
 		return nil, err
 	}
 	departmentRepoImpl, err := repo.NewDepartmentRepoImpl(db)
-	if err != nil {
-		return nil, err
-	}
-	commonFunctionRepoImpl, err := repo.NewCommonFunctionRepoImpl(db)
 	if err != nil {
 		return nil, err
 	}

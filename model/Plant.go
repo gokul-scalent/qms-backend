@@ -5,10 +5,9 @@ import (
 	"time"
 )
 
-// Plant is a row of the plants table joined with the names of its country,
-// state and city.
 type Plant struct {
 	ID           int            `db:"id"`
+	UUID         sql.NullString `db:"uuid"`
 	PlantName    string         `db:"plant_name"`
 	AddressLine1 sql.NullString `db:"address_line_1"`
 	AddressLine2 sql.NullString `db:"address_line_2"`
@@ -25,9 +24,6 @@ type Plant struct {
 	DeletedAt    sql.NullTime   `db:"deleted_at"`
 }
 
-// PlantModelMap is the whitelist of fields clients may filter and sort on.
-// Field names are qualified with the plants alias (p) because list queries join
-// other tables that also have status and created_at columns.
 var PlantModelMap = map[string]FieldStruct{
 	"PlantName": {MySQLDatatype: "varchar", FieldName: "p.plant_name"},
 	"Status":    {MySQLDatatype: "enum", FieldName: "p.status"},

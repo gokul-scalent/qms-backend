@@ -38,46 +38,77 @@ func buValidationFailed(c *gin.Context, fieldErrors []apimodel.InvalidValidation
 	httpUtils.ValidationErrorResponse(c, fieldErrors, nil)
 }
 
-// bindBURequest decodes the body, then re-checks required fields after trimming.
-// It writes the 400 response and returns false when the request is invalid.
-func bindBURequest(c *gin.Context, reqID string) (*coreAPIModel.BURequest, bool) {
+func bindCreateBURequest(c *gin.Context, reqID string) (*coreAPIModel.CreateBURequest, bool) {
 	c.Request.Body = http.MaxBytesReader(c.Writer, c.Request.Body, buMaxBodyBytes)
 
-	req := &coreAPIModel.BURequest{}
+	req := &coreAPIModel.CreateBURequest{}
+
 	validationErrors, err := validation.DecodeAndValidate(c.Request.Body, req, c)
 	if err != nil {
-		log.Error("core>web>bu: request validation failed", reqID)
+		log.Error("core>web>bu: create request validation failed", reqID)
 		buValidationFailed(c, validationErrors)
 		return nil, false
 	}
 
 	var missing []apimodel.InvalidValidationError
+
 	if strings.TrimSpace(req.PlantUUID) == "" {
-		missing = append(missing, apimodel.InvalidValidationError{Field: "plantUuid", Msg: "plantUuid is required"})
+		missing = append(missing, apimodel.InvalidValidationError{
+			Field: "plantUuid",
+			Msg:   "plantUuid is required",
+		})
 	}
+
 	if strings.TrimSpace(req.Code) == "" {
-		missing = append(missing, apimodel.InvalidValidationError{Field: "code", Msg: "code is required"})
+		missing = append(missing, apimodel.InvalidValidationError{
+			Field: "code",
+			Msg:   "code is required",
+		})
 	}
+
 	if strings.TrimSpace(req.Name) == "" {
-		missing = append(missing, apimodel.InvalidValidationError{Field: "name", Msg: "name is required"})
+		missing = append(missing, apimodel.InvalidValidationError{
+			Field: "name",
+			Msg:   "name is required",
+		})
 	}
+
 	if len(missing) > 0 {
-		log.Error("core>web>bu: required fields empty after trim", reqID)
+		log.Error("core>web>bu: create required fields empty after trim", reqID)
 		buValidationFailed(c, missing)
 		return nil, false
 	}
+
+	return req, true
+}
+
+func bindUpdateBURequest(c *gin.Context, reqID string) (*coreAPIModel.UpdateBURequest, bool) {
+	c.Request.Body = http.MaxBytesReader(c.Writer, c.Request.Body, buMaxBodyBytes)
+
+	req := &coreAPIModel.UpdateBURequest{}
+
+	validationErrors, err := validation.DecodeAndValidate(c.Request.Body, req, c)
+	if err != nil {
+		log.Error("core>web>bu: update request validation failed", reqID)
+		buValidationFailed(c, validationErrors)
+		return nil, false
+	}
+
 	return req, true
 }
 
 // parseBUUUID reads and validates the :uuid path parameter.
 func parseBUUUID(c *gin.Context, reqID string) (string, bool) {
-	raw := strings.TrimSpace(c.Param("uuid"))
-	if _, err := uuid.Parse(raw); err != nil {
+	raw := strings.TrimSpace(c.Param("id"))
+
+	parsedUUID, err := uuid.Parse(raw)
+	if err != nil {
 		log.Error("core>web>bu: invalid business unit uuid", reqID)
 		httpUtils.ErrorResponse(c, errors.ResponseBadRequestError("invalid business unit uuid"), nil)
 		return "", false
 	}
-	return raw, true
+
+	return parsedUUID.String(), true
 }
 
 // parseBUPlantUUIDFilter validates the optional plantUuid list query parameter.
@@ -98,12 +129,12 @@ func (h CoreHandlerRegistry) CreateBUHandler(c *gin.Context) {
 	reqID, _ := context.GetRequestIDFromContext(c.Request.Context())
 	log.Info("core>web>bu: create business unit started", reqID)
 
-	req, ok := bindBURequest(c, reqID)
+	req, ok := bindCreateBURequest(c, reqID)
 	if !ok {
 		return
 	}
 
-	bu, errResp := h.Options.BUService.CreateBU(c.Request.Context(), converter.BUAPIToBUEntity(req))
+	_, errResp := h.Options.BUService.CreateBU(c.Request.Context(), converter.BUAPIToBUEntity(req))
 	if errResp != nil {
 		log.Error(errResp.Error(), reqID)
 		httpUtils.ErrorResponse(c, errResp, nil)
@@ -111,7 +142,7 @@ func (h CoreHandlerRegistry) CreateBUHandler(c *gin.Context) {
 	}
 
 	log.Info("core>web>bu: create business unit completed", reqID)
-	httpUtils.DataResponse(c, http.StatusCreated, "business unit created successfully", converter.BUEntityToBUResponse(bu))
+	httpUtils.DataResponse(c, http.StatusCreated, "business unit created successfully", nil)
 }
 
 func (h CoreHandlerRegistry) GetBUByUUIDHandler(c *gin.Context) {
@@ -164,6 +195,7 @@ func (h CoreHandlerRegistry) ListBUHandler(c *gin.Context) {
 			httpUtils.ErrorResponse(c, errors.ResponseBadRequestError("invalid filters"), nil)
 			return
 		}
+
 		if err := json.Unmarshal([]byte(raw), &filtersArray); err != nil || len(filtersArray) > buMaxFilters {
 			log.Error("core>web>bu: invalid filters", reqID)
 			httpUtils.ErrorResponse(c, errors.ResponseBadRequestError("invalid filters"), nil)
@@ -177,6 +209,7 @@ func (h CoreHandlerRegistry) ListBUHandler(c *gin.Context) {
 			httpUtils.ErrorResponse(c, errors.ResponseBadRequestError("invalid sort option"), nil)
 			return
 		}
+
 		if err := json.Unmarshal([]byte(raw), &sortOption); err != nil {
 			log.Error("core>web>bu: invalid sort option", reqID)
 			httpUtils.ErrorResponse(c, errors.ResponseBadRequestError("invalid sort option"), nil)
@@ -197,7 +230,7 @@ func (h CoreHandlerRegistry) ListBUHandler(c *gin.Context) {
 		SearchString: search,
 	})
 
-	totalRecords, businessUnits, errResp := h.Options.BUService.ListBUs(c.Request.Context(), &filterEntity, plantUUID)
+	totalRecords, totalFilteredRecords, businessUnits, errResp := h.Options.BUService.ListBUs(c.Request.Context(), &filterEntity, plantUUID)
 	if errResp != nil {
 		log.Error(errResp.Error(), reqID)
 		httpUtils.ErrorResponse(c, errResp, nil)
@@ -205,14 +238,16 @@ func (h CoreHandlerRegistry) ListBUHandler(c *gin.Context) {
 	}
 
 	items := make([]coreAPIModel.BUResponse, 0, len(businessUnits))
+
 	for _, bu := range businessUnits {
 		items = append(items, converter.BUEntityToBUResponse(bu))
 	}
 
 	resp := coreAPIModel.BUListResponse{
-		TotalRecords:       totalRecords,
-		NoOfRecordsPerPage: commonConstants.NO_OF_RECORDS_PER_PAGE,
-		BusinessUnits:      items,
+		TotalRecords:         totalRecords,
+		TotalFilteredRecords: totalFilteredRecords,
+		NoOfRecordsPerPage:   commonConstants.NO_OF_RECORDS_PER_PAGE,
+		BusinessUnits:        items,
 	}
 
 	log.Info("core>web>bu: business unit list completed", reqID)
@@ -228,12 +263,12 @@ func (h CoreHandlerRegistry) UpdateBUHandler(c *gin.Context) {
 		return
 	}
 
-	req, ok := bindBURequest(c, reqID)
+	req, ok := bindUpdateBURequest(c, reqID)
 	if !ok {
 		return
 	}
 
-	bu, errResp := h.Options.BUService.UpdateBU(c.Request.Context(), buUUID, converter.BUAPIToBUEntity(req))
+	_, errResp := h.Options.BUService.UpdateBU(c.Request.Context(), buUUID, converter.UpdateBUAPIToBUEntity(req))
 	if errResp != nil {
 		log.Error(errResp.Error(), reqID)
 		httpUtils.ErrorResponse(c, errResp, nil)
@@ -241,7 +276,7 @@ func (h CoreHandlerRegistry) UpdateBUHandler(c *gin.Context) {
 	}
 
 	log.Info("core>web>bu: update business unit completed", reqID)
-	httpUtils.DataResponse(c, http.StatusOK, "business unit updated successfully", converter.BUEntityToBUResponse(bu))
+	httpUtils.DataResponse(c, http.StatusOK, "business unit updated successfully", nil)
 }
 
 func (h CoreHandlerRegistry) DeleteBUHandler(c *gin.Context) {

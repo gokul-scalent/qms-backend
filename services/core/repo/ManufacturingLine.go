@@ -20,6 +20,21 @@ import (
 	"github.com/scalent.io/qms-backend/pkg/log"
 )
 
+const manufacturingLineSelect = `
+	SELECT
+		manufacturing_lines.*,
+		COALESCE(plants.plant_name, '') AS plant_name,
+		COALESCE(business_units.name, '') AS bu_name,
+		COALESCE(plants.uuid, '') AS plant_uuid,
+		COALESCE(business_units.uuid, '') AS bu_uuid
+`
+
+const manufacturingLineFrom = `
+	FROM manufacturing_lines
+	LEFT JOIN plants ON plants.id = manufacturing_lines.plant_id
+	LEFT JOIN business_units ON business_units.id = manufacturing_lines.business_unit_id
+`
+
 type ManufacturingLineRepoImpl struct {
 	db *sqlx.DB
 }
@@ -34,9 +49,9 @@ func (r *ManufacturingLineRepoImpl) CreateManufacturingLine(ctx context.Context,
 	reqID, _ := qmsContext.GetRequestIDFromContext(ctx)
 	log.Info("core>repo>manufacturingLine: CreateManufacturingLine started", reqID)
 
-	query := "INSERT INTO manufacturing_lines (uuid, name, status) VALUES(?, ?, ?)"
+	query := "INSERT INTO manufacturing_lines (uuid, plant_id, business_unit_id, name, status) VALUES(?, (SELECT id FROM plants WHERE uuid=?), (SELECT id FROM business_units WHERE uuid=?), ?, ?)"
 
-	result, err := r.db.Exec(query, manufacturingLine.UUID, manufacturingLine.Name, manufacturingLine.Status)
+	result, err := r.db.Exec(query, manufacturingLine.UUID, manufacturingLine.Plant.UUID, manufacturingLine.BuUUID, manufacturingLine.Name, manufacturingLine.Status)
 	if err != nil {
 		log.Error(err.Error(), reqID)
 		if mysqlErr, ok := err.(*mysql.MySQLError); ok {
@@ -44,6 +59,9 @@ func (r *ManufacturingLineRepoImpl) CreateManufacturingLine(ctx context.Context,
 				return 0, errors.ResponseBadRequestError(
 					fmt.Sprintf("Manufacturing line with name '%s' already exists", manufacturingLine.Name),
 				)
+			}
+			if mysqlErr.Number == 1048 {
+				return 0, errors.ResponseBadRequestError("invalid plant or business unit")
 			}
 		}
 		return 0, errors.ResponseInternalServerError(errors.INTERNAL_SERVER_ERROR)
@@ -61,10 +79,20 @@ func (r *ManufacturingLineRepoImpl) CreateManufacturingLine(ctx context.Context,
 
 func (r *ManufacturingLineRepoImpl) PartialUpdateManufacturingLine(ctx context.Context, manufacturingLine entity.ManufacturingLine) errors.Response {
 	reqID, _ := qmsContext.GetRequestIDFromContext(ctx)
-	log.Info("core>repo>manufacturingLine:  PartialUpdateManufacturingLine started for manufacturing line id "+strconv.Itoa(manufacturingLine.ID), reqID)
+	log.Info("core>repo>manufacturingLine: PartialUpdateManufacturingLine started for manufacturing line id "+strconv.Itoa(manufacturingLine.ID), reqID)
 
 	columns := []string{}
 	args := []interface{}{}
+
+	if manufacturingLine.Plant.UUID != "" {
+		columns = append(columns, "plant_id=(SELECT id FROM plants WHERE uuid=?)")
+		args = append(args, manufacturingLine.Plant.UUID)
+	}
+
+	if manufacturingLine.BuUUID != "" {
+		columns = append(columns, "business_unit_id=(SELECT id FROM business_units WHERE uuid=?)")
+		args = append(args, manufacturingLine.BuUUID)
+	}
 
 	if manufacturingLine.Name != "" {
 		columns = append(columns, "name=?")
@@ -81,11 +109,21 @@ func (r *ManufacturingLineRepoImpl) PartialUpdateManufacturingLine(ctx context.C
 	columnStr := strings.Join(columns, ", ")
 
 	if columnStr != "" {
-		query := "UPDATE manufacturing_lines SET " + columnStr + " WHERE  uuid=?  AND manufacturing_lines.deleted_at IS NULL"
+		query := "UPDATE manufacturing_lines SET " + columnStr + " WHERE uuid=? AND deleted_at IS NULL"
 
 		_, err := r.db.Exec(query, args...)
 		if err != nil {
 			log.Error(err.Error(), reqID)
+			if mysqlErr, ok := err.(*mysql.MySQLError); ok {
+				if mysqlErr.Number == 1062 {
+					return errors.ResponseBadRequestError(
+						fmt.Sprintf("Manufacturing line with name '%s' already exists", manufacturingLine.Name),
+					)
+				}
+				if mysqlErr.Number == 1048 {
+					return errors.ResponseBadRequestError("invalid plant or business unit")
+				}
+			}
 			return errors.ResponseInternalServerError(errors.INTERNAL_SERVER_ERROR)
 		}
 	}
@@ -114,89 +152,92 @@ func (r *ManufacturingLineRepoImpl) GetManufacturingLinebyID(ctx context.Context
 	reqID, _ := qmsContext.GetRequestIDFromContext(ctx)
 	log.Info("core>repo>manufacturingLine: GetManufacturingLinebyID started for manufacturing line id "+manufacturingLineID, reqID)
 
-	query := "SELECT * FROM manufacturing_lines WHERE manufacturing_lines.uuid=? AND manufacturing_lines.deleted_at IS NULL"
+	query := manufacturingLineSelect + manufacturingLineFrom +
+		" WHERE manufacturing_lines.uuid = ? AND manufacturing_lines.deleted_at IS NULL"
 
 	manufacturingLineModel := model.ManufacturingLine{}
-	manufacturingLineEntity := entity.ManufacturingLine{}
 
 	err := r.db.Get(&manufacturingLineModel, query, manufacturingLineID)
 	if err != nil {
 		log.Error(err.Error(), reqID)
-		return manufacturingLineEntity, errors.ResponseNotFoundError(errors.NOT_FOUND_ERROR)
+		return entity.ManufacturingLine{}, errors.ResponseNotFoundError(errors.NOT_FOUND_ERROR)
 	}
 
-	manufacturingLineEntity = converter.ManufacturingLineModelToManufacturingLineEntity(manufacturingLineModel)
-
 	log.Info("core>repo>manufacturingLine: GetManufacturingLinebyID completed for manufacturing line id "+manufacturingLineID, reqID)
-	return manufacturingLineEntity, nil
+	return converter.ManufacturingLineModelToManufacturingLineEntity(manufacturingLineModel), nil
 }
 
-func (r *ManufacturingLineRepoImpl) ListManufacturingLine(ctx context.Context, filter *filters.ListFilter) (int, []entity.ManufacturingLine, errors.Response) {
+func (r *ManufacturingLineRepoImpl) ListManufacturingLine(ctx context.Context, filter *filters.ListFilter) (int, int, []entity.ManufacturingLine, errors.Response) {
 	reqID, _ := qmsContext.GetRequestIDFromContext(ctx)
 	log.Info("core>repo>manufacturingLine: ListManufacturingLine started", reqID)
 
-	queryStatement := "SELECT * FROM manufacturing_lines "
+	modelmap := make(map[string]model.FieldStruct, len(model.ManufacturingLineModelMap))
 
-	modelmap := model.ManufacturingLineModelMap
+	for key, field := range model.ManufacturingLineModelMap {
+		field.FieldName = "manufacturing_lines." + field.FieldName
+		modelmap[key] = field
+	}
+
+	var totalRecords int
+
+	err := r.db.GetContext(ctx, &totalRecords, "SELECT COUNT(id) FROM manufacturing_lines WHERE deleted_at IS NULL")
+	if err != nil {
+		log.Error("failed to fetch total manufacturing line count: "+err.Error(), reqID)
+		return 0, 0, nil, errors.ResponseInternalServerError(errors.INTERNAL_SERVER_ERROR)
+	}
 
 	whereStr, args := filterPkg.CreateFilterStr(filter.Filters, modelmap)
 
-	nullString := " AND manufacturing_lines.deleted_at IS NULL "
+	conditions := []string{"manufacturing_lines.deleted_at IS NULL"}
 
-	if len(whereStr) == 0 {
-		nullString = "  manufacturing_lines.deleted_at IS NULL "
+	for _, clause := range whereStr {
+		if strings.TrimSpace(clause) != "" {
+			conditions = append(conditions, clause)
+		}
 	}
 
-	whereString := strings.Join(whereStr, " AND ")
-	whereString = "WHERE " + whereString
+	whereString := " WHERE " + strings.Join(conditions, " AND ")
 
-	queryStatement = queryStatement + whereString + nullString
+	var totalFilteredRecords int
 
-	sortStr := filterPkg.CreateSortStr(filter.SortOption, modelmap)
-	queryStatement = queryStatement + sortStr
-
-	var limitQueryStmt string
-
-	emptySortOption := filters.SortOption{}
-
-	totalRecordQueryStatement := "SELECT COUNT(id) as totalRecords FROM (" + queryStatement + ") as result  "
-	var count int
-	err := r.db.Get(&count, totalRecordQueryStatement, args...)
+	err = r.db.GetContext(ctx, &totalFilteredRecords, "SELECT COUNT(manufacturing_lines.id) "+manufacturingLineFrom+whereString, args...)
 	if err != nil {
-		log.Error(err.Error(), reqID)
-		return 0, nil, errors.ResponseInternalServerError(errors.INTERNAL_SERVER_ERROR)
+		log.Error("failed to fetch filtered manufacturing line count: "+err.Error(), reqID)
+		return 0, 0, nil, errors.ResponseInternalServerError(errors.INTERNAL_SERVER_ERROR)
 	}
 
-	if filter.Page == 0 && len(filter.Filters) == 0 && filter.SortOption == emptySortOption {
-		limitQueryStmt = queryStatement
+	queryStatement := manufacturingLineSelect + manufacturingLineFrom + whereString +
+		filterPkg.CreateSortStr(filter.SortOption, modelmap)
 
-	} else if filter.Page == 0 || filter.Page != 0 || len(filter.Filters) > 0 || filter.SortOption != emptySortOption {
-		if filter.Page == 0 {
+	queryArgs := append([]interface{}{}, args...)
+
+	if filter.Page != 0 || len(filter.Filters) > 0 || filter.SortOption != (filters.SortOption{}) {
+		if filter.Page <= 0 {
 			filter.Page = 1
 		}
 
 		offset := commonConstants.NO_OF_RECORDS_PER_PAGE * (filter.Page - 1)
-		limitQueryStmt = queryStatement + " LIMIT ?,?"
-		args = append(args, offset, commonConstants.NO_OF_RECORDS_PER_PAGE)
+
+		queryStatement += " LIMIT ?,?"
+		queryArgs = append(queryArgs, offset, commonConstants.NO_OF_RECORDS_PER_PAGE)
 	}
 
 	manufacturingLinesModel := []model.ManufacturingLine{}
 
-	err = r.db.Select(&manufacturingLinesModel, limitQueryStmt, args...)
+	err = r.db.SelectContext(ctx, &manufacturingLinesModel, queryStatement, queryArgs...)
 	if err != nil {
-		log.Error(err.Error(), reqID)
-		return 0, nil, errors.ResponseInternalServerError(errors.INTERNAL_SERVER_ERROR)
+		log.Error("failed to fetch manufacturing lines: "+err.Error(), reqID)
+		return 0, 0, nil, errors.ResponseInternalServerError(errors.INTERNAL_SERVER_ERROR)
 	}
 
-	manufacturingLineEntities := []entity.ManufacturingLine{}
+	manufacturingLineEntities := make([]entity.ManufacturingLine, 0, len(manufacturingLinesModel))
 
 	for _, manufacturingLineModel := range manufacturingLinesModel {
-		manufacturingLineEntity := converter.ManufacturingLineModelToManufacturingLineEntity(manufacturingLineModel)
-		manufacturingLineEntities = append(manufacturingLineEntities, manufacturingLineEntity)
+		manufacturingLineEntities = append(manufacturingLineEntities, converter.ManufacturingLineModelToManufacturingLineEntity(manufacturingLineModel))
 	}
 
 	log.Info("core>repo>manufacturingLine: ListManufacturingLine completed", reqID)
-	return count, manufacturingLineEntities, nil
+	return totalRecords, totalFilteredRecords, manufacturingLineEntities, nil
 }
 
 func (r *ManufacturingLineRepoImpl) GetManufacturingLineDetails(ctx context.Context, selectColumns []string, table string, whereColumn []string, args []interface{}) (*entity.ManufacturingLine, errors.Response) {

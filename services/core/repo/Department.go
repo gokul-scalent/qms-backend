@@ -130,61 +130,88 @@ func (r *DepartmentRepoImpl) GetDepartmentbyID(ctx context.Context, departmentID
 	return departmentEntity, nil
 }
 
-func (r *DepartmentRepoImpl) ListDepartment(ctx context.Context, filter *filters.ListFilter) (int, []entity.Department, errors.Response) {
+func (r *DepartmentRepoImpl) ListDepartment(ctx context.Context, filter *filters.ListFilter) (int, int, []entity.Department, errors.Response) {
 	reqID, _ := qmsContext.GetRequestIDFromContext(ctx)
 	log.Info("core>repo>department: ListDepartment started", reqID)
 
-	queryStatement := "SELECT * FROM departments "
-
 	modelmap := model.DepartmentModelMap
+
+	totalRecordQuery := `
+        SELECT COUNT(id)
+        FROM departments
+        WHERE deleted_at IS NULL
+    `
+
+	var totalRecords int
+
+	err := r.db.GetContext(ctx, &totalRecords, totalRecordQuery)
+	if err != nil {
+		log.Error("failed to fetch total department count: "+err.Error(), reqID)
+		return 0, 0, nil, errors.ResponseInternalServerError(errors.INTERNAL_SERVER_ERROR)
+	}
 
 	whereStr, args := filterPkg.CreateFilterStr(filter.Filters, modelmap)
 
-	nullString := " AND departments.deleted_at IS NULL "
+	whereString := "departments.deleted_at IS NULL"
 
-	if len(whereStr) == 0 {
-		nullString = "  departments.deleted_at IS NULL "
+	if len(whereStr) > 0 {
+		whereString += " AND " + strings.Join(whereStr, " AND ")
 	}
 
-	whereString := strings.Join(whereStr, " AND ")
-	whereString = "WHERE " + whereString
+	filteredCountQuery := `
+        SELECT COUNT(id)
+        FROM departments
+        WHERE ` + whereString
 
-	queryStatement = queryStatement + whereString + nullString
+	var totalFilteredRecords int
+
+	err = r.db.GetContext(ctx, &totalFilteredRecords, filteredCountQuery, args...)
+	if err != nil {
+		log.Error("failed to fetch filtered department count: "+err.Error(), reqID)
+		return 0, 0, nil, errors.ResponseInternalServerError(errors.INTERNAL_SERVER_ERROR)
+	}
+
+	queryStatement := `
+        SELECT *
+        FROM departments
+        WHERE ` + whereString
 
 	sortStr := filterPkg.CreateSortStr(filter.SortOption, modelmap)
-	queryStatement = queryStatement + sortStr
+
+	queryStatement += sortStr
 
 	var limitQueryStmt string
 
 	emptySortOption := filters.SortOption{}
 
-	totalRecordQueryStatement := "SELECT COUNT(id) as totalRecords FROM (" + queryStatement + ") as result  "
-	var count int
-	err := r.db.Get(&count, totalRecordQueryStatement, args...)
-	if err != nil {
-		log.Error(err.Error(), reqID)
-		return 0, nil, errors.ResponseInternalServerError(errors.INTERNAL_SERVER_ERROR)
-	}
+	if filter.Page == 0 &&
+		len(filter.Filters) == 0 &&
+		filter.SortOption == emptySortOption {
 
-	if filter.Page == 0 && len(filter.Filters) == 0 && filter.SortOption == emptySortOption {
 		limitQueryStmt = queryStatement
 
-	} else if filter.Page == 0 || filter.Page != 0 || len(filter.Filters) > 0 || filter.SortOption != emptySortOption {
+	} else {
+
 		if filter.Page == 0 {
 			filter.Page = 1
 		}
 
-		offset := commonConstants.NO_OF_RECORDS_PER_PAGE * (filter.Page - 1)
 		limitQueryStmt = queryStatement + " LIMIT ?,?"
-		args = append(args, offset, commonConstants.NO_OF_RECORDS_PER_PAGE)
+	}
+
+	queryArgs := append([]interface{}{}, args...)
+
+	if limitQueryStmt != queryStatement {
+		offset := commonConstants.NO_OF_RECORDS_PER_PAGE * (filter.Page - 1)
+		queryArgs = append(queryArgs, offset, commonConstants.NO_OF_RECORDS_PER_PAGE)
 	}
 
 	departmentsModel := []model.Department{}
 
-	err = r.db.Select(&departmentsModel, limitQueryStmt, args...)
+	err = r.db.SelectContext(ctx, &departmentsModel, limitQueryStmt, queryArgs...)
 	if err != nil {
-		log.Error(err.Error(), reqID)
-		return 0, nil, errors.ResponseInternalServerError(errors.INTERNAL_SERVER_ERROR)
+		log.Error("failed to fetch departments: "+err.Error(), reqID)
+		return 0, 0, nil, errors.ResponseInternalServerError(errors.INTERNAL_SERVER_ERROR)
 	}
 
 	departmentEntities := []entity.Department{}
@@ -195,7 +222,7 @@ func (r *DepartmentRepoImpl) ListDepartment(ctx context.Context, filter *filters
 	}
 
 	log.Info("core>repo>department: ListDepartment completed", reqID)
-	return count, departmentEntities, nil
+	return totalRecords, totalFilteredRecords, departmentEntities, nil
 }
 
 func (r *DepartmentRepoImpl) GetDepartmentDetails(ctx context.Context, selectColumns []string, table string, whereColumn []string, args []interface{}) (*entity.Department, errors.Response) {

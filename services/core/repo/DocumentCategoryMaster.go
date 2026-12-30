@@ -136,61 +136,87 @@ func (r *DocumentCategoryMasterRepoImpl) GetDocumentCategoryMasterbyID(ctx conte
 	return documentCategoryMasterEntity, nil
 }
 
-func (r *DocumentCategoryMasterRepoImpl) ListDocumentCategoryMaster(ctx context.Context, filter *filters.ListFilter) (int, []entity.DocumentCategoryMaster, errors.Response) {
+func (r *DocumentCategoryMasterRepoImpl) ListDocumentCategoryMaster(ctx context.Context, filter *filters.ListFilter) (int, int, []entity.DocumentCategoryMaster, errors.Response) {
 	reqID, _ := qmsContext.GetRequestIDFromContext(ctx)
 	log.Info("core>repo>documentCategoryMaster: ListDocumentCategoryMaster started", reqID)
 
-	queryStatement := "SELECT * FROM document_category_master "
-
 	modelmap := model.DocumentCategoryMasterModelMap
+
+	totalRecordQueryStatement := `
+		SELECT COUNT(id)
+		FROM document_category_master
+		WHERE deleted_at IS NULL
+	`
+
+	var totalRecords int
+
+	err := r.db.Get(&totalRecords, totalRecordQueryStatement)
+	if err != nil {
+		log.Error("failed to fetch total document category master count: "+err.Error(), reqID)
+		return 0, 0, nil, errors.ResponseInternalServerError(errors.INTERNAL_SERVER_ERROR)
+	}
 
 	whereStr, args := filterPkg.CreateFilterStr(filter.Filters, modelmap)
 
-	nullString := " AND document_category_master.deleted_at IS NULL "
+	whereString := "document_category_master.deleted_at IS NULL"
 
-	if len(whereStr) == 0 {
-		nullString = "  document_category_master.deleted_at IS NULL "
+	if len(whereStr) > 0 {
+		whereString += " AND " + strings.Join(whereStr, " AND ")
 	}
 
-	whereString := strings.Join(whereStr, " AND ")
-	whereString = "WHERE " + whereString
+	filteredCountQueryStatement := `
+		SELECT COUNT(id)
+		FROM document_category_master
+		WHERE ` + whereString
 
-	queryStatement = queryStatement + whereString + nullString
+	var totalFilteredRecords int
+
+	err = r.db.Get(&totalFilteredRecords, filteredCountQueryStatement, args...)
+	if err != nil {
+		log.Error("failed to fetch filtered document category master count: "+err.Error(), reqID)
+		return 0, 0, nil, errors.ResponseInternalServerError(errors.INTERNAL_SERVER_ERROR)
+	}
+
+	queryStatement := `
+		SELECT *
+		FROM document_category_master
+		WHERE ` + whereString
 
 	sortStr := filterPkg.CreateSortStr(filter.SortOption, modelmap)
-	queryStatement = queryStatement + sortStr
+	queryStatement += sortStr
 
 	var limitQueryStmt string
 
 	emptySortOption := filters.SortOption{}
 
-	totalRecordQueryStatement := "SELECT COUNT(id) as totalRecords FROM (" + queryStatement + ") as result  "
-	var count int
-	err := r.db.Get(&count, totalRecordQueryStatement, args...)
-	if err != nil {
-		log.Error(err.Error(), reqID)
-		return 0, nil, errors.ResponseInternalServerError(errors.INTERNAL_SERVER_ERROR)
-	}
+	if filter.Page == 0 &&
+		len(filter.Filters) == 0 &&
+		filter.SortOption == emptySortOption {
 
-	if filter.Page == 0 && len(filter.Filters) == 0 && filter.SortOption == emptySortOption {
 		limitQueryStmt = queryStatement
 
-	} else if filter.Page == 0 || filter.Page != 0 || len(filter.Filters) > 0 || filter.SortOption != emptySortOption {
+	} else {
+
 		if filter.Page == 0 {
 			filter.Page = 1
 		}
 
-		offset := commonConstants.NO_OF_RECORDS_PER_PAGE * (filter.Page - 1)
 		limitQueryStmt = queryStatement + " LIMIT ?,?"
-		args = append(args, offset, commonConstants.NO_OF_RECORDS_PER_PAGE)
+	}
+
+	queryArgs := append([]interface{}{}, args...)
+
+	if limitQueryStmt != queryStatement {
+		offset := commonConstants.NO_OF_RECORDS_PER_PAGE * (filter.Page - 1)
+		queryArgs = append(queryArgs, offset, commonConstants.NO_OF_RECORDS_PER_PAGE)
 	}
 
 	documentCategoryMastersModel := []model.DocumentCategoryMaster{}
 
-	err = r.db.Select(&documentCategoryMastersModel, limitQueryStmt, args...)
+	err = r.db.Select(&documentCategoryMastersModel, limitQueryStmt, queryArgs...)
 	if err != nil {
-		log.Error(err.Error(), reqID)
-		return 0, nil, errors.ResponseInternalServerError(errors.INTERNAL_SERVER_ERROR)
+		log.Error("failed to fetch document category masters: "+err.Error(), reqID)
+		return 0, 0, nil, errors.ResponseInternalServerError(errors.INTERNAL_SERVER_ERROR)
 	}
 
 	documentCategoryMasterEntities := []entity.DocumentCategoryMaster{}
@@ -201,7 +227,7 @@ func (r *DocumentCategoryMasterRepoImpl) ListDocumentCategoryMaster(ctx context.
 	}
 
 	log.Info("core>repo>documentCategoryMaster: ListDocumentCategoryMaster completed", reqID)
-	return count, documentCategoryMasterEntities, nil
+	return totalRecords, totalFilteredRecords, documentCategoryMasterEntities, nil
 }
 
 func (r *DocumentCategoryMasterRepoImpl) GetDocumentCategoryMasterDetails(ctx context.Context, selectColumns []string, table string, whereColumn []string, args []interface{}) (*entity.DocumentCategoryMaster, errors.Response) {

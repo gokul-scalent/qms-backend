@@ -21,6 +21,8 @@ type Product struct {
 	BatchNo            sql.NullString `db:"batch_no"`
 	PlantName          string         `db:"plant_name"`
 	BuName             string         `db:"bu_name"`
+	PlantUUID          string         `db:"plant_uuid"`
+	BuUUID             string         `db:"bu_uuid"`
 }
 
 var ProductModelMap = map[string]FieldStruct{

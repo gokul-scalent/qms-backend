@@ -45,17 +45,18 @@ type RolesService interface {
 // PlantService holds the Plant Master business rules. The public identifier is the numeric id.
 type PlantService interface {
 	CreatePlant(ctx context.Context, plant entity.Plant) (entity.Plant, errors.Response)
-	GetPlantByID(ctx context.Context, id int64) (entity.Plant, errors.Response)
-	ListPlants(ctx context.Context, filter *filters.ListFilter) (int, []entity.Plant, errors.Response)
-	UpdatePlant(ctx context.Context, id int64, plant entity.Plant) (entity.Plant, errors.Response)
-	DeletePlant(ctx context.Context, id int64) errors.Response
+	GetPlantByUUID(ctx context.Context, plantUUID string) (entity.Plant, errors.Response)
+	ListPlants(ctx context.Context, filter *filters.ListFilter) (int, int, []entity.Plant, errors.Response)
+	UpdatePlant(ctx context.Context, plantUUID string, plant entity.Plant) (entity.Plant, errors.Response)
+	PartialUpdatePlant(ctx context.Context, plantUUID string, plant entity.Plant) errors.Response
+	DeletePlant(ctx context.Context, plantUUID string) errors.Response
 }
 
 // BUService holds the BU Master business rules. The public identifier is the uuid string.
 type BUService interface {
 	CreateBU(ctx context.Context, bu entity.BusinessUnit) (entity.BusinessUnit, errors.Response)
 	GetBUByUUID(ctx context.Context, uuid string) (entity.BusinessUnit, errors.Response)
-	ListBUs(ctx context.Context, filter *filters.ListFilter, plantUUID string) (int, []entity.BusinessUnit, errors.Response)
+	ListBUs(ctx context.Context, filter *filters.ListFilter, plantUUID string) (int, int, []entity.BusinessUnit, errors.Response)
 	UpdateBU(ctx context.Context, uuid string, bu entity.BusinessUnit) (entity.BusinessUnit, errors.Response)
 	DeleteBU(ctx context.Context, uuid string) errors.Response
 }
@@ -65,7 +66,7 @@ type DepartmentService interface {
 	PartialUpdateDepartment(ctx context.Context, department entity.Department) errors.Response
 	DeleteDepartment(ctx context.Context, departmentID string) errors.Response
 	GetDepartmentbyID(ctx context.Context, departmentID string) (entity.Department, errors.Response)
-	ListDepartment(ctx context.Context, filter *filters.ListFilter) (int, []entity.Department, errors.Response)
+	ListDepartment(ctx context.Context, filter *filters.ListFilter) (int, int, []entity.Department, errors.Response)
 }
 
 type DocumentCategoryMasterService interface {
@@ -73,7 +74,7 @@ type DocumentCategoryMasterService interface {
 	PartialUpdateDocumentCategoryMaster(ctx context.Context, documentCategoryMaster entity.DocumentCategoryMaster) errors.Response
 	DeleteDocumentCategoryMaster(ctx context.Context, documentCategoryMasterID string) errors.Response
 	GetDocumentCategoryMasterbyID(ctx context.Context, documentCategoryMasterID string) (entity.DocumentCategoryMaster, errors.Response)
-	ListDocumentCategoryMaster(ctx context.Context, filter *filters.ListFilter) (int, []entity.DocumentCategoryMaster, errors.Response)
+	ListDocumentCategoryMaster(ctx context.Context, filter *filters.ListFilter) (int, int, []entity.DocumentCategoryMaster, errors.Response)
 }
 
 type ManufacturingLineService interface {
@@ -81,7 +82,7 @@ type ManufacturingLineService interface {
 	PartialUpdateManufacturingLine(ctx context.Context, manufacturingLine entity.ManufacturingLine) errors.Response
 	DeleteManufacturingLine(ctx context.Context, manufacturingLineID string) errors.Response
 	GetManufacturingLinebyID(ctx context.Context, manufacturingLineID string) (entity.ManufacturingLine, errors.Response)
-	ListManufacturingLine(ctx context.Context, filter *filters.ListFilter) (int, []entity.ManufacturingLine, errors.Response)
+	ListManufacturingLine(ctx context.Context, filter *filters.ListFilter) (int, int, []entity.ManufacturingLine, errors.Response)
 }
 
 type ProductService interface {
@@ -89,7 +90,7 @@ type ProductService interface {
 	PartialUpdateProduct(ctx context.Context, product entity.Product) errors.Response
 	DeleteProduct(ctx context.Context, productID string) errors.Response
 	GetProductbyID(ctx context.Context, productID string) (entity.Product, errors.Response)
-	ListProduct(ctx context.Context, filter *filters.ListFilter) (int, []entity.Product, errors.Response)
+	ListProduct(ctx context.Context, filter *filters.ListFilter) (int, int, []entity.Product, errors.Response)
 }
 
 type DeviationRequestService interface {
