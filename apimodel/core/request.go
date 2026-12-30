@@ -129,43 +129,28 @@ type UpdateProductRequest struct {
 }
 
 type DeviationRequest struct {
-	UUID                 string    `json:"uUID" binding:"required"`
-	DeviationRequestNo   string    `json:"deviationRequestNo" binding:"required"`
-	Type                 string    `json:"type" binding:"required"`
-	Description          string    `json:"description" binding:"required"`
-	Criticality          string    `json:"criticality" binding:"required"`
-	PlantID              int       `json:"plantID" binding:"required"`
-	BuID                 int       `json:"buID" binding:"required"`
-	ProductID            int       `json:"productID" binding:"required"`
-	AffectedQuantity     string    `json:"affectedQuantity" binding:"required"`
-	SupplierName         string    `json:"supplierName" binding:"omitempty"`
-	ValidityTill         time.Time `json:"validityTill" binding:"omitempty"`
-	AffectedProcess      string    `json:"affectedProcess" binding:"omitempty"`
-	RequiredCondition    string    `json:"requiredCondition" binding:"required"`
-	ActualDeviation      string    `json:"actualDeviation" binding:"required"`
-	ReasonForRequest     string    `json:"reasonForRequest" binding:"required"`
-	PotentialImpact      string    `json:"potentialImpact" binding:"required"`
-	ReferenceComment     string    `json:"referenceComment" binding:"required"`
-	IsRequestFeasible    string    `json:"isRequestFeasible" binding:"omitempty"`
-	FeasibilityRemark    string    `json:"feasibilityRemark" binding:"omitempty"`
-	RiskStatus           string    `json:"riskStatus" binding:"omitempty"`
-	InvestigationRemark  string    `json:"investigationRemark" binding:"omitempty"`
-	CapaRemark           string    `json:"capaRemark" binding:"omitempty"`
-	IsRequestApproved    string    `json:"isRequestApproved" binding:"omitempty"`
-	ApprovalDetails      string    `json:"approvalDetails" binding:"omitempty"`
-	IsCapaEffective      string    `json:"isCapaEffective" binding:"omitempty"`
-	EffectivenessRemarks string    `json:"effectivenessRemarks" binding:"omitempty"`
-	Status               string    `json:"status" binding:"required"`
-	CreatedBy            int       `json:"createdBy" binding:"omitempty"`
-	UpdatedBy            int       `json:"updatedBy" binding:"omitempty"`
+	Type              string    `json:"type" binding:"required,oneof=DESIGN SUPPLIER RAW_MATERIAL PROCESS OTHER"`
+	Description       string    `json:"description" binding:"required"`
+	Criticality       string    `json:"criticality" binding:"required,oneof=CRITICAL NON_CRITICAL"`
+	PlantID           int       `json:"plantID" binding:"required"`
+	BuID              int       `json:"buID" binding:"required"`
+	ProductID         int       `json:"productID" binding:"required"`
+	AffectedQuantity  string    `json:"affectedQuantity" binding:"required"`
+	SupplierName      string    `json:"supplierName" binding:"omitempty"`
+	ValidityTill      time.Time `json:"validityTill" binding:"omitempty"`
+	AffectedProcess   string    `json:"affectedProcess" binding:"omitempty"`
+	RequiredCondition string    `json:"requiredCondition" binding:"required"`
+	ActualDeviation   string    `json:"actualDeviation" binding:"required"`
+	ReasonForRequest  string    `json:"reasonForRequest" binding:"required"`
+	PotentialImpact   string    `json:"potentialImpact" binding:"required"`
+	ReferenceComment  string    `json:"referenceComment" binding:"required"`
+	Status            string    `json:"status" binding:"required,oneof=DRAFT SUBMITTED"`
 }
 
 type UpdateDeviationRequestRequest struct {
-	UUID                 string    `json:"uUID" binding:"omitempty"`
-	DeviationRequestNo   string    `json:"deviationRequestNo" binding:"omitempty"`
-	Type                 string    `json:"type" binding:"omitempty"`
+	Type                 string    `json:"type" binding:"omitempty,oneof=DESIGN SUPPLIER RAW_MATERIAL PROCESS OTHER"`
 	Description          string    `json:"description" binding:"omitempty"`
-	Criticality          string    `json:"criticality" binding:"omitempty"`
+	Criticality          string    `json:"criticality" binding:"omitempty,oneof=CRITICAL NON_CRITICAL"`
 	PlantID              int       `json:"plantID" binding:"omitempty"`
 	BuID                 int       `json:"buID" binding:"omitempty"`
 	ProductID            int       `json:"productID" binding:"omitempty"`
@@ -187,9 +172,7 @@ type UpdateDeviationRequestRequest struct {
 	ApprovalDetails      string    `json:"approvalDetails" binding:"omitempty"`
 	IsCapaEffective      string    `json:"isCapaEffective" binding:"omitempty"`
 	EffectivenessRemarks string    `json:"effectivenessRemarks" binding:"omitempty"`
-	Status               string    `json:"status" binding:"omitempty"`
-	CreatedBy            int       `json:"createdBy" binding:"omitempty"`
-	UpdatedBy            int       `json:"updatedBy" binding:"omitempty"`
+	Status               string    `json:"status" binding:"omitempty,oneof=DRAFT SUBMITTED"`
 }
 
 //-----==-----==DO NOT ADD CODE BELOW THIS LINE------

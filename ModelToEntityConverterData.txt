@@ -1,0 +1,13 @@
+----Model to Entity Data------------
+
+ ID : m.ID,
+ UUID : m.UUID.String,
+ DeviationRequest : entity.DeviationRequest{ID : m.DeviationRequestID},
+ DeviationMitigationPlan : entity.DeviationMitigationPlan{ID : int(m.DeviationMitigationPlanID.Int64)},
+ AttachmentType : m.AttachmentType,
+ FilePath : m.FilePath.String,
+ CreatedBy : int(m.CreatedBy.Int64),
+ UpdatedBy : int(m.UpdatedBy.Int64),
+ CreatedAt : m.CreatedAt,
+ UpdatedAt : m.UpdatedAt.Time,
+ DeletedAt : m.DeletedAt.Time,

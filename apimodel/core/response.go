@@ -157,7 +157,7 @@ type ProductListResponse struct {
 }
 
 type DeviationRequestResponse struct {
-	ID                   int       `json:"ID"`
+	ID                   int       `json:"-"`
 	UUID                 string    `json:"uUID"`
 	DeviationRequestNo   string    `json:"deviationRequestNo"`
 	Type                 string    `json:"type"`
