@@ -24,6 +24,7 @@ var CoreModuleSet = wire.NewSet(
 	cache.NewRedisInstance,
 	casbin.InitCasbin,
 	sqlx.NewDBConn,
+	NewServiceConfig,
 
 	wire.Struct(new(web.CoreHandlerRegistryOptions), "*"),
 	web.NewCoreHandlerRegistry,
@@ -97,6 +98,18 @@ var CoreModuleSet = wire.NewSet(
 	repo.NewCommonFunctionRepoImpl,
 	wire.Bind(new(service.CommonFunctionRepo), new(*repo.CommonFunctionRepoImpl)),
 
+	repo.NewGaugeMasterRepoImpl,
+	wire.Bind(new(service.GaugeMasterRepo), new(*repo.GaugeMasterRepoImpl)),
+
+	service.NewGaugeMasterServiceImpl,
+	wire.Bind(new(service.GaugeMasterService), new(*service.GaugeMasterServiceImpl)),
+
+	repo.NewGaugeMaintenancePlanRepoImpl,
+	wire.Bind(new(service.GaugeMaintenancePlanRepo), new(*repo.GaugeMaintenancePlanRepoImpl)),
+
+	service.NewGaugeMaintenancePlanServiceImpl,
+	wire.Bind(new(service.GaugeMaintenancePlanService), new(*service.GaugeMaintenancePlanServiceImpl)),
+
 	repo.NewDeviationRequestRepoImpl,
 	wire.Bind(new(service.DeviationRequestRepo), new(*repo.DeviationRequestRepoImpl)),
 
@@ -126,6 +139,9 @@ var CoreModuleSet = wire.NewSet(
 	NewDeviationAttachmentLimits,
 	awss3.NewClient,
 	wire.Bind(new(service.FileStorage), new(*awss3.Client)),
+
+	service.NewCommunicationServiceImpl,
+	wire.Bind(new(service.CommunicationService), new(*service.CommunicationServiceImpl)),
 
 // -----==-----==DO NOT ADD CODE BELOW THIS LINE------
 )

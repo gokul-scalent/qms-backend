@@ -24,6 +24,7 @@ type CoreConfig struct {
 	WebConfig            web.Webconfig                    `mapstructure:"web"`
 	MicrosoftOAuthConfig microsoauth.MicrosoftOAuthConfig `mapstructure:"microsoftOAuthConfig"`
 	AWSS3                awss3.Config                     `mapstructure:"awsS3"`
+	Service              service.Config
 }
 
 var config CoreConfig
@@ -79,4 +80,8 @@ func NewDeviationAttachmentLimits(cfg *awss3.Config) service.DeviationAttachment
 		MaxFileSizeBytes:    cfg.MaxUploadSizeBytes,
 		AllowedContentTypes: service.DefaultDeviationAllowedContentTypes(),
 	}
+}
+
+func NewServiceConfig() *service.Config {
+	return &config.Service
 }

@@ -1,0 +1,286 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+
+    <style>
+      body {
+        font-family: "Segoe UI", Arial, sans-serif;
+        margin: 0;
+        padding: 0;
+        background-color: #f4f6f9;
+        color: #333333;
+        line-height: 1.6;
+      }
+
+      .email-container {
+        width: 100%;
+        padding: 20px;
+        box-sizing: border-box;
+      }
+
+      .logo {
+        display: block;
+        width: 200px;
+        max-width: 80%;
+        height: auto;
+        margin: 0 auto 16px;
+      }
+
+      .wrapper {
+        width: 100%;
+        max-width: 600px;
+        margin: 0 auto;
+        background-color: #ffffff;
+        border-radius: 12px;
+        overflow: hidden;
+      }
+
+      .header {
+        background-color: #003d7f;
+        color: #ffffff;
+        text-align: center;
+        padding: 28px 20px;
+      }
+
+      .header h2 {
+        margin: 0;
+        font-size: 24px;
+        font-weight: 700;
+        letter-spacing: 0.4px;
+      }
+
+      .content {
+        padding: 32px;
+        color: #333333;
+      }
+
+      .content p {
+        font-size: 15px;
+        line-height: 1.7;
+        margin: 14px 0;
+      }
+
+      .success-message {
+        background-color: #f3f8fc;
+        border-left: 4px solid #003d7f;
+        border-radius: 4px;
+        padding: 14px 16px;
+        margin: 22px 0;
+        font-size: 15px;
+        line-height: 1.6;
+      }
+
+      .details-box {
+        background-color: #ffffff;
+        border: 1px solid #dfe6ee;
+        border-radius: 10px;
+        padding: 18px 20px;
+        margin: 24px 0;
+      }
+
+      .details-table {
+        width: 100%;
+        border-collapse: collapse;
+      }
+
+      .details-table td {
+        padding: 8px 0;
+        font-size: 15px;
+        line-height: 1.5;
+        vertical-align: top;
+      }
+
+      .details-label {
+        width: 175px;
+        font-weight: 600;
+        color: #003d7f;
+        padding-right: 20px !important;
+      }
+
+      .details-value {
+        color: #333333;
+        overflow-wrap: anywhere;
+        word-break: break-word;
+      }
+
+      .cta-button {
+        display: inline-block;
+        margin: 22px 0;
+        padding: 12px 22px;
+        background-color: #003d7f;
+        color: #ffffff !important;
+        text-decoration: none;
+        border-radius: 6px;
+        font-size: 14.5px;
+        font-weight: 600;
+      }
+
+      .footer {
+        background-color: #f8f9fa;
+        text-align: center;
+        padding: 18px 15px;
+        font-size: 13px;
+        color: #666666;
+        border-top: 1px solid #e9ecef;
+      }
+
+      .footer p {
+        margin: 5px 0;
+      }
+
+      /* Mobile */
+      @media only screen and (max-width: 600px) {
+        .email-container {
+          padding: 8px;
+        }
+
+        .wrapper {
+          width: 100%;
+          border-radius: 8px;
+        }
+
+        .logo {
+          width: 170px;
+          max-width: 80%;
+          margin-bottom: 10px;
+        }
+
+        .header {
+          padding: 24px 16px;
+        }
+
+        .header h2 {
+          font-size: 19px;
+        }
+
+        .content {
+          padding: 22px 16px;
+        }
+
+        .content p {
+          font-size: 14px;
+          line-height: 1.6;
+        }
+
+        .success-message {
+          font-size: 14px;
+          padding: 12px 14px;
+        }
+
+        .details-box {
+          padding: 16px;
+          margin: 20px 0;
+        }
+
+        /* Stack label and value on mobile */
+        .details-table,
+        .details-table tbody,
+        .details-table tr,
+        .details-table td {
+          display: block !important;
+          width: 100% !important;
+          box-sizing: border-box;
+        }
+
+        .details-table tr {
+          margin-bottom: 14px;
+        }
+
+        .details-table tr:last-child {
+          margin-bottom: 0;
+        }
+
+        .details-table td {
+          padding: 0 !important;
+        }
+
+        .details-label {
+          width: 100% !important;
+          margin-bottom: 3px;
+          padding-right: 0 !important;
+          white-space: normal !important;
+          font-size: 14px;
+        }
+
+        .details-value {
+          width: 100% !important;
+          font-size: 14px;
+          line-height: 1.5;
+        }
+
+        .cta-button {
+          margin: 18px 0;
+          padding: 11px 20px;
+          font-size: 14px;
+        }
+
+        .footer {
+          padding: 16px 12px;
+          font-size: 12px;
+        }
+      }
+    </style>
+  </head>
+
+  <body>
+    <div class="email-container">
+      <div class="logo-header">
+        <img src="{{.RaychemLogoLink}}" alt=" Raychem RPG Logo" class="logo" />
+      </div>
+      <div class="wrapper">
+        <div class="header">
+          <h2>Course Enrollment Unsuccessful</h2>
+        </div>
+
+        <div class="content">
+          <p>Dear {{.ChannelPartnerName}},</p>
+
+          <p>
+            The enrollment request for the selected trainees in the
+            <strong>{{.CourseName}}</strong> course could not be approved.
+          </p>
+
+          <p>Please find the details of your rejected enrollment request below.</p>
+
+          <div class="details-box">
+            <table class="details-table" role="presentation">
+              <tr>
+                <td class="details-label">Batch:</td>
+                <td class="details-value">{{.BatchName}}</td>
+              </tr>
+
+              <tr>
+                <td class="details-label">Trainees:</td>
+                <td class="details-value">{{.TraineeCount}}</td>
+              </tr>
+
+              <tr>
+                <td class="details-label">Enrollment Requested:</td>
+                <td class="details-value">{{.EnrollmentRequestedDate}}</td>
+              </tr>
+
+              <tr>
+                <td class="details-label">Reason for Rejection:</td>
+                <td class="details-value">{{.RejectionReason}}</td>
+              </tr>
+            </table>
+          </div>
+
+          <p>
+            Best regards,<br />
+            <strong>Raychem RPG's TMS Team</strong>
+          </p>
+        </div>
+
+        <div class="footer">
+          <p>© 2026 Raychem RPG Pvt. Ltd. All rights reserved.</p>
+          <p>
+            This is an automated message. Please do not reply to this email.
+          </p>
+        </div>
+      </div>
+    </div>
+  </body>
+</html>
