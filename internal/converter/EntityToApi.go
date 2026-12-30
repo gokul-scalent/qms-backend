@@ -59,8 +59,8 @@ func PlantEntityToPlantAPIModelResponse(e entity.Plant) coreAPIModel.PlantRespon
 		CityName:     e.CityName,
 		Pincode:      e.Pincode,
 		Status:       e.Status,
-		CreatedAt:    e.CreatedAt,
-		UpdatedAt:    e.UpdatedAt,
+		CreatedAt:    utils.ConvertDBDateTimeToHumanReadableIST(e.CreatedAt),
+		UpdatedAt:    utils.ConvertDBDateTimeToHumanReadableIST(e.UpdatedAt),
 	}
 }
 
@@ -72,8 +72,8 @@ func BUEntityToBUResponse(e entity.BusinessUnit) coreAPIModel.BUResponse {
 		Code:      e.Code,
 		Name:      e.Name,
 		Status:    e.Status,
-		CreatedAt: e.CreatedAt,
-		UpdatedAt: e.UpdatedAt,
+		CreatedAt: utils.ConvertDBDateTimeToHumanReadableIST(e.CreatedAt),
+		UpdatedAt: utils.ConvertDBDateTimeToHumanReadableIST(e.UpdatedAt),
 	}
 }
 
@@ -127,6 +127,8 @@ func ProductEntityToProductAPIModelResponse(e entity.Product) coreAPIModel.Produ
 		ProductDescription: e.ProductDescription,
 		Status:             e.Status,
 		BatchNo:            e.BatchNo,
+		CreatedByName:      e.CreatedByName,
+		CreatedAt:          utils.ConvertDBDateTimeToHumanReadableIST(e.CreatedAt),
 	}
 }
 

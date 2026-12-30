@@ -14,6 +14,8 @@ type Product struct {
 	PartNo             string
 	ProductDescription string
 	Status             string
+	CreatedByID        int
+	CreatedByName      string
 	CreatedAt          time.Time
 	UpdatedAt          time.Time
 	DeletedAt          time.Time

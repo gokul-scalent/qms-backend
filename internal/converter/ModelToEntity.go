@@ -2,7 +2,6 @@ package converter
 
 import (
 	"strings"
-	"time"
 
 	"github.com/scalent.io/qms-backend/entity"
 	"github.com/scalent.io/qms-backend/model"
@@ -45,12 +44,6 @@ func RoleModelToRoleEntity(m model.Role) entity.Role {
 }
 
 func PlantModelToPlantEntity(m model.Plant) entity.Plant {
-	var updatedAt *time.Time
-
-	if m.UpdatedAt.Valid {
-		t := m.UpdatedAt.Time
-		updatedAt = &t
-	}
 
 	return entity.Plant{
 		ID:           m.ID,
@@ -67,7 +60,7 @@ func PlantModelToPlantEntity(m model.Plant) entity.Plant {
 		Pincode:      strings.TrimSpace(m.Pincode.String),
 		Status:       strings.TrimSpace(m.Status),
 		CreatedAt:    m.CreatedAt,
-		UpdatedAt:    updatedAt,
+		UpdatedAt:    m.UpdatedAt.Time,
 	}
 }
 
@@ -144,6 +137,7 @@ func ProductModelToProductEntity(m model.Product) entity.Product {
 		PartNo:             m.PartNo.String,
 		ProductDescription: m.ProductDescription.String,
 		Status:             m.Status,
+		CreatedByName:      m.CreatedByName,
 		CreatedAt:          m.CreatedAt,
 		UpdatedAt:          m.UpdatedAt.Time,
 		DeletedAt:          m.DeletedAt.Time,

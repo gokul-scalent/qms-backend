@@ -25,6 +25,15 @@ func (s *ProductServiceImpl) CreateProduct(ctx context.Context, product entity.P
 	reqID, _ := qmsContext.GetRequestIDFromContext(ctx)
 	log.Info("core>service>product: create product started", reqID)
 
+	session, err := qmsContext.GetSessionFromContext(ctx)
+	if err != nil {
+		log.Error("core>service>product: failed to get session from context."+err.Error(), reqID)
+		return 0, errors.ResponseInternalServerError("Product creation failed. Please try again.")
+	}
+
+	// Set the currently logged-in user's ID as creator.
+	product.CreatedByID = session.UserID
+
 	productID, errResp := s.productRepo.CreateProduct(ctx, product)
 	if errResp != nil {
 		log.Error(errResp.Error(), reqID)
@@ -37,7 +46,16 @@ func (s *ProductServiceImpl) CreateProduct(ctx context.Context, product entity.P
 
 func (s *ProductServiceImpl) PartialUpdateProduct(ctx context.Context, product entity.Product) errors.Response {
 	reqID, _ := qmsContext.GetRequestIDFromContext(ctx)
-	log.Info("core>service>product: partila update product started for product id "+strconv.Itoa(product.ID), reqID)
+	log.Info("core>service>product: partial update product started for product id "+strconv.Itoa(product.ID), reqID)
+
+	session, err := qmsContext.GetSessionFromContext(ctx)
+	if err != nil {
+		log.Error("core>service>product: failed to get session from context."+err.Error(), reqID)
+		return errors.ResponseInternalServerError("Product update failed. Please try again.")
+	}
+
+	// Set the currently logged-in user's ID as updater.
+	product.CreatedByID = session.UserID
 
 	errResp := s.productRepo.PartialUpdateProduct(ctx, product)
 	if errResp != nil {
