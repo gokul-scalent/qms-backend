@@ -12,7 +12,7 @@ import (
 	"github.com/scalent.io/qms-backend/entity/filters"
 	"github.com/scalent.io/qms-backend/internal/converter"
 	"github.com/scalent.io/qms-backend/model"
-	falconContext "github.com/scalent.io/qms-backend/pkg/context"
+	qmsContext "github.com/scalent.io/qms-backend/pkg/context"
 	"github.com/scalent.io/qms-backend/pkg/errors"
 	filterPkg "github.com/scalent.io/qms-backend/pkg/filter"
 	"github.com/scalent.io/qms-backend/pkg/log"
@@ -29,7 +29,7 @@ func NewPpapLevelDocumentRepoImpl(readDB *sqlx.DB) (*PpapLevelDocumentRepoImpl, 
 }
 
 func (r *PpapLevelDocumentRepoImpl) CreatePpapLevelDocument(ctx context.Context, ppapLevelDocument entity.PpapLevelDocument) (int, errors.Response) {
-	reqID, _ := falconContext.GetRequestIDFromContext(ctx)
+	reqID, _ := qmsContext.GetRequestIDFromContext(ctx)
 	log.Info("core>repo>ppapLevelDocument: CreatePpapLevelDocument started", reqID)
 
 	query := "INSERT INTO ppap_level_documents (uuid, document_name, level, is_mandatory, status) VALUES(?, ?, ?, ?, ?)"
@@ -51,7 +51,7 @@ func (r *PpapLevelDocumentRepoImpl) CreatePpapLevelDocument(ctx context.Context,
 }
 
 func (r *PpapLevelDocumentRepoImpl) PartialUpdatePpapLevelDocument(ctx context.Context, ppapLevelDocument entity.PpapLevelDocument) errors.Response {
-	reqID, _ := falconContext.GetRequestIDFromContext(ctx)
+	reqID, _ := qmsContext.GetRequestIDFromContext(ctx)
 	log.Info("core>repo>ppapLevelDocument:  PartialUpdatePpapLevelDocument started for ppap level document id "+strconv.Itoa(ppapLevelDocument.ID), reqID)
 
 	columns := []string{}
@@ -96,7 +96,7 @@ func (r *PpapLevelDocumentRepoImpl) PartialUpdatePpapLevelDocument(ctx context.C
 }
 
 func (r *PpapLevelDocumentRepoImpl) UpdatePpapLevelDocument(ctx context.Context, ppapLevelDocument entity.PpapLevelDocument) errors.Response {
-	reqID, _ := falconContext.GetRequestIDFromContext(ctx)
+	reqID, _ := qmsContext.GetRequestIDFromContext(ctx)
 	log.Info("core>repo>ppapLevelDocument: UpdatePpapLevelDocument started for ppap level document id "+strconv.Itoa(ppapLevelDocument.ID), reqID)
 
 	query := "UPDATE ppap_level_documents SET uuid=?, document_name=?, level=?, is_mandatory=?, status=? WHERE id=?  	AND deleted_at IS NULL"
@@ -112,7 +112,7 @@ func (r *PpapLevelDocumentRepoImpl) UpdatePpapLevelDocument(ctx context.Context,
 }
 
 func (r *PpapLevelDocumentRepoImpl) DeletePpapLevelDocument(ctx context.Context, ppapLevelDocumentID int) errors.Response {
-	reqID, _ := falconContext.GetRequestIDFromContext(ctx)
+	reqID, _ := qmsContext.GetRequestIDFromContext(ctx)
 	log.Info("core>repo>ppapLevelDocument: DeletePpapLevelDocument started for ppap level document id "+strconv.Itoa(ppapLevelDocumentID), reqID)
 
 	query := "UPDATE ppap_level_documents SET deleted_at = ? WHERE id = ?"
@@ -128,7 +128,7 @@ func (r *PpapLevelDocumentRepoImpl) DeletePpapLevelDocument(ctx context.Context,
 }
 
 func (r *PpapLevelDocumentRepoImpl) GetPpapLevelDocumentbyID(ctx context.Context, ppapLevelDocumentID int) (entity.PpapLevelDocument, errors.Response) {
-	reqID, _ := falconContext.GetRequestIDFromContext(ctx)
+	reqID, _ := qmsContext.GetRequestIDFromContext(ctx)
 	log.Info("core>repo>ppapLevelDocument: GetPpapLevelDocumentbyID started for ppap level document id "+strconv.Itoa(ppapLevelDocumentID), reqID)
 
 	query := "SELECT * FROM ppap_level_documents WHERE ppap_level_documents.id=? AND ppap_level_documents.deleted_at IS NULL"
@@ -149,7 +149,7 @@ func (r *PpapLevelDocumentRepoImpl) GetPpapLevelDocumentbyID(ctx context.Context
 }
 
 func (r *PpapLevelDocumentRepoImpl) ListPpapLevelDocument(ctx context.Context, filter *filters.ListFilter) (int, []entity.PpapLevelDocument, errors.Response) {
-	reqID, _ := falconContext.GetRequestIDFromContext(ctx)
+	reqID, _ := qmsContext.GetRequestIDFromContext(ctx)
 	log.Info("core>repo>ppapLevelDocument: ListPpapLevelDocument started", reqID)
 
 	queryStatement := "SELECT * FROM ppap_level_documents "
@@ -217,7 +217,7 @@ func (r *PpapLevelDocumentRepoImpl) ListPpapLevelDocument(ctx context.Context, f
 }
 
 func (r *PpapLevelDocumentRepoImpl) GetPpapLevelDocumentDetails(ctx context.Context, selectColumns []string, table string, whereColumn []string, args []interface{}) (*entity.PpapLevelDocument, errors.Response) {
-	reqID, _ := falconContext.GetRequestIDFromContext(ctx)
+	reqID, _ := qmsContext.GetRequestIDFromContext(ctx)
 	log.Info("core>repo>ppapLevelDocument: GetPpapLevelDocumentDetails started", reqID)
 
 	selectStr := strings.Join(selectColumns, ", ")

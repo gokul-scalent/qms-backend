@@ -251,7 +251,6 @@ func UpdateProductAPIRequestToProductEntity(request *coreAPIModel.UpdateProductR
 func PpapLevelDocumentAPIToPpapLevelDocumentEntity(request *coreAPIModel.PpapLevelDocument) entity.PpapLevelDocument {
 	e := entity.PpapLevelDocument{
 
-		UUID:         request.UUID,
 		DocumentName: request.DocumentName,
 		Level:        request.Level,
 		IsMandatory:  request.IsMandatory,
@@ -263,7 +262,6 @@ func PpapLevelDocumentAPIToPpapLevelDocumentEntity(request *coreAPIModel.PpapLev
 func UpdatePpapLevelDocumentAPIRequestToPpapLevelDocumentEntity(request *coreAPIModel.UpdatePpapLevelDocumentRequest) entity.PpapLevelDocument {
 	e := entity.PpapLevelDocument{
 
-		UUID:         request.UUID,
 		DocumentName: request.DocumentName,
 		Level:        request.Level,
 		IsMandatory:  request.IsMandatory,

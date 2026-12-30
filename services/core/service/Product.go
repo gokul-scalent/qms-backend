@@ -27,7 +27,7 @@ func (s *ProductServiceImpl) CreateProduct(ctx context.Context, product entity.P
 	reqID, _ := qmsContext.GetRequestIDFromContext(ctx)
 	log.Info("core>service>product: create product started", reqID)
 
-	productUUID, err := s.commonFunctions.GenerateUUID(ctx, "manufacturing_lines")
+	productUUID, err := s.commonFunctions.GenerateUUID(ctx, "products")
 	if err != nil {
 		log.Error(err.Error(), reqID)
 		return 0, errors.ResponseInternalServerError("Unable to add product. Please try again later.")
