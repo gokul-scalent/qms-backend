@@ -12,28 +12,18 @@ import (
 )
 
 type ProductServiceImpl struct {
-	productRepo     ProductRepo
-	commonFunctions CommonFunctionRepo
+	productRepo ProductRepo
 }
 
-func NewProductServiceImpl(productRepo ProductRepo, commonFunctions CommonFunctionRepo) (*ProductServiceImpl, error) {
+func NewProductServiceImpl(productRepo ProductRepo) (*ProductServiceImpl, error) {
 	return &ProductServiceImpl{
-		productRepo:     productRepo,
-		commonFunctions: commonFunctions,
+		productRepo: productRepo,
 	}, nil
 }
 
 func (s *ProductServiceImpl) CreateProduct(ctx context.Context, product entity.Product) (int, errors.Response) {
 	reqID, _ := qmsContext.GetRequestIDFromContext(ctx)
 	log.Info("core>service>product: create product started", reqID)
-
-	productUUID, err := s.commonFunctions.GenerateUUID(ctx, "products")
-	if err != nil {
-		log.Error(err.Error(), reqID)
-		return 0, errors.ResponseInternalServerError("Unable to add product. Please try again later.")
-	}
-
-	product.UUID = productUUID
 
 	productID, errResp := s.productRepo.CreateProduct(ctx, product)
 	if errResp != nil {

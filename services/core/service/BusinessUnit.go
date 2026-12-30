@@ -19,16 +19,14 @@ const BU_STATUS_ACTIVE = "ACTIVE"
 const PLANT_NOT_FOUND_ERROR = "plant not found"
 
 type BUServiceImpl struct {
-	buRepo          BURepo
-	plantRepo       PlantRepo
-	commonFunctions CommonFunctionRepo
+	buRepo    BURepo
+	plantRepo PlantRepo
 }
 
-func NewBUServiceImpl(buRepo BURepo, plantRepo PlantRepo, commonFunctions CommonFunctionRepo) (*BUServiceImpl, error) {
+func NewBUServiceImpl(buRepo BURepo, plantRepo PlantRepo) (*BUServiceImpl, error) {
 	return &BUServiceImpl{
-		buRepo:          buRepo,
-		plantRepo:       plantRepo,
-		commonFunctions: commonFunctions,
+		buRepo:    buRepo,
+		plantRepo: plantRepo,
 	}, nil
 }
 
@@ -56,14 +54,6 @@ func (s *BUServiceImpl) CreateBU(ctx context.Context, bu entity.BusinessUnit) (e
 		return entity.BusinessUnit{}, errResp
 	}
 
-	// Generate UUID using common function repository.
-	buUUID, err := s.commonFunctions.GenerateUUID(ctx, "business_units")
-	if err != nil {
-		log.Error("core>service>bu: uuid generation failed: "+err.Error(), reqID)
-		return entity.BusinessUnit{}, errors.ResponseInternalServerError(errors.INTERNAL_SERVER_ERROR)
-	}
-
-	bu.UUID = buUUID
 	bu.PlantID = plant.ID
 
 	if bu.Status == "" {

@@ -18,14 +18,12 @@ const PLANT_STATUS_ACTIVE = "ACTIVE"
 const plantLocationMismatchMessage = "country, state and city are invalid or do not belong together"
 
 type PlantServiceImpl struct {
-	plantRepo       PlantRepo
-	commonFunctions CommonFunctionRepo
+	plantRepo PlantRepo
 }
 
-func NewPlantServiceImpl(plantRepo PlantRepo, commonFunctions CommonFunctionRepo) (*PlantServiceImpl, error) {
+func NewPlantServiceImpl(plantRepo PlantRepo) (*PlantServiceImpl, error) {
 	return &PlantServiceImpl{
-		plantRepo:       plantRepo,
-		commonFunctions: commonFunctions,
+		plantRepo: plantRepo,
 	}, nil
 }
 
@@ -55,16 +53,6 @@ func (s *PlantServiceImpl) CreatePlant(ctx context.Context, plant entity.Plant) 
 	if plant.Status == "" {
 		plant.Status = PLANT_STATUS_ACTIVE
 	}
-
-	plantUUID, err := s.commonFunctions.GenerateUUID(ctx, "plants")
-	if err != nil {
-		log.Error(err.Error(), reqID)
-		return entity.Plant{}, errors.ResponseInternalServerError(
-			"Unable to add plant. Please try again later.",
-		)
-	}
-
-	plant.UUID = plantUUID
 
 	plantID, errResp := s.plantRepo.CreatePlant(ctx, plant)
 	if errResp != nil {

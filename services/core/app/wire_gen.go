@@ -66,11 +66,7 @@ func initServer(config2 *CoreConfig) (*web.CoreHandlerRegistry, error) {
 	if err != nil {
 		return nil, err
 	}
-	commonFunctionRepoImpl, err := repo.NewCommonFunctionRepoImpl(db)
-	if err != nil {
-		return nil, err
-	}
-	plantServiceImpl, err := service.NewPlantServiceImpl(plantRepoImpl, commonFunctionRepoImpl)
+	plantServiceImpl, err := service.NewPlantServiceImpl(plantRepoImpl)
 	if err != nil {
 		return nil, err
 	}
@@ -78,7 +74,7 @@ func initServer(config2 *CoreConfig) (*web.CoreHandlerRegistry, error) {
 	if err != nil {
 		return nil, err
 	}
-	buServiceImpl, err := service.NewBUServiceImpl(buRepoImpl, plantRepoImpl, commonFunctionRepoImpl)
+	buServiceImpl, err := service.NewBUServiceImpl(buRepoImpl, plantRepoImpl)
 	if err != nil {
 		return nil, err
 	}
@@ -86,7 +82,7 @@ func initServer(config2 *CoreConfig) (*web.CoreHandlerRegistry, error) {
 	if err != nil {
 		return nil, err
 	}
-	departmentServiceImpl, err := service.NewDepartmentServiceImpl(departmentRepoImpl, commonFunctionRepoImpl)
+	departmentServiceImpl, err := service.NewDepartmentServiceImpl(departmentRepoImpl)
 	if err != nil {
 		return nil, err
 	}
@@ -94,7 +90,7 @@ func initServer(config2 *CoreConfig) (*web.CoreHandlerRegistry, error) {
 	if err != nil {
 		return nil, err
 	}
-	documentCategoryMasterServiceImpl, err := service.NewDocumentCategoryMasterServiceImpl(documentCategoryMasterRepoImpl, commonFunctionRepoImpl)
+	documentCategoryMasterServiceImpl, err := service.NewDocumentCategoryMasterServiceImpl(documentCategoryMasterRepoImpl)
 	if err != nil {
 		return nil, err
 	}
@@ -102,7 +98,7 @@ func initServer(config2 *CoreConfig) (*web.CoreHandlerRegistry, error) {
 	if err != nil {
 		return nil, err
 	}
-	manufacturingLineServiceImpl, err := service.NewManufacturingLineServiceImpl(manufacturingLineRepoImpl, commonFunctionRepoImpl)
+	manufacturingLineServiceImpl, err := service.NewManufacturingLineServiceImpl(manufacturingLineRepoImpl)
 	if err != nil {
 		return nil, err
 	}
@@ -110,7 +106,7 @@ func initServer(config2 *CoreConfig) (*web.CoreHandlerRegistry, error) {
 	if err != nil {
 		return nil, err
 	}
-	productServiceImpl, err := service.NewProductServiceImpl(productRepoImpl, commonFunctionRepoImpl)
+	productServiceImpl, err := service.NewProductServiceImpl(productRepoImpl)
 	if err != nil {
 		return nil, err
 	}

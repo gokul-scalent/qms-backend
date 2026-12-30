@@ -34,16 +34,23 @@ func (r *ProductRepoImpl) CreateProduct(ctx context.Context, product entity.Prod
 	reqID, _ := qmsContext.GetRequestIDFromContext(ctx)
 	log.Info("core>repo>product: CreateProduct started", reqID)
 
-	query := "INSERT INTO products (uuid, plant_id, bu_id, product_name, product_serial_no, part_no, product_description, status, batch_no) VALUES(?, (SELECT id FROM plants WHERE uuid=?), (SELECT id FROM business_units WHERE uuid=?), ?, ?, ?, ?, ?, ?)"
+	tx, err := r.db.BeginTx(ctx, nil)
+	if err != nil {
+		log.Error(err.Error(), reqID)
+		return 0, errors.ResponseInternalServerError(errors.INTERNAL_SERVER_ERROR)
+	}
+	defer tx.Rollback()
 
-	result, err := r.db.Exec(query, product.UUID, product.Plant.UUID, product.BuUUID, product.ProductName, product.ProductSerialNo, product.PartNo, product.ProductDescription, product.Status, product.BatchNo)
+	query := `INSERT INTO products (plant_id, bu_id, product_name, product_serial_no, part_no, product_description, status, batch_no)
+		VALUES ((SELECT id FROM plants WHERE uuid = ?), (SELECT id FROM business_units WHERE uuid = ?), ?, ?, ?, ?, ?, ?)`
+
+	result, err := tx.ExecContext(ctx, query, product.Plant.UUID, product.BuUUID, product.ProductName, product.ProductSerialNo, product.PartNo, product.ProductDescription, product.Status, product.BatchNo)
 	if err != nil {
 		log.Error(err.Error(), reqID)
 		if mysqlErr, ok := err.(*mysql.MySQLError); ok {
 			if mysqlErr.Number == 1062 {
 				return 0, errors.ResponseBadRequestError(
-					fmt.Sprintf("Product with name '%s' already exists", product.ProductName),
-				)
+					fmt.Sprintf("Product with name '%s' already exists", product.ProductName))
 			}
 			if mysqlErr.Number == 1048 {
 				return 0, errors.ResponseBadRequestError("invalid plant or business unit")
@@ -54,6 +61,11 @@ func (r *ProductRepoImpl) CreateProduct(ctx context.Context, product entity.Prod
 
 	productID, err := result.LastInsertId()
 	if err != nil {
+		log.Error(err.Error(), reqID)
+		return 0, errors.ResponseInternalServerError(errors.INTERNAL_SERVER_ERROR)
+	}
+
+	if err := tx.Commit(); err != nil {
 		log.Error(err.Error(), reqID)
 		return 0, errors.ResponseInternalServerError(errors.INTERNAL_SERVER_ERROR)
 	}
