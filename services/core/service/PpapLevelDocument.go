@@ -13,16 +13,11 @@ import (
 
 type PpapLevelDocumentServiceImpl struct {
 	ppapLevelDocumentRepo PpapLevelDocumentRepo
-	commonFunctions       CommonFunctionRepo
 }
 
-func NewPpapLevelDocumentServiceImpl(
-	ppapLevelDocumentRepo PpapLevelDocumentRepo,
-	commonFunctions CommonFunctionRepo,
-) (*PpapLevelDocumentServiceImpl, error) {
+func NewPpapLevelDocumentServiceImpl(ppapLevelDocumentRepo PpapLevelDocumentRepo) (*PpapLevelDocumentServiceImpl, error) {
 	return &PpapLevelDocumentServiceImpl{
 		ppapLevelDocumentRepo: ppapLevelDocumentRepo,
-		commonFunctions:       commonFunctions,
 	}, nil
 }
 
