@@ -22,6 +22,9 @@ type CoreHandlerRegistryOptions struct {
 	ManufacturingLineService      coreService.ManufacturingLineService
 	ProductService                coreService.ProductService
 	DeviationRequestService       coreService.DeviationRequestService
+	// DeviationAttachmentLimits is provided by app.NewDeviationAttachmentLimits (Wire, task 8.1).
+	// The multipart body limit is derived from it, see maxDeviationRequestBodyBytes.
+	DeviationAttachmentLimits coreService.DeviationAttachmentLimits
 
 	Webconfig        *Webconfig
 	MicrosoftService coreService.MicrosoftService

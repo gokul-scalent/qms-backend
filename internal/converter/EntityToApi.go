@@ -1,6 +1,7 @@
 package converter
 
 import (
+	"encoding/base64"
 	"strings"
 
 	coreAPIModel "github.com/scalent.io/qms-backend/apimodel/core"
@@ -165,6 +166,36 @@ func DeviationRequestEntityToDeviationRequestAPIModelResponse(e entity.Deviation
 		UpdatedBy:            e.UpdatedBy,
 	}
 	return list
+}
+
+// DeviationRequestEntityToDeviationRequestAPIModelResponseWithAttachments is used by the
+// single-record GET. It always sets Attachments to a non-nil slice so an empty result is
+// serialized as []. The list path keeps using the converter above, which leaves it nil.
+func DeviationRequestEntityToDeviationRequestAPIModelResponseWithAttachments(e entity.DeviationRequest) coreAPIModel.DeviationRequestResponse {
+	resp := DeviationRequestEntityToDeviationRequestAPIModelResponse(e)
+	attachments := make([]coreAPIModel.DeviationRequestAttachmentResponse, 0, len(e.Attachments))
+	for _, a := range e.Attachments {
+		attachments = append(attachments, DeviationAttachmentEntityToDeviationRequestAttachmentAPIModelResponse(a))
+	}
+	resp.Attachments = &attachments
+	return resp
+}
+
+// DeviationAttachmentEntityToDeviationRequestAttachmentAPIModelResponse maps an attachment with
+// its downloaded content to the inline response. FilePath is never mapped.
+func DeviationAttachmentEntityToDeviationRequestAttachmentAPIModelResponse(a entity.DeviationAttachment) coreAPIModel.DeviationRequestAttachmentResponse {
+	resp := coreAPIModel.DeviationRequestAttachmentResponse{
+		UUID:           a.UUID,
+		AttachmentType: a.AttachmentType,
+		FileName:       a.FileName,
+		ContentType:    a.ContentType,
+		FileData:       "data:" + a.ContentType + ";base64," + base64.StdEncoding.EncodeToString(a.Data),
+	}
+	if a.DeviationActionPlan.ID != 0 {
+		id := a.DeviationActionPlan.ID
+		resp.DeviationActionPlanID = &id
+	}
+	return resp
 }
 
 func DeviationAttachmentEntityToDeviationAttachmentAPIModelResponse(e entity.DeviationAttachment) coreAPIModel.DeviationAttachmentResponse {

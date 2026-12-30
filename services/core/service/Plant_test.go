@@ -14,9 +14,22 @@ type fakePlantRepo struct {
 	createFn   func(ctx context.Context, plant entity.Plant) (int64, errors.Response)
 	getFn      func(ctx context.Context, id int64) (entity.Plant, errors.Response)
 	locationFn func(ctx context.Context, countryID, stateID, cityID int64) (bool, errors.Response)
-	listFn     func(ctx context.Context, filter *filters.ListFilter) (int, []entity.Plant, errors.Response)
-	updateFn   func(ctx context.Context, id int64, plant entity.Plant) errors.Response
-	deleteFn   func(ctx context.Context, id int64) errors.Response
+	listFn     func(ctx context.Context, filter *filters.ListFilter) (int, int, []entity.Plant, errors.Response)
+	updateFn   func(ctx context.Context, plantUUID string, plant entity.Plant) errors.Response
+	deleteFn   func(ctx context.Context, plantUUID string) errors.Response
+	getUUIDFn  func(ctx context.Context, plantUUID string) (entity.Plant, errors.Response)
+	partialFn  func(ctx context.Context, plantUUID string, plant entity.Plant) errors.Response
+}
+
+type fakeCommonFunctionRepo struct {
+	generateFn func(ctx context.Context, tableName string) (string, error)
+}
+
+func (f *fakeCommonFunctionRepo) GenerateUUID(ctx context.Context, tableName string) (string, error) {
+	if f.generateFn == nil {
+		return "generated-uuid", nil
+	}
+	return f.generateFn(ctx, tableName)
 }
 
 func (f *fakePlantRepo) CreatePlant(ctx context.Context, plant entity.Plant) (int64, errors.Response) {
@@ -31,23 +44,33 @@ func (f *fakePlantRepo) PlantLocationExists(ctx context.Context, countryID, stat
 	}
 	return f.locationFn(ctx, countryID, stateID, cityID)
 }
-func (f *fakePlantRepo) ListPlants(ctx context.Context, filter *filters.ListFilter) (int, []entity.Plant, errors.Response) {
+func (f *fakePlantRepo) ListPlants(ctx context.Context, filter *filters.ListFilter) (int, int, []entity.Plant, errors.Response) {
 	return f.listFn(ctx, filter)
 }
-func (f *fakePlantRepo) UpdatePlant(ctx context.Context, id int64, plant entity.Plant) errors.Response {
-	return f.updateFn(ctx, id, plant)
+func (f *fakePlantRepo) UpdatePlant(ctx context.Context, plantUUID string, plant entity.Plant) errors.Response {
+	return f.updateFn(ctx, plantUUID, plant)
 }
-func (f *fakePlantRepo) DeletePlant(ctx context.Context, id int64) errors.Response {
-	return f.deleteFn(ctx, id)
+func (f *fakePlantRepo) DeletePlant(ctx context.Context, plantUUID string) errors.Response {
+	return f.deleteFn(ctx, plantUUID)
 }
 
-func (f *fakePlantRepo) GetPlantByUUID(_ context.Context, _ string) (entity.Plant, errors.Response) {
-	return entity.Plant{}, nil
+func (f *fakePlantRepo) GetPlantByUUID(ctx context.Context, plantUUID string) (entity.Plant, errors.Response) {
+	if f.getUUIDFn == nil {
+		return entity.Plant{}, nil
+	}
+	return f.getUUIDFn(ctx, plantUUID)
+}
+
+func (f *fakePlantRepo) PartialUpdatePlant(ctx context.Context, plantUUID string, plant entity.Plant) errors.Response {
+	if f.partialFn == nil {
+		return nil
+	}
+	return f.partialFn(ctx, plantUUID, plant)
 }
 
 func newPlantSvc(t *testing.T, repo *fakePlantRepo) *PlantServiceImpl {
 	t.Helper()
-	svc, err := NewPlantServiceImpl(repo)
+	svc, err := NewPlantServiceImpl(repo, &fakeCommonFunctionRepo{})
 	if err != nil {
 		t.Fatalf("NewPlantServiceImpl: %v", err)
 	}
@@ -82,40 +105,40 @@ var errCases = []struct {
 
 var samplePlantInput = entity.Plant{PlantName: "Pune", CountryID: 1, StateID: 2, CityID: 3}
 
-// func TestPlantServiceImpl_CreatePlant_Defaults(t *testing.T) {
-// 	tests := []struct {
-// 		name       string
-// 		inStatus   string
-// 		wantStatus string
-// 	}{
-// 		{"empty status defaults to ACTIVE", "", PLANT_STATUS_ACTIVE},
-// 		{"explicit status preserved", "INACTIVE", "INACTIVE"},
-// 	}
-// 	for _, tt := range tests {
-// 		t.Run(tt.name, func(t *testing.T) {
-// 			var sent entity.Plant
-// 			repo := &fakePlantRepo{
-// 				createFn: func(_ context.Context, p entity.Plant) (int64, errors.Response) {
-// 					sent = p
-// 					return 42, nil
-// 				},
-// 				getFn: func(_ context.Context, id int64) (entity.Plant, errors.Response) {
-// 					return entity.Plant{ID: id, Status: sent.Status}, nil
-// 				},
-// 			}
-// 			in := samplePlantInput
-// 			in.Status = tt.inStatus
-// 			got, err := newPlantSvc(t, repo).CreatePlant(context.Background(), in)
-// 			wantStatus(t, err, 0)
-// 			if sent.Status != tt.wantStatus || got.Status != tt.wantStatus {
-// 				t.Fatalf("status sent=%q got=%q want=%q", sent.Status, got.Status, tt.wantStatus)
-// 			}
-// 			if got.ID != 42 {
-// 				t.Fatalf("returned id %d, want the id from the repo (42)", got.ID)
-// 			}
-// 		})
-// 	}
-// }
+func TestPlantServiceImpl_CreatePlant_Defaults(t *testing.T) {
+	tests := []struct {
+		name       string
+		inStatus   string
+		wantStatus string
+	}{
+		{"empty status defaults to ACTIVE", "", PLANT_STATUS_ACTIVE},
+		{"explicit status preserved", "INACTIVE", "INACTIVE"},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			var sent entity.Plant
+			repo := &fakePlantRepo{
+				createFn: func(_ context.Context, p entity.Plant) (int64, errors.Response) {
+					sent = p
+					return 42, nil
+				},
+				getFn: func(_ context.Context, id int64) (entity.Plant, errors.Response) {
+					return entity.Plant{ID: int(id), Status: sent.Status}, nil
+				},
+			}
+			in := samplePlantInput
+			in.Status = tt.inStatus
+			got, err := newPlantSvc(t, repo).CreatePlant(context.Background(), in)
+			wantStatus(t, err, 0)
+			if sent.Status != tt.wantStatus || got.Status != tt.wantStatus {
+				t.Fatalf("status sent=%q got=%q want=%q", sent.Status, got.Status, tt.wantStatus)
+			}
+			if got.ID != 42 {
+				t.Fatalf("returned id %d, want the id from the repo (42)", got.ID)
+			}
+		})
+	}
+}
 
 func TestPlantServiceImpl_LocationCheck(t *testing.T) {
 	for _, op := range []string{"create", "update"} {
@@ -129,14 +152,14 @@ func TestPlantServiceImpl_LocationCheck(t *testing.T) {
 					return false, nil
 				},
 				createFn: func(context.Context, entity.Plant) (int64, errors.Response) { called = true; return 1, nil },
-				updateFn: func(context.Context, int64, entity.Plant) errors.Response { called = true; return nil },
+				updateFn: func(context.Context, string, entity.Plant) errors.Response { called = true; return nil },
 			}
 			svc := newPlantSvc(t, repo)
 			var err errors.Response
 			if op == "create" {
 				_, err = svc.CreatePlant(context.Background(), samplePlantInput)
 			} else {
-				_, err = svc.UpdatePlant(context.Background(), 1, samplePlantInput)
+				_, err = svc.UpdatePlant(context.Background(), "plant-uuid", samplePlantInput)
 			}
 			wantStatus(t, err, http.StatusBadRequest)
 			if called {
@@ -153,7 +176,7 @@ func TestPlantServiceImpl_LocationCheck(t *testing.T) {
 				if op == "create" {
 					_, err = svc.CreatePlant(context.Background(), samplePlantInput)
 				} else {
-					_, err = svc.UpdatePlant(context.Background(), 1, samplePlantInput)
+					_, err = svc.UpdatePlant(context.Background(), "plant-uuid", samplePlantInput)
 				}
 				wantStatus(t, err, tt.want)
 			})
@@ -192,133 +215,133 @@ func TestPlantServiceImpl_CreatePlant_Errors(t *testing.T) {
 	}
 }
 
-// func TestPlantServiceImpl_GetPlantByID(t *testing.T) {
-// 	t.Run("success", func(t *testing.T) {
-// 		repo := &fakePlantRepo{getFn: func(_ context.Context, id int64) (entity.Plant, errors.Response) {
-// 			return entity.Plant{ID: id, PlantName: "P1"}, nil
-// 		}}
-// 		got, err := newPlantSvc(t, repo).GetPlantByID(context.Background(), 9)
-// 		wantStatus(t, err, 0)
-// 		if got.ID != 9 || got.PlantName != "P1" {
-// 			t.Fatalf("unexpected plant %+v", got)
-// 		}
-// 	})
-// 	for _, tt := range errCases {
-// 		t.Run(tt.name, func(t *testing.T) {
-// 			repo := &fakePlantRepo{getFn: func(context.Context, int64) (entity.Plant, errors.Response) {
-// 				return entity.Plant{ID: 99}, tt.err
-// 			}}
-// 			got, err := newPlantSvc(t, repo).GetPlantByID(context.Background(), 9)
-// 			wantStatus(t, err, tt.want)
-// 			if got != (entity.Plant{}) {
-// 				t.Fatalf("expected zero plant, got %+v", got)
-// 			}
-// 		})
-// 	}
-// }
-
-func TestPlantServiceImpl_ListPlants(t *testing.T) {
-	t.Run("success passes filter and results through", func(t *testing.T) {
-		in := &filters.ListFilter{}
-		var gotFilter *filters.ListFilter
-		repo := &fakePlantRepo{listFn: func(_ context.Context, f *filters.ListFilter) (int, []entity.Plant, errors.Response) {
-			gotFilter = f
-			return 25, []entity.Plant{{ID: 1}, {ID: 2}}, nil
+func TestPlantServiceImpl_GetPlantByUUID(t *testing.T) {
+	t.Run("success", func(t *testing.T) {
+		repo := &fakePlantRepo{getUUIDFn: func(_ context.Context, plantUUID string) (entity.Plant, errors.Response) {
+			return entity.Plant{UUID: plantUUID, PlantName: "P1"}, nil
 		}}
-		total, plants, err := newPlantSvc(t, repo).ListPlants(context.Background(), in)
+		got, err := newPlantSvc(t, repo).GetPlantByUUID(context.Background(), "u-9")
 		wantStatus(t, err, 0)
-		if gotFilter != in || total != 25 || len(plants) != 2 {
-			t.Fatalf("unexpected result total=%d len=%d", total, len(plants))
+		if got.UUID != "u-9" || got.PlantName != "P1" {
+			t.Fatalf("unexpected plant %+v", got)
 		}
 	})
 	for _, tt := range errCases {
 		t.Run(tt.name, func(t *testing.T) {
-			repo := &fakePlantRepo{listFn: func(context.Context, *filters.ListFilter) (int, []entity.Plant, errors.Response) {
-				return 5, []entity.Plant{{}}, tt.err
+			repo := &fakePlantRepo{getUUIDFn: func(context.Context, string) (entity.Plant, errors.Response) {
+				return entity.Plant{ID: 99}, tt.err
 			}}
-			total, plants, err := newPlantSvc(t, repo).ListPlants(context.Background(), &filters.ListFilter{})
+			got, err := newPlantSvc(t, repo).GetPlantByUUID(context.Background(), "u-9")
 			wantStatus(t, err, tt.want)
-			if total != 0 || plants != nil {
-				t.Fatalf("expected empty result, got %d %v", total, plants)
+			if got != (entity.Plant{}) {
+				t.Fatalf("expected zero plant, got %+v", got)
 			}
 		})
 	}
 }
 
-// func TestPlantServiceImpl_UpdatePlant(t *testing.T) {
-// 	tests := []struct {
-// 		name       string
-// 		inStatus   string
-// 		wantStatus string
-// 	}{
-// 		{"empty status defaults to ACTIVE", "", PLANT_STATUS_ACTIVE},
-// 		{"explicit status preserved", "INACTIVE", "INACTIVE"},
-// 	}
-// 	for _, tt := range tests {
-// 		t.Run(tt.name, func(t *testing.T) {
-// 			var sentID int64
-// 			var sent entity.Plant
-// 			repo := &fakePlantRepo{
-// 				updateFn: func(_ context.Context, id int64, p entity.Plant) errors.Response {
-// 					sentID, sent = id, p
-// 					return nil
-// 				},
-// 				getFn: func(_ context.Context, id int64) (entity.Plant, errors.Response) {
-// 					return entity.Plant{ID: id, Status: sent.Status}, nil
-// 				},
-// 			}
-// 			in := samplePlantInput
-// 			in.Status = tt.inStatus
-// 			got, err := newPlantSvc(t, repo).UpdatePlant(context.Background(), 5, in)
-// 			wantStatus(t, err, 0)
-// 			if sentID != 5 || sent.Status != tt.wantStatus || got.Status != tt.wantStatus {
-// 				t.Fatalf("id=%d sent=%q got=%q want=%q", sentID, sent.Status, got.Status, tt.wantStatus)
-// 			}
-// 		})
-// 	}
-// 	for _, tt := range errCases {
-// 		t.Run("repo update "+tt.name, func(t *testing.T) {
-// 			getCalled := false
-// 			repo := &fakePlantRepo{
-// 				updateFn: func(context.Context, int64, entity.Plant) errors.Response { return tt.err },
-// 				getFn: func(context.Context, int64) (entity.Plant, errors.Response) {
-// 					getCalled = true
-// 					return entity.Plant{}, nil
-// 				},
-// 			}
-// 			got, err := newPlantSvc(t, repo).UpdatePlant(context.Background(), 5, samplePlantInput)
-// 			wantStatus(t, err, tt.want)
-// 			if got != (entity.Plant{}) || getCalled {
-// 				t.Fatalf("expected zero plant and no get; got %+v getCalled=%v", got, getCalled)
-// 			}
-// 		})
-// 		t.Run("repo get after update "+tt.name, func(t *testing.T) {
-// 			repo := &fakePlantRepo{
-// 				updateFn: func(context.Context, int64, entity.Plant) errors.Response { return nil },
-// 				getFn:    func(context.Context, int64) (entity.Plant, errors.Response) { return entity.Plant{}, tt.err },
-// 			}
-// 			_, err := newPlantSvc(t, repo).UpdatePlant(context.Background(), 5, samplePlantInput)
-// 			wantStatus(t, err, tt.want)
-// 		})
-// 	}
-// }
-
-func TestPlantServiceImpl_DeletePlant(t *testing.T) {
-	t.Run("success", func(t *testing.T) {
-		var gotID int64
-		repo := &fakePlantRepo{deleteFn: func(_ context.Context, id int64) errors.Response {
-			gotID = id
-			return nil
+func TestPlantServiceImpl_ListPlants(t *testing.T) {
+	t.Run("success passes filter and results through", func(t *testing.T) {
+		in := &filters.ListFilter{}
+		var gotFilter *filters.ListFilter
+		repo := &fakePlantRepo{listFn: func(_ context.Context, f *filters.ListFilter) (int, int, []entity.Plant, errors.Response) {
+			gotFilter = f
+			return 25, 2, []entity.Plant{{ID: 1}, {ID: 2}}, nil
 		}}
-		wantStatus(t, newPlantSvc(t, repo).DeletePlant(context.Background(), 5), 0)
-		if gotID != 5 {
-			t.Fatalf("repo received id %d", gotID)
+		total, filtered, plants, err := newPlantSvc(t, repo).ListPlants(context.Background(), in)
+		wantStatus(t, err, 0)
+		if gotFilter != in || total != 25 || filtered != 2 || len(plants) != 2 {
+			t.Fatalf("unexpected result total=%d filtered=%d len=%d", total, filtered, len(plants))
 		}
 	})
 	for _, tt := range errCases {
 		t.Run(tt.name, func(t *testing.T) {
-			repo := &fakePlantRepo{deleteFn: func(context.Context, int64) errors.Response { return tt.err }}
-			wantStatus(t, newPlantSvc(t, repo).DeletePlant(context.Background(), 5), tt.want)
+			repo := &fakePlantRepo{listFn: func(context.Context, *filters.ListFilter) (int, int, []entity.Plant, errors.Response) {
+				return 5, 5, []entity.Plant{{}}, tt.err
+			}}
+			total, filtered, plants, err := newPlantSvc(t, repo).ListPlants(context.Background(), &filters.ListFilter{})
+			wantStatus(t, err, tt.want)
+			if total != 0 || filtered != 0 || plants != nil {
+				t.Fatalf("expected empty result, got %d %d %v", total, filtered, plants)
+			}
+		})
+	}
+}
+
+func TestPlantServiceImpl_UpdatePlant(t *testing.T) {
+	tests := []struct {
+		name       string
+		inStatus   string
+		wantStatus string
+	}{
+		{"empty status defaults to ACTIVE", "", PLANT_STATUS_ACTIVE},
+		{"explicit status preserved", "INACTIVE", "INACTIVE"},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			var sentUUID string
+			var sent entity.Plant
+			repo := &fakePlantRepo{
+				updateFn: func(_ context.Context, plantUUID string, p entity.Plant) errors.Response {
+					sentUUID, sent = plantUUID, p
+					return nil
+				},
+				getUUIDFn: func(_ context.Context, plantUUID string) (entity.Plant, errors.Response) {
+					return entity.Plant{UUID: plantUUID, Status: sent.Status}, nil
+				},
+			}
+			in := samplePlantInput
+			in.Status = tt.inStatus
+			got, err := newPlantSvc(t, repo).UpdatePlant(context.Background(), "u-5", in)
+			wantStatus(t, err, 0)
+			if sentUUID != "u-5" || sent.Status != tt.wantStatus || got.Status != tt.wantStatus {
+				t.Fatalf("uuid=%q sent=%q got=%q want=%q", sentUUID, sent.Status, got.Status, tt.wantStatus)
+			}
+		})
+	}
+	for _, tt := range errCases {
+		t.Run("repo update "+tt.name, func(t *testing.T) {
+			getCalled := false
+			repo := &fakePlantRepo{
+				updateFn: func(context.Context, string, entity.Plant) errors.Response { return tt.err },
+				getUUIDFn: func(context.Context, string) (entity.Plant, errors.Response) {
+					getCalled = true
+					return entity.Plant{}, nil
+				},
+			}
+			got, err := newPlantSvc(t, repo).UpdatePlant(context.Background(), "u-5", samplePlantInput)
+			wantStatus(t, err, tt.want)
+			if got != (entity.Plant{}) || getCalled {
+				t.Fatalf("expected zero plant and no get; got %+v getCalled=%v", got, getCalled)
+			}
+		})
+		t.Run("repo get after update "+tt.name, func(t *testing.T) {
+			repo := &fakePlantRepo{
+				updateFn:  func(context.Context, string, entity.Plant) errors.Response { return nil },
+				getUUIDFn: func(context.Context, string) (entity.Plant, errors.Response) { return entity.Plant{}, tt.err },
+			}
+			_, err := newPlantSvc(t, repo).UpdatePlant(context.Background(), "u-5", samplePlantInput)
+			wantStatus(t, err, tt.want)
+		})
+	}
+}
+
+func TestPlantServiceImpl_DeletePlant(t *testing.T) {
+	t.Run("success", func(t *testing.T) {
+		var gotUUID string
+		repo := &fakePlantRepo{deleteFn: func(_ context.Context, plantUUID string) errors.Response {
+			gotUUID = plantUUID
+			return nil
+		}}
+		wantStatus(t, newPlantSvc(t, repo).DeletePlant(context.Background(), "u-5"), 0)
+		if gotUUID != "u-5" {
+			t.Fatalf("repo received uuid %q", gotUUID)
+		}
+	})
+	for _, tt := range errCases {
+		t.Run(tt.name, func(t *testing.T) {
+			repo := &fakePlantRepo{deleteFn: func(context.Context, string) errors.Response { return tt.err }}
+			wantStatus(t, newPlantSvc(t, repo).DeletePlant(context.Background(), "u-5"), tt.want)
 		})
 	}
 }

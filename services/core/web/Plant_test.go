@@ -17,17 +17,18 @@ import (
 
 const (
 	testPlantBase = "/qms-core/api/v1/plants"
-	testPlantID   = "7"
+	testPlantID   = "3f2b8c1e-5d4a-4e7b-9a10-1c2d3e4f5a6b"
 )
 
 // fakePlantService is a hand-written fake of service.PlantService.
 type fakePlantService struct {
-	createFn func(ctx context.Context, p entity.Plant) (entity.Plant, errors.Response)
-	getFn    func(ctx context.Context, id int64) (entity.Plant, errors.Response)
-	listFn   func(ctx context.Context, f *filters.ListFilter) (int, []entity.Plant, errors.Response)
-	updateFn func(ctx context.Context, id int64, p entity.Plant) (entity.Plant, errors.Response)
-	deleteFn func(ctx context.Context, id int64) errors.Response
-	calls    int
+	createFn  func(ctx context.Context, p entity.Plant) (entity.Plant, errors.Response)
+	getFn     func(ctx context.Context, id string) (entity.Plant, errors.Response)
+	listFn    func(ctx context.Context, f *filters.ListFilter) (int, int, []entity.Plant, errors.Response)
+	updateFn  func(ctx context.Context, id string, p entity.Plant) (entity.Plant, errors.Response)
+	partialFn func(ctx context.Context, id string, p entity.Plant) errors.Response
+	deleteFn  func(ctx context.Context, id string) errors.Response
+	calls     int
 }
 
 func (f *fakePlantService) CreatePlant(ctx context.Context, p entity.Plant) (entity.Plant, errors.Response) {
@@ -35,22 +36,27 @@ func (f *fakePlantService) CreatePlant(ctx context.Context, p entity.Plant) (ent
 	return f.createFn(ctx, p)
 }
 
-func (f *fakePlantService) GetPlantByID(ctx context.Context, id int64) (entity.Plant, errors.Response) {
+func (f *fakePlantService) GetPlantByUUID(ctx context.Context, id string) (entity.Plant, errors.Response) {
 	f.calls++
 	return f.getFn(ctx, id)
 }
 
-func (f *fakePlantService) ListPlants(ctx context.Context, fl *filters.ListFilter) (int, []entity.Plant, errors.Response) {
+func (f *fakePlantService) ListPlants(ctx context.Context, fl *filters.ListFilter) (int, int, []entity.Plant, errors.Response) {
 	f.calls++
 	return f.listFn(ctx, fl)
 }
 
-func (f *fakePlantService) UpdatePlant(ctx context.Context, id int64, p entity.Plant) (entity.Plant, errors.Response) {
+func (f *fakePlantService) UpdatePlant(ctx context.Context, id string, p entity.Plant) (entity.Plant, errors.Response) {
 	f.calls++
 	return f.updateFn(ctx, id, p)
 }
 
-func (f *fakePlantService) DeletePlant(ctx context.Context, id int64) errors.Response {
+func (f *fakePlantService) PartialUpdatePlant(ctx context.Context, id string, p entity.Plant) errors.Response {
+	f.calls++
+	return f.partialFn(ctx, id, p)
+}
+
+func (f *fakePlantService) DeletePlant(ctx context.Context, id string) errors.Response {
 	f.calls++
 	return f.deleteFn(ctx, id)
 }
@@ -75,12 +81,13 @@ func samplePlant() entity.Plant {
 func okPlantService() *fakePlantService {
 	return &fakePlantService{
 		createFn: func(context.Context, entity.Plant) (entity.Plant, errors.Response) { return samplePlant(), nil },
-		getFn:    func(context.Context, int64) (entity.Plant, errors.Response) { return samplePlant(), nil },
-		listFn: func(context.Context, *filters.ListFilter) (int, []entity.Plant, errors.Response) {
-			return 1, []entity.Plant{samplePlant()}, nil
+		getFn:    func(context.Context, string) (entity.Plant, errors.Response) { return samplePlant(), nil },
+		listFn: func(context.Context, *filters.ListFilter) (int, int, []entity.Plant, errors.Response) {
+			return 1, 1, []entity.Plant{samplePlant()}, nil
 		},
-		updateFn: func(context.Context, int64, entity.Plant) (entity.Plant, errors.Response) { return samplePlant(), nil },
-		deleteFn: func(context.Context, int64) errors.Response { return nil },
+		updateFn:  func(context.Context, string, entity.Plant) (entity.Plant, errors.Response) { return samplePlant(), nil },
+		partialFn: func(context.Context, string, entity.Plant) errors.Response { return nil },
+		deleteFn:  func(context.Context, string) errors.Response { return nil },
 	}
 }
 
@@ -179,17 +186,8 @@ func TestPlantHandlers_Create(t *testing.T) {
 				if env["status"] != "SUCCESS" {
 					t.Fatalf("status field = %v", env["status"])
 				}
-				data, ok := env["data"].(map[string]any)
-				if !ok {
-					t.Fatalf("data missing: %s", rec.Body.String())
-				}
-				if data["id"] != float64(7) || data["plantName"] != "Pune Plant" || data["countryName"] != "India" {
-					t.Fatalf("unexpected data: %v", data)
-				}
-				for _, gone := range []string{"uuid", "plantCode", "description", "contactEmail", "address"} {
-					if _, present := data[gone]; present {
-						t.Fatalf("%q must not be in the response: %v", gone, data)
-					}
+				if env["data"] != nil {
+					t.Fatalf("create should not return data: %s", rec.Body.String())
 				}
 				return
 			}
@@ -248,7 +246,7 @@ func TestPlantHandlers_InvalidID(t *testing.T) {
 		{"update", http.MethodPut, body},
 		{"delete", http.MethodDelete, ""},
 	}
-	for _, id := range []string{"abc", "0", "-1", "1.5", "4294967296", "3f2b8c1e-5d4a-4e7b-9a10-1c2d3e4f5a6b"} {
+	for _, id := range []string{"abc", "0", "-1", "1.5", "4294967296", "7"} {
 		for _, tt := range tests {
 			t.Run(tt.name+" "+id, func(t *testing.T) {
 				svc := okPlantService()
@@ -290,16 +288,18 @@ func TestPlantHandlers_ServiceErrors(t *testing.T) {
 			f.createFn = func(context.Context, entity.Plant) (entity.Plant, errors.Response) { return entity.Plant{}, e }
 		}},
 		{"get", http.MethodGet, testPlantBase + "/" + testPlantID, "", func(f *fakePlantService, e errors.Response) {
-			f.getFn = func(context.Context, int64) (entity.Plant, errors.Response) { return entity.Plant{}, e }
+			f.getFn = func(context.Context, string) (entity.Plant, errors.Response) { return entity.Plant{}, e }
 		}},
 		{"list", http.MethodGet, testPlantBase + "/", "", func(f *fakePlantService, e errors.Response) {
-			f.listFn = func(context.Context, *filters.ListFilter) (int, []entity.Plant, errors.Response) { return 0, nil, e }
+			f.listFn = func(context.Context, *filters.ListFilter) (int, int, []entity.Plant, errors.Response) {
+				return 0, 0, nil, e
+			}
 		}},
 		{"update", http.MethodPut, testPlantBase + "/" + testPlantID, body, func(f *fakePlantService, e errors.Response) {
-			f.updateFn = func(context.Context, int64, entity.Plant) (entity.Plant, errors.Response) { return entity.Plant{}, e }
+			f.updateFn = func(context.Context, string, entity.Plant) (entity.Plant, errors.Response) { return entity.Plant{}, e }
 		}},
 		{"delete", http.MethodDelete, testPlantBase + "/" + testPlantID, "", func(f *fakePlantService, e errors.Response) {
-			f.deleteFn = func(context.Context, int64) errors.Response { return e }
+			f.deleteFn = func(context.Context, string) errors.Response { return e }
 		}},
 	}
 	for _, op := range ops {
@@ -333,22 +333,22 @@ func TestPlantHandlers_GetUpdateDeleteSuccess(t *testing.T) {
 		wantData bool
 	}{
 		{"get", http.MethodGet, "", true},
-		{"update", http.MethodPut, body, true},
+		{"update", http.MethodPut, body, false},
 		{"delete", http.MethodDelete, "", false},
 	}
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
-			var gotID int64
+			var gotID string
 			svc := okPlantService()
-			svc.getFn = func(_ context.Context, id int64) (entity.Plant, errors.Response) {
+			svc.getFn = func(_ context.Context, id string) (entity.Plant, errors.Response) {
 				gotID = id
 				return samplePlant(), nil
 			}
-			svc.updateFn = func(_ context.Context, id int64, _ entity.Plant) (entity.Plant, errors.Response) {
+			svc.updateFn = func(_ context.Context, id string, _ entity.Plant) (entity.Plant, errors.Response) {
 				gotID = id
 				return samplePlant(), nil
 			}
-			svc.deleteFn = func(_ context.Context, id int64) errors.Response {
+			svc.deleteFn = func(_ context.Context, id string) errors.Response {
 				gotID = id
 				return nil
 			}
@@ -356,8 +356,8 @@ func TestPlantHandlers_GetUpdateDeleteSuccess(t *testing.T) {
 			if rec.Code != http.StatusOK {
 				t.Fatalf("status = %d, want 200; body=%s", rec.Code, rec.Body.String())
 			}
-			if gotID != 7 {
-				t.Fatalf("service got id %d", gotID)
+			if gotID != testPlantID {
+				t.Fatalf("service got id %q", gotID)
 			}
 			env := decodeEnvelope(t, rec)
 			if env["status"] != "SUCCESS" {
@@ -377,9 +377,9 @@ func TestPlantHandlers_List(t *testing.T) {
 	t.Run("success with default page", func(t *testing.T) {
 		var got *filters.ListFilter
 		svc := okPlantService()
-		svc.listFn = func(_ context.Context, f *filters.ListFilter) (int, []entity.Plant, errors.Response) {
+		svc.listFn = func(_ context.Context, f *filters.ListFilter) (int, int, []entity.Plant, errors.Response) {
 			got = f
-			return 1, []entity.Plant{samplePlant()}, nil
+			return 1, 1, []entity.Plant{samplePlant()}, nil
 		}
 		rec := doPlantRequest(newPlantRouter(svc), http.MethodGet, testPlantBase+"/", "")
 		if rec.Code != http.StatusOK {
@@ -390,7 +390,7 @@ func TestPlantHandlers_List(t *testing.T) {
 		if !ok {
 			t.Fatalf("data missing: %s", rec.Body.String())
 		}
-		if data["totalRecords"].(float64) != 1 || data["noOfRecordsPerPage"].(float64) != 10 {
+		if data["totalRecords"].(float64) != 1 || data["totalFilteredRecords"].(float64) != 1 || data["noOfRecordsPerPage"].(float64) != 10 {
 			t.Fatalf("unexpected pagination: %v", data)
 		}
 		if items, _ := data["plants"].([]any); len(items) != 1 {
@@ -403,7 +403,9 @@ func TestPlantHandlers_List(t *testing.T) {
 
 	t.Run("empty list is an empty array", func(t *testing.T) {
 		svc := okPlantService()
-		svc.listFn = func(context.Context, *filters.ListFilter) (int, []entity.Plant, errors.Response) { return 0, nil, nil }
+		svc.listFn = func(context.Context, *filters.ListFilter) (int, int, []entity.Plant, errors.Response) {
+			return 0, 0, nil, nil
+		}
 		rec := doPlantRequest(newPlantRouter(svc), http.MethodGet, testPlantBase+"/", "")
 		if rec.Code != http.StatusOK {
 			t.Fatalf("status = %d", rec.Code)
@@ -417,9 +419,9 @@ func TestPlantHandlers_List(t *testing.T) {
 	t.Run("passes page search filters and sort", func(t *testing.T) {
 		var got *filters.ListFilter
 		svc := okPlantService()
-		svc.listFn = func(_ context.Context, f *filters.ListFilter) (int, []entity.Plant, errors.Response) {
+		svc.listFn = func(_ context.Context, f *filters.ListFilter) (int, int, []entity.Plant, errors.Response) {
 			got = f
-			return 0, nil, nil
+			return 0, 0, nil, nil
 		}
 		q := url.Values{}
 		q.Set("page", "3")

@@ -95,10 +95,20 @@ type ProductService interface {
 
 type DeviationRequestService interface {
 	CreateDeviationRequest(ctx context.Context, deviationRequest entity.DeviationRequest) (int, errors.Response)
+	CreateDeviationRequestWithAttachments(ctx context.Context, deviationRequest entity.DeviationRequest, files []entity.AttachmentInput) (int, errors.Response)
 	PartialUpdateDeviationRequest(ctx context.Context, deviationRequest entity.DeviationRequest) errors.Response
 	DeleteDeviationRequest(ctx context.Context, deviationRequestID int) errors.Response
 	GetDeviationRequestbyID(ctx context.Context, deviationRequestID int) (entity.DeviationRequest, errors.Response)
 	ListDeviationRequest(ctx context.Context, filter *filters.ListFilter) (int, []entity.DeviationRequest, errors.Response)
+}
+
+// FileStorage is the shared object-storage utility for file content. Services that handle files
+// depend on this interface; the key is a validated object key, never a client-supplied path.
+// DownloadFile returns a streaming body that the caller must close.
+type FileStorage interface {
+	UploadFile(ctx context.Context, bucket, key string, file entity.FileUpload) errors.Response
+	DownloadFile(ctx context.Context, bucket, key string) (entity.FileDownload, errors.Response)
+	DeleteFile(ctx context.Context, bucket, key string) errors.Response
 }
 
 //-----==-----==DO NOT ADD CODE BELOW THIS LINE------

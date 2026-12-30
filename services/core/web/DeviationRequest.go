@@ -12,26 +12,56 @@ import (
 	"github.com/scalent.io/qms-backend/pkg/log"
 	httpUtils "github.com/scalent.io/qms-backend/pkg/utils"
 	"github.com/scalent.io/qms-backend/pkg/validation"
+	"mime"
 	"net/http"
 	"strconv"
 	"strings"
 )
 
+// bodyOverheadBytes is the allowance for the JSON "data" part and multipart framing.
+const bodyOverheadBytes = 1 << 20
+
+// maxDeviationRequestBodyBytes derives the multipart body limit from the configured
+// attachment limits: MaxAttachments * MaxFileSizeBytes + 1 MiB.
+func (h CoreHandlerRegistry) maxDeviationRequestBodyBytes() int64 {
+	l := h.Options.DeviationAttachmentLimits
+	return int64(l.MaxAttachments)*l.MaxFileSizeBytes + bodyOverheadBytes
+}
+
 func (h CoreHandlerRegistry) CreateDeviationRequestHandler(c *gin.Context) {
 	reqID, _ := context.GetRequestIDFromContext(c.Request.Context())
 	log.Info("core>web>deviationRequest: create deviation request started", reqID)
 
-	deviationRequestRequest := &coreAPIModel.DeviationRequest{}
-	validationErrors, err := validation.DecodeAndValidate(c.Request.Body, deviationRequestRequest, c)
-	if err != nil {
-		log.Error(err.Error(), reqID)
-		httpUtils.ValidationErrorResponse(c, validationErrors, nil)
+	mediaType, _, _ := mime.ParseMediaType(c.GetHeader("Content-Type"))
+
+	var deviationRequestID int
+	var errResp errors.Response
+	switch mediaType {
+	case "multipart/form-data":
+		c.Request.Body = http.MaxBytesReader(c.Writer, c.Request.Body, h.maxDeviationRequestBodyBytes())
+		req, files, parseErr := parseDeviationMultipart(c)
+		if parseErr != nil {
+			log.Error(parseErr.Error(), reqID)
+			httpUtils.ErrorResponse(c, parseErr, nil)
+			return
+		}
+		deviationRequestEntity := converter.DeviationRequestAPIToDeviationRequestEntity(req)
+		deviationRequestID, errResp = h.Options.DeviationRequestService.CreateDeviationRequestWithAttachments(c.Request.Context(), deviationRequestEntity, files)
+	case "application/json", "": // empty keeps clients that never sent a Content-Type working
+		deviationRequestRequest := &coreAPIModel.DeviationRequest{}
+		validationErrors, err := validation.DecodeAndValidate(c.Request.Body, deviationRequestRequest, c)
+		if err != nil {
+			log.Error(err.Error(), reqID)
+			httpUtils.ValidationErrorResponse(c, validationErrors, nil)
+			return
+		}
+		deviationRequestEntity := converter.DeviationRequestAPIToDeviationRequestEntity(deviationRequestRequest)
+		deviationRequestID, errResp = h.Options.DeviationRequestService.CreateDeviationRequest(c.Request.Context(), deviationRequestEntity)
+	default:
+		log.Error("unsupported content type for create deviation request", reqID)
+		httpUtils.ErrorResponse(c, errors.NewResponseError(http.StatusUnsupportedMediaType, "content type must be application/json or multipart/form-data"), nil)
 		return
 	}
-
-	deviationRequestEntity := converter.DeviationRequestAPIToDeviationRequestEntity(deviationRequestRequest)
-
-	deviationRequestID, errResp := h.Options.DeviationRequestService.CreateDeviationRequest(c.Request.Context(), deviationRequestEntity)
 	if errResp != nil {
 		log.Error(errResp.Error(), reqID)
 		httpUtils.ErrorResponse(c, errResp, nil)
@@ -130,7 +160,7 @@ func (h CoreHandlerRegistry) GetDeviationRequestbyIDHandler(c *gin.Context) {
 		return
 	}
 
-	deviationRequestResponse := converter.DeviationRequestEntityToDeviationRequestAPIModelResponse(deviationRequest)
+	deviationRequestResponse := converter.DeviationRequestEntityToDeviationRequestAPIModelResponseWithAttachments(deviationRequest)
 
 	log.Info("core>web>deviationRequest: deviation request fetched successfully for deviation request id "+strconv.Itoa(deviationRequestID), reqID)
 	httpUtils.DataResponse(c, http.StatusOK, "deviation request fetched successfully", deviationRequestResponse)
