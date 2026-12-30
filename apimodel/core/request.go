@@ -139,15 +139,15 @@ type UpdateProductRequest struct {
 
 type PpapLevelDocument struct {
 	DocumentName string `json:"documentName" binding:"required,max=150"`
-	Level        string `json:"level" binding:"required"`
-	IsMandatory  string `json:"isMandatory" binding:"required"`
+	Level        string `json:"level" binding:"required,oneof=Level_1 Level_2 Level_3 Level_4 Level_5"`
+	IsMandatory  *bool  `json:"isMandatory"`
 	Status       string `json:"status" binding:"required,oneof=ACTIVE INACTIVE"`
 }
 
 type UpdatePpapLevelDocumentRequest struct {
 	DocumentName string `json:"documentName" binding:"omitempty,max=150"`
-	Level        string `json:"level" binding:"omitempty"`
-	IsMandatory  string `json:"isMandatory" binding:"omitempty"`
+	Level        string `json:"level" binding:"omitempty,oneof=Level_1 Level_2 Level_3 Level_4 Level_5"`
+	IsMandatory  *bool  `json:"isMandatory"`
 	Status       string `json:"status" binding:"omitempty,oneof=ACTIVE INACTIVE"`
 }
 

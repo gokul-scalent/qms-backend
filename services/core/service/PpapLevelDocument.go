@@ -30,14 +30,6 @@ func (s *PpapLevelDocumentServiceImpl) CreatePpapLevelDocument(ctx context.Conte
 	reqID, _ := qmsContext.GetRequestIDFromContext(ctx)
 	log.Info("core>service>ppapLevelDocument: create ppap level document started", reqID)
 
-	ppapLevelDocumentUUID, err := s.commonFunctions.GenerateUUID(ctx, "ppap_level_documents")
-	if err != nil {
-		log.Error(err.Error(), reqID)
-		return 0, errors.ResponseInternalServerError("Unable to add PPAP level document. Please try again later.")
-	}
-
-	ppapLevelDocument.UUID = ppapLevelDocumentUUID
-
 	ppapLevelDocumentID, errResp := s.ppapLevelDocumentRepo.CreatePpapLevelDocument(ctx, ppapLevelDocument)
 	if errResp != nil {
 		log.Error(errResp.Error(), reqID)

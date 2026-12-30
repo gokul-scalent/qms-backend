@@ -10,7 +10,7 @@ type PpapLevelDocument struct {
 	UUID         sql.NullString `db:"uuid"`
 	DocumentName string         `db:"document_name"`
 	Level        string         `db:"level"`
-	IsMandatory  string         `db:"is_mandatory"`
+	IsMandatory  bool           `db:"is_mandatory"`
 	Status       string         `db:"status"`
 	CreatedAt    time.Time      `db:"created_at"`
 	UpdatedAt    sql.NullTime   `db:"updated_at"`
@@ -22,7 +22,7 @@ var PpapLevelDocumentModelMap = map[string]FieldStruct{
 	"UUID":         {MySQLDatatype: "char", FieldName: "uuid"},
 	"DocumentName": {MySQLDatatype: "varchar", FieldName: "document_name"},
 	"Level":        {MySQLDatatype: "enum", FieldName: "level"},
-	"IsMandatory":  {MySQLDatatype: "enum", FieldName: "is_mandatory"},
+	"IsMandatory":  {MySQLDatatype: "tinyint", FieldName: "is_mandatory"},
 	"Status":       {MySQLDatatype: "enum", FieldName: "status"},
 	"CreatedAt":    {MySQLDatatype: "datetime", FieldName: "created_at"},
 	"UpdatedAt":    {MySQLDatatype: "datetime", FieldName: "updated_at"},

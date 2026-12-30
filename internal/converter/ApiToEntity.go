@@ -244,21 +244,34 @@ func UpdateProductAPIRequestToProductEntity(request *coreAPIModel.UpdateProductR
 }
 
 func PpapLevelDocumentAPIToPpapLevelDocumentEntity(request *coreAPIModel.PpapLevelDocument) entity.PpapLevelDocument {
+
+	isMandatory := true
+
+	if request.IsMandatory != nil {
+		isMandatory = *request.IsMandatory
+	}
+
 	return entity.PpapLevelDocument{
 		DocumentName: request.DocumentName,
 		Level:        request.Level,
-		IsMandatory:  request.IsMandatory,
+		IsMandatory:  isMandatory,
 		Status:       request.Status,
 	}
 }
 
 func UpdatePpapLevelDocumentAPIRequestToPpapLevelDocumentEntity(request *coreAPIModel.UpdatePpapLevelDocumentRequest) entity.PpapLevelDocument {
-	return entity.PpapLevelDocument{
+	ppapLevelDocument := entity.PpapLevelDocument{
 		DocumentName: request.DocumentName,
 		Level:        request.Level,
-		IsMandatory:  request.IsMandatory,
 		Status:       request.Status,
 	}
+
+	if request.IsMandatory != nil {
+		ppapLevelDocument.IsMandatory = *request.IsMandatory
+		ppapLevelDocument.IsMandatorySet = true
+	}
+
+	return ppapLevelDocument
 }
 
 //-----==-----==DO NOT ADD CODE BELOW THIS LINE------

@@ -33,17 +33,15 @@ func (r *PpapLevelDocumentRepoImpl) CreatePpapLevelDocument(ctx context.Context,
 	reqID, _ := qmsContext.GetRequestIDFromContext(ctx)
 	log.Info("core>repo>ppapLevelDocument: CreatePpapLevelDocument started", reqID)
 
-	query := "INSERT INTO ppap_level_documents (uuid, document_name, level, is_mandatory, status) VALUES(?, ?, ?, ?, ?)"
+	query := ` INSERT INTO ppap_level_documents (document_name, level, is_mandatory, status) VALUES (?, ?, ?, ?) `
 
-	result, err := r.readDB.ExecContext(ctx, query, ppapLevelDocument.UUID, ppapLevelDocument.DocumentName, ppapLevelDocument.Level, ppapLevelDocument.IsMandatory, ppapLevelDocument.Status)
+	result, err := r.readDB.ExecContext(ctx, query, ppapLevelDocument.DocumentName, ppapLevelDocument.Level, ppapLevelDocument.IsMandatory, ppapLevelDocument.Status)
 	if err != nil {
 		log.Error(err.Error(), reqID)
 
 		if mysqlErr, ok := err.(*mysql.MySQLError); ok {
 			if mysqlErr.Number == 1062 {
-				return 0, errors.ResponseBadRequestError(
-					"PPAP level document with this name already exists",
-				)
+				return 0, errors.ResponseBadRequestError("A PPAP level document with this name and level already exists")
 			}
 		}
 
@@ -72,14 +70,14 @@ func (r *PpapLevelDocumentRepoImpl) PartialUpdatePpapLevelDocument(ctx context.C
 		args = append(args, ppapLevelDocument.DocumentName)
 	}
 
-	if ppapLevelDocument.IsMandatory != "" {
-		columns = append(columns, "is_mandatory=?")
-		args = append(args, ppapLevelDocument.IsMandatory)
-	}
-
 	if ppapLevelDocument.Level != "" {
 		columns = append(columns, "level=?")
 		args = append(args, ppapLevelDocument.Level)
+	}
+
+	if ppapLevelDocument.IsMandatorySet {
+		columns = append(columns, "is_mandatory=?")
+		args = append(args, ppapLevelDocument.IsMandatory)
 	}
 
 	if ppapLevelDocument.Status != "" {
@@ -87,26 +85,46 @@ func (r *PpapLevelDocumentRepoImpl) PartialUpdatePpapLevelDocument(ctx context.C
 		args = append(args, ppapLevelDocument.Status)
 	}
 
+	if len(columns) == 0 {
+		return errors.ResponseBadRequestError("No fields provided for update")
+	}
+
 	args = append(args, ppapLevelDocument.UUID)
 
-	columnStr := strings.Join(columns, ", ")
+	query := "UPDATE ppap_level_documents SET " + strings.Join(columns, ", ") + " WHERE uuid=? AND deleted_at IS NULL"
 
-	if columnStr != "" {
-		query := "UPDATE ppap_level_documents SET " + columnStr + " WHERE uuid=? AND deleted_at IS NULL"
+	result, err := r.readDB.ExecContext(ctx, query, args...)
+	if err != nil {
+		log.Error(err.Error(), reqID)
 
-		_, err := r.readDB.ExecContext(ctx, query, args...)
+		if mysqlErr, ok := err.(*mysql.MySQLError); ok {
+			if mysqlErr.Number == 1062 {
+				return errors.ResponseBadRequestError("A PPAP level document with this name and level already exists")
+			}
+		}
+
+		return errors.ResponseInternalServerError(errors.INTERNAL_SERVER_ERROR)
+	}
+
+	rowsAffected, err := result.RowsAffected()
+	if err != nil {
+		log.Error(err.Error(), reqID)
+		return errors.ResponseInternalServerError(errors.INTERNAL_SERVER_ERROR)
+	}
+
+	if rowsAffected == 0 {
+		var exists bool
+
+		checkQuery := ` SELECT EXISTS( SELECT 1 FROM ppap_level_documents WHERE uuid=? AND deleted_at IS NULL ) `
+
+		err := r.readDB.GetContext(ctx, &exists, checkQuery, ppapLevelDocument.UUID)
 		if err != nil {
 			log.Error(err.Error(), reqID)
-
-			if mysqlErr, ok := err.(*mysql.MySQLError); ok {
-				if mysqlErr.Number == 1062 {
-					return errors.ResponseBadRequestError(
-						"PPAP level document with this name already exists",
-					)
-				}
-			}
-
 			return errors.ResponseInternalServerError(errors.INTERNAL_SERVER_ERROR)
+		}
+
+		if !exists {
+			return errors.ResponseNotFoundError(errors.NOT_FOUND_ERROR)
 		}
 	}
 
@@ -118,9 +136,13 @@ func (r *PpapLevelDocumentRepoImpl) UpdatePpapLevelDocument(ctx context.Context,
 	reqID, _ := qmsContext.GetRequestIDFromContext(ctx)
 	log.Info("core>repo>ppapLevelDocument: UpdatePpapLevelDocument started for uuid "+ppapLevelDocument.UUID, reqID)
 
-	query := "UPDATE ppap_level_documents SET document_name=?, level=?, is_mandatory=?, status=? WHERE uuid=? AND deleted_at IS NULL"
+	query := `
+		UPDATE ppap_level_documents
+		SET document_name=?, level=?, is_mandatory=?, status=?
+		WHERE uuid=? AND deleted_at IS NULL
+	`
 
-	_, err := r.readDB.ExecContext(
+	result, err := r.readDB.ExecContext(
 		ctx,
 		query,
 		ppapLevelDocument.DocumentName,
@@ -129,18 +151,45 @@ func (r *PpapLevelDocumentRepoImpl) UpdatePpapLevelDocument(ctx context.Context,
 		ppapLevelDocument.Status,
 		ppapLevelDocument.UUID,
 	)
+
 	if err != nil {
 		log.Error(err.Error(), reqID)
 
 		if mysqlErr, ok := err.(*mysql.MySQLError); ok {
 			if mysqlErr.Number == 1062 {
-				return errors.ResponseBadRequestError(
-					"PPAP level document with this name already exists",
-				)
+				return errors.ResponseBadRequestError("A PPAP level document with this name and level already exists")
 			}
 		}
 
 		return errors.ResponseInternalServerError(errors.INTERNAL_SERVER_ERROR)
+	}
+
+	rowsAffected, err := result.RowsAffected()
+	if err != nil {
+		log.Error(err.Error(), reqID)
+		return errors.ResponseInternalServerError(errors.INTERNAL_SERVER_ERROR)
+	}
+
+	if rowsAffected == 0 {
+		var exists bool
+
+		checkQuery := `
+			SELECT EXISTS(
+				SELECT 1
+				FROM ppap_level_documents
+				WHERE uuid=? AND deleted_at IS NULL
+			)
+		`
+
+		err := r.readDB.GetContext(ctx, &exists, checkQuery, ppapLevelDocument.UUID)
+		if err != nil {
+			log.Error(err.Error(), reqID)
+			return errors.ResponseInternalServerError(errors.INTERNAL_SERVER_ERROR)
+		}
+
+		if !exists {
+			return errors.ResponseNotFoundError(errors.NOT_FOUND_ERROR)
+		}
 	}
 
 	log.Info("core>repo>ppapLevelDocument: UpdatePpapLevelDocument completed for uuid "+ppapLevelDocument.UUID, reqID)

@@ -167,7 +167,7 @@ type PpapLevelDocumentResponse struct {
 	UUID         string `json:"uUID"`
 	DocumentName string `json:"documentName"`
 	Level        string `json:"level"`
-	IsMandatory  string `json:"isMandatory"`
+	IsMandatory  bool   `json:"isMandatory"`
 	Status       string `json:"status"`
 }
 
