@@ -167,4 +167,38 @@ func DeviationRequestEntityToDeviationRequestAPIModelResponse(e entity.Deviation
 	return list
 }
 
+func DeviationAttachmentEntityToDeviationAttachmentAPIModelResponse(e entity.DeviationAttachment) coreAPIModel.DeviationAttachmentResponse {
+	list := coreAPIModel.DeviationAttachmentResponse{
+
+		ID:                    e.ID,
+		UUID:                  e.UUID,
+		DeviationRequestID:    e.DeviationRequest.ID,
+		DeviationActionPlanID: e.DeviationActionPlan.ID,
+		AttachmentType:        e.AttachmentType,
+		FilePath:              e.FilePath,
+		CreatedBy:             e.CreatedBy,
+		UpdatedBy:             e.UpdatedBy,
+	}
+	return list
+}
+
+func DeviationActionPlanEntityToDeviationActionPlanAPIModelResponse(e entity.DeviationActionPlan) coreAPIModel.DeviationActionPlanResponse {
+	list := coreAPIModel.DeviationActionPlanResponse{
+
+		ID:                 e.ID,
+		UUID:               e.UUID,
+		DeviationRequestID: e.DeviationRequest.ID,
+		PlanType:           e.PlanType,
+		RootCause:          e.RootCause,
+		ActionPlan:         e.ActionPlan,
+		TargetDate:         e.TargetDate,
+		ImplementationDate: e.ImplementationDate,
+		Remark:             e.Remark,
+		Status:             e.Status,
+		ResponsibleUser:    e.ResponsibleUser,
+		CreatedBy:          e.CreatedBy,
+	}
+	return list
+}
+
 //-----==-----==DO NOT ADD CODE BELOW THIS LINE------

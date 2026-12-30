@@ -191,4 +191,44 @@ func DeviationRequestModelToDeviationRequestEntity(m model.DeviationRequest) ent
 	return e
 }
 
+func DeviationAttachmentModelToDeviationAttachmentEntity(m model.DeviationAttachment) entity.DeviationAttachment {
+	e := entity.DeviationAttachment{
+
+		ID:                  m.ID,
+		UUID:                m.UUID.String,
+		DeviationRequest:    entity.DeviationRequest{ID: m.DeviationRequestID},
+		DeviationActionPlan: entity.DeviationActionPlan{ID: int(m.DeviationActionPlanID.Int64)},
+		AttachmentType:      m.AttachmentType,
+		FilePath:            m.FilePath.String,
+		CreatedBy:           int(m.CreatedBy.Int64),
+		UpdatedBy:           int(m.UpdatedBy.Int64),
+		CreatedAt:           m.CreatedAt,
+		UpdatedAt:           m.UpdatedAt.Time,
+		DeletedAt:           m.DeletedAt.Time,
+	}
+	return e
+}
+
+func DeviationActionPlanModelToDeviationActionPlanEntity(m model.DeviationActionPlan) entity.DeviationActionPlan {
+	e := entity.DeviationActionPlan{
+
+		ID:                 m.ID,
+		UUID:               m.UUID.String,
+		DeviationRequest:   entity.DeviationRequest{ID: m.DeviationRequestID},
+		PlanType:           m.PlanType,
+		RootCause:          m.RootCause.String,
+		ActionPlan:         m.ActionPlan.String,
+		TargetDate:         m.TargetDate.Time,
+		ImplementationDate: m.ImplementationDate.Time,
+		Remark:             m.Remark.String,
+		Status:             m.Status,
+		ResponsibleUser:    m.ResponsibleUser,
+		CreatedBy:          m.CreatedBy,
+		CreatedAt:          m.CreatedAt,
+		UpdatedAt:          m.UpdatedAt.Time,
+		DeletedAt:          m.DeletedAt.String,
+	}
+	return e
+}
+
 //-----==-----==DO NOT ADD CODE BELOW THIS LINE------

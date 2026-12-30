@@ -184,4 +184,52 @@ type UpdateDeviationRequestRequest struct {
 	Status               string    `json:"status" binding:"omitempty,oneof=DRAFT SUBMITTED"`
 }
 
+type DeviationAttachment struct {
+	UUID                  string `json:"uUID" binding:"required"`
+	DeviationRequestID    int    `json:"deviationRequestID" binding:"required"`
+	DeviationActionPlanID int    `json:"deviationActionPlanID" binding:"omitempty"`
+	AttachmentType        string `json:"attachmentType" binding:"required"`
+	FilePath              string `json:"filePath" binding:"required"`
+	CreatedBy             int    `json:"createdBy" binding:"omitempty"`
+	UpdatedBy             int    `json:"updatedBy" binding:"omitempty"`
+}
+
+type UpdateDeviationAttachmentRequest struct {
+	UUID                  string `json:"uUID" binding:"omitempty"`
+	DeviationRequestID    int    `json:"deviationRequestID" binding:"omitempty"`
+	DeviationActionPlanID int    `json:"deviationActionPlanID" binding:"omitempty"`
+	AttachmentType        string `json:"attachmentType" binding:"omitempty"`
+	FilePath              string `json:"filePath" binding:"omitempty"`
+	CreatedBy             int    `json:"createdBy" binding:"omitempty"`
+	UpdatedBy             int    `json:"updatedBy" binding:"omitempty"`
+}
+
+type DeviationActionPlan struct {
+	UUID               string    `json:"uUID" binding:"required"`
+	DeviationRequestID int       `json:"deviationRequestID" binding:"required"`
+	PlanType           string    `json:"planType" binding:"required"`
+	RootCause          string    `json:"rootCause" binding:"omitempty"`
+	ActionPlan         string    `json:"actionPlan" binding:"omitempty"`
+	TargetDate         time.Time `json:"targetDate" binding:"omitempty"`
+	ImplementationDate time.Time `json:"implementationDate" binding:"omitempty"`
+	Remark             string    `json:"remark" binding:"omitempty"`
+	Status             string    `json:"status" binding:"required"`
+	ResponsibleUser    int       `json:"responsibleUser" binding:"required"`
+	CreatedBy          int       `json:"createdBy" binding:"required"`
+}
+
+type UpdateDeviationActionPlanRequest struct {
+	UUID               string    `json:"uUID" binding:"omitempty"`
+	DeviationRequestID int       `json:"deviationRequestID" binding:"omitempty"`
+	PlanType           string    `json:"planType" binding:"omitempty"`
+	RootCause          string    `json:"rootCause" binding:"omitempty"`
+	ActionPlan         string    `json:"actionPlan" binding:"omitempty"`
+	TargetDate         time.Time `json:"targetDate" binding:"omitempty"`
+	ImplementationDate time.Time `json:"implementationDate" binding:"omitempty"`
+	Remark             string    `json:"remark" binding:"omitempty"`
+	Status             string    `json:"status" binding:"omitempty"`
+	ResponsibleUser    int       `json:"responsibleUser" binding:"omitempty"`
+	CreatedBy          int       `json:"createdBy" binding:"omitempty"`
+}
+
 //-----==-----==DO NOT ADD CODE BELOW THIS LINE------

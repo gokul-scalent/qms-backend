@@ -125,15 +125,10 @@ func (h CoreHandlerRegistry) registerRoutes() (*gin.Engine, error) {
 	productRouter.GET("/list", h.ListProductHandler)
 
 	deviationRequestRouter := coreRouter.Group("/deviation-request")
-
 	deviationRequestRouter.POST("/", h.CreateDeviationRequestHandler)
-
 	deviationRequestRouter.PATCH("/:id", h.PartialUpdateDeviationRequestHandler)
-
 	deviationRequestRouter.DELETE("/:id", h.DeleteDeviationRequestHandler)
-
 	deviationRequestRouter.GET("/:id", h.GetDeviationRequestbyIDHandler)
-
 	deviationRequestRouter.GET("/", h.ListDeviationRequestHandler)
 
 	//-----==-----==DO NOT ADD CODE BELOW THIS LINE------

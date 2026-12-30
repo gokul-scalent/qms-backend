@@ -299,4 +299,70 @@ func UpdateDeviationRequestAPIRequestToDeviationRequestEntity(request *coreAPIMo
 	return e
 }
 
+func DeviationAttachmentAPIToDeviationAttachmentEntity(request *coreAPIModel.DeviationAttachment) entity.DeviationAttachment {
+	e := entity.DeviationAttachment{
+
+		UUID:                request.UUID,
+		DeviationRequest:    entity.DeviationRequest{ID: request.DeviationRequestID},
+		DeviationActionPlan: entity.DeviationActionPlan{ID: request.DeviationActionPlanID},
+		AttachmentType:      request.AttachmentType,
+		FilePath:            request.FilePath,
+		CreatedBy:           request.CreatedBy,
+		UpdatedBy:           request.UpdatedBy,
+	}
+
+	return e
+}
+func UpdateDeviationAttachmentAPIRequestToDeviationAttachmentEntity(request *coreAPIModel.UpdateDeviationAttachmentRequest) entity.DeviationAttachment {
+	e := entity.DeviationAttachment{
+
+		UUID:                request.UUID,
+		DeviationRequest:    entity.DeviationRequest{ID: request.DeviationRequestID},
+		DeviationActionPlan: entity.DeviationActionPlan{ID: request.DeviationActionPlanID},
+		AttachmentType:      request.AttachmentType,
+		FilePath:            request.FilePath,
+		CreatedBy:           request.CreatedBy,
+		UpdatedBy:           request.UpdatedBy,
+	}
+
+	return e
+}
+
+func DeviationActionPlanAPIToDeviationActionPlanEntity(request *coreAPIModel.DeviationActionPlan) entity.DeviationActionPlan {
+	e := entity.DeviationActionPlan{
+
+		UUID:               request.UUID,
+		DeviationRequest:   entity.DeviationRequest{ID: request.DeviationRequestID},
+		PlanType:           request.PlanType,
+		RootCause:          request.RootCause,
+		ActionPlan:         request.ActionPlan,
+		TargetDate:         request.TargetDate,
+		ImplementationDate: request.ImplementationDate,
+		Remark:             request.Remark,
+		Status:             request.Status,
+		ResponsibleUser:    request.ResponsibleUser,
+		CreatedBy:          request.CreatedBy,
+	}
+
+	return e
+}
+func UpdateDeviationActionPlanAPIRequestToDeviationActionPlanEntity(request *coreAPIModel.UpdateDeviationActionPlanRequest) entity.DeviationActionPlan {
+	e := entity.DeviationActionPlan{
+
+		UUID:               request.UUID,
+		DeviationRequest:   entity.DeviationRequest{ID: request.DeviationRequestID},
+		PlanType:           request.PlanType,
+		RootCause:          request.RootCause,
+		ActionPlan:         request.ActionPlan,
+		TargetDate:         request.TargetDate,
+		ImplementationDate: request.ImplementationDate,
+		Remark:             request.Remark,
+		Status:             request.Status,
+		ResponsibleUser:    request.ResponsibleUser,
+		CreatedBy:          request.CreatedBy,
+	}
+
+	return e
+}
+
 //-----==-----==DO NOT ADD CODE BELOW THIS LINE------

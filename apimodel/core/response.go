@@ -201,4 +201,42 @@ type DeviationRequestListResponse struct {
 	DeviationRequest   []DeviationRequestResponse
 }
 
+type DeviationAttachmentResponse struct {
+	ID                    int    `json:"ID"`
+	UUID                  string `json:"uUID"`
+	DeviationRequestID    int    `json:"deviationRequestID"`
+	DeviationActionPlanID int    `json:"deviationActionPlanID"`
+	AttachmentType        string `json:"attachmentType"`
+	FilePath              string `json:"filePath"`
+	CreatedBy             int    `json:"createdBy"`
+	UpdatedBy             int    `json:"updatedBy"`
+}
+
+type DeviationAttachmentListResponse struct {
+	TotalRecords        int `json:"totalRecords"`
+	NoOfRecordsPerPage  int `json:"noOfRecordsPerPage"`
+	DeviationAttachment []DeviationAttachmentResponse
+}
+
+type DeviationActionPlanResponse struct {
+	ID                 int       `json:"ID"`
+	UUID               string    `json:"uUID"`
+	DeviationRequestID int       `json:"deviationRequestID"`
+	PlanType           string    `json:"planType"`
+	RootCause          string    `json:"rootCause"`
+	ActionPlan         string    `json:"actionPlan"`
+	TargetDate         time.Time `json:"targetDate"`
+	ImplementationDate time.Time `json:"implementationDate"`
+	Remark             string    `json:"remark"`
+	Status             string    `json:"status"`
+	ResponsibleUser    int       `json:"responsibleUser"`
+	CreatedBy          int       `json:"createdBy"`
+}
+
+type DeviationActionPlanListResponse struct {
+	TotalRecords        int `json:"totalRecords"`
+	NoOfRecordsPerPage  int `json:"noOfRecordsPerPage"`
+	DeviationActionPlan []DeviationActionPlanResponse
+}
+
 //-----==-----==DO NOT ADD CODE BELOW THIS LINE------

@@ -102,6 +102,12 @@ var CoreModuleSet = wire.NewSet(
 	service.NewDeviationRequestServiceImpl,
 	wire.Bind(new(service.DeviationRequestService), new(*service.DeviationRequestServiceImpl)),
 
+	repo.NewDeviationAttachmentRepoImpl,
+	wire.Bind(new(service.DeviationAttachmentRepo), new(*repo.DeviationAttachmentRepoImpl)),
+
+	repo.NewDeviationActionPlanRepoImpl,
+	wire.Bind(new(service.DeviationActionPlanRepo), new(*repo.DeviationActionPlanRepoImpl)),
+
 // -----==-----==DO NOT ADD CODE BELOW THIS LINE------
 )
 

@@ -112,16 +112,25 @@ type CommonFunctionRepo interface {
 
 type DeviationRequestRepo interface {
 	CreateDeviationRequest(ctx context.Context, deviationRequest entity.DeviationRequest) (int, errors.Response)
-
 	PartialUpdateDeviationRequest(ctx context.Context, deviationRequest entity.DeviationRequest) errors.Response
-
 	DeleteDeviationRequest(ctx context.Context, deviationRequestID int) errors.Response
-
 	GetDeviationRequestbyID(ctx context.Context, deviationRequestID int) (entity.DeviationRequest, errors.Response)
-
 	ListDeviationRequest(ctx context.Context, filter *filters.ListFilter) (int, []entity.DeviationRequest, errors.Response)
-
 	GetDeviationRequestDetails(ctx context.Context, selectColumns []string, table string, whereColumn []string, args []interface{}) (*entity.DeviationRequest, errors.Response)
+}
+
+type DeviationAttachmentRepo interface {
+	CreateDeviationAttachment(ctx context.Context, deviationAttachment entity.DeviationAttachment) (int, errors.Response)
+	GetDeviationAttachmentDetails(ctx context.Context, selectColumns []string, table string, whereColumn []string, args []interface{}) (*entity.DeviationAttachment, errors.Response)
+}
+
+type DeviationActionPlanRepo interface {
+	CreateDeviationActionPlan(ctx context.Context, deviationActionPlan entity.DeviationActionPlan) (int, errors.Response)
+	PartialUpdateDeviationActionPlan(ctx context.Context, deviationActionPlan entity.DeviationActionPlan) errors.Response
+	DeleteDeviationActionPlan(ctx context.Context, deviationActionPlanID int) errors.Response
+	GetDeviationActionPlanbyID(ctx context.Context, deviationActionPlanID int) (entity.DeviationActionPlan, errors.Response)
+	ListDeviationActionPlan(ctx context.Context, filter *filters.ListFilter) (int, []entity.DeviationActionPlan, errors.Response)
+	GetDeviationActionPlanDetails(ctx context.Context, selectColumns []string, table string, whereColumn []string, args []interface{}) (*entity.DeviationActionPlan, errors.Response)
 }
 
 //-----==-----==DO NOT ADD CODE BELOW THIS LINE------
