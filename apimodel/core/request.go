@@ -139,7 +139,7 @@ type UpdateProductRequest struct {
 
 type GaugeMaster struct {
 	//UUID string `json:"uUID" binding:"required"`
-	GaugeID                    string                 `json:"gaugeID" binding:"required"`
+	GaugeID                    string                 `json:"gaugeID" binding:"omitempty"`
 	GuageDesc                  string                 `json:"guageDesc" binding:"required"`
 	PlantID                    int                    `json:"plantID" binding:"required"`
 	BuID                       int                    `json:"buID" binding:"required"`
@@ -164,54 +164,48 @@ type GaugeMaster struct {
 	NewlyPurchased             string                 `json:"newlyPurchased" binding:"required"`
 	PurchaseRemark             string                 `json:"purchaseRemark" binding:"omitempty"`
 	GaugeMaintenancePlan       []GaugeMaintenancePlan `json:"gaugeMaintenancePlan" binding:"omitempty"`
-	// CreatedBy int `json:"createdBy" binding:"required"`
-	// UpdatedBy int `json:"updatedBy" binding:"required"`
 }
 
 type UpdateGaugeMasterRequest struct {
-	UUID                       string    `json:"uUID" binding:"omitempty"`
-	GaugeID                    string    `json:"gaugeID" binding:"omitempty"`
-	GuageDesc                  string    `json:"guageDesc" binding:"omitempty"`
-	PlantID                    int       `json:"plantID" binding:"omitempty"`
-	BuID                       int       `json:"buID" binding:"omitempty"`
-	GaugeType                  string    `json:"gaugeType" binding:"omitempty"`
-	GoNogo                     string    `json:"goNogo" binding:"omitempty"`
-	GaugeLocation              string    `json:"gaugeLocation" binding:"omitempty"`
-	Make                       string    `json:"make" binding:"omitempty"`
-	Model                      string    `json:"model" binding:"omitempty"`
-	SrNo                       string    `json:"srNo" binding:"omitempty"`
-	Sandards                   string    `json:"sandards" binding:"omitempty"`
-	Range                      string    `json:"range" binding:"omitempty"`
-	LC                         string    `json:"lC" binding:"omitempty"`
-	DeptID                     int       `json:"deptID" binding:"omitempty"`
-	PaymentConditions          string    `json:"paymentConditions" binding:"omitempty"`
-	RegistrationDate           time.Time `json:"registrationDate" binding:"omitempty"`
-	GaugeStatus                string    `json:"gaugeStatus" binding:"omitempty"`
-	Remark                     string    `json:"remark" binding:"omitempty"`
-	CalibrationFrequencyMonths int       `json:"calibrationFrequencyMonths" binding:"omitempty"`
-	LastCalibrationDate        time.Time `json:"lastCalibrationDate" binding:"omitempty"`
-	NextCalibrationDate        time.Time `json:"nextCalibrationDate" binding:"omitempty"`
-	MaintenanceRequired        string    `json:"maintenanceRequired" binding:"omitempty"`
-	NewlyPurchased             string    `json:"newlyPurchased" binding:"omitempty"`
-	PurchaseRemark             string    `json:"purchaseRemark" binding:"omitempty"`
-	CreatedBy                  int       `json:"createdBy" binding:"omitempty"`
-	UpdatedBy                  int       `json:"updatedBy" binding:"omitempty"`
+	GuageDesc                  string                 `json:"guageDesc" binding:"omitempty"`
+	PlantID                    int                    `json:"plantID" binding:"omitempty"`
+	BuID                       int                    `json:"buID" binding:"omitempty"`
+	GaugeType                  string                 `json:"gaugeType" binding:"omitempty"`
+	GoNogo                     string                 `json:"goNogo" binding:"omitempty"`
+	GaugeLocation              string                 `json:"gaugeLocation" binding:"omitempty"`
+	Make                       string                 `json:"make" binding:"omitempty"`
+	Model                      string                 `json:"model" binding:"omitempty"`
+	SrNo                       string                 `json:"srNo" binding:"omitempty"`
+	Sandards                   string                 `json:"sandards" binding:"omitempty"`
+	Range                      string                 `json:"range" binding:"omitempty"`
+	LC                         string                 `json:"lC" binding:"omitempty"`
+	DeptID                     int                    `json:"deptID" binding:"omitempty"`
+	PaymentConditions          string                 `json:"paymentConditions" binding:"omitempty"`
+	RegistrationDate           time.Time              `json:"registrationDate" binding:"omitempty"`
+	GaugeStatus                string                 `json:"gaugeStatus" binding:"omitempty"`
+	Remark                     string                 `json:"remark" binding:"omitempty"`
+	CalibrationFrequencyMonths int                    `json:"calibrationFrequencyMonths" binding:"omitempty"`
+	LastCalibrationDate        time.Time              `json:"lastCalibrationDate" binding:"omitempty"`
+	NextCalibrationDate        time.Time              `json:"nextCalibrationDate" binding:"omitempty"`
+	MaintenanceRequired        string                 `json:"maintenanceRequired" binding:"omitempty"`
+	NewlyPurchased             string                 `json:"newlyPurchased" binding:"omitempty"`
+	PurchaseRemark             string                 `json:"purchaseRemark" binding:"omitempty"`
+	UpdatedBy                  int                    `json:"updatedBy" binding:"omitempty"`
+	GaugeMaintenancePlan       []GaugeMaintenancePlan `json:"gaugeMaintenancePlan" binding:"omitempty"`
 }
 
 type GaugeMaintenancePlan struct {
-	// UUID string `json:"uUID" binding:"required"`
-	// GaugeID             int    `json:"gaugeID" binding:"required"`
 	Frequency           string `json:"frequency" binding:"omitempty"`
 	ByInternal          int    `json:"byInternal" binding:"omitempty"`
 	ByExternal          int    `json:"byExternal" binding:"omitempty"`
 	ChecksheetPath      string `json:"checksheetPath" binding:"omitempty"`
 	Remark              string `json:"remark" binding:"omitempty"`
 	LastMaintenanceDate string `json:"lastMaintenanceDate" binding:"omitempty"`
-	//CreatedBy           int    `json:"createdBy" binding:"omitempty"`
+	CreatedBy           int    `json:"createdBy" binding:"omitempty"`
+	UpdatedBy           int    `json:"updatedBy" binding:"omitempty"`
 }
 
 type UpdateGaugeMaintenancePlanRequest struct {
-	// UUID string `json:"uUID" binding:"omitempty"`
 	GaugeID             int    `json:"gaugeID" binding:"omitempty"`
 	Frequency           string `json:"frequency" binding:"omitempty"`
 	ByInternal          int    `json:"byInternal" binding:"omitempty"`

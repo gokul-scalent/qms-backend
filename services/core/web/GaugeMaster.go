@@ -12,7 +12,6 @@ import (
 	commonConstants "github.com/scalent.io/qms-backend/entity/commonConstants"
 	"github.com/scalent.io/qms-backend/internal/converter"
 	"github.com/scalent.io/qms-backend/pkg/context"
-	"github.com/scalent.io/qms-backend/pkg/errors"
 	"github.com/scalent.io/qms-backend/pkg/log"
 	httpUtils "github.com/scalent.io/qms-backend/pkg/utils"
 	"github.com/scalent.io/qms-backend/pkg/validation"
@@ -47,17 +46,10 @@ func (h CoreHandlerRegistry) PartialUpdateGaugeMasterHandler(c *gin.Context) {
 	reqID, _ := context.GetRequestIDFromContext(c.Request.Context())
 	log.Info("core>web>gaugeMaster: partial update gauge master started", reqID)
 
-	gaugeMasterIDStr := c.Param("id")
-	gaugeMasterIDStr = strings.TrimSpace(gaugeMasterIDStr)
+	gaugeMasterUUIDStr := c.Param("uuid")
+	gaugeMasterUUIDStr = strings.TrimSpace(gaugeMasterUUIDStr)
 
-	gaugeMasterID, err := strconv.Atoi(gaugeMasterIDStr)
-	if err != nil {
-		log.Error("invalid gaugeMaster id", reqID)
-		httpUtils.ErrorResponse(c, errors.ResponseBadRequestError("invalid gaugeMaster id"), nil)
-		return
-	}
-
-	log.Info("core>web>gaugeMaster: partial gauge master update started for gauge master id "+gaugeMasterIDStr, reqID)
+	log.Info("core>web>gaugeMaster: partial gauge master update started for gauge master uuid "+gaugeMasterUUIDStr, reqID)
 
 	gaugeMasterRequest := &coreAPIModel.UpdateGaugeMasterRequest{}
 	validationErrors, err := validation.DecodeAndValidate(c.Request.Body, gaugeMasterRequest, c)
@@ -68,7 +60,7 @@ func (h CoreHandlerRegistry) PartialUpdateGaugeMasterHandler(c *gin.Context) {
 	}
 
 	gaugeMasterEntity := converter.UpdateGaugeMasterAPIRequestToGaugeMasterEntity(gaugeMasterRequest)
-	gaugeMasterEntity.ID = gaugeMasterID
+	gaugeMasterEntity.UUID = gaugeMasterUUIDStr
 
 	errResp := h.Options.GaugeMasterService.PartialUpdateGaugeMaster(c.Request.Context(), gaugeMasterEntity)
 	if errResp != nil {
@@ -77,46 +69,8 @@ func (h CoreHandlerRegistry) PartialUpdateGaugeMasterHandler(c *gin.Context) {
 		return
 	}
 
-	log.Info("core>web>gaugeMaster: partial update gauge master completed successfully for gauge master id "+gaugeMasterIDStr, reqID)
+	log.Info("core>web>gaugeMaster: partial update gauge master completed successfully for gauge master uuid "+gaugeMasterUUIDStr, reqID)
 	httpUtils.DataResponse(c, http.StatusOK, "partial update gauge master completed successfully", nil)
-}
-
-func (h CoreHandlerRegistry) UpdateGaugeMasterHandler(c *gin.Context) {
-	reqID, _ := context.GetRequestIDFromContext(c.Request.Context())
-	log.Info("core>web>gaugeMaster: update gauge master started ", reqID)
-
-	gaugeMasterIDStr := c.Param("id")
-	gaugeMasterIDStr = strings.TrimSpace(gaugeMasterIDStr)
-
-	gaugeMasterID, err := strconv.Atoi(gaugeMasterIDStr)
-	if err != nil {
-		log.Error("invalid gaugeMaster id", reqID)
-		httpUtils.ErrorResponse(c, errors.ResponseBadRequestError("invalid gaugeMaster id"), nil)
-		return
-	}
-
-	log.Info("core>web>gaugeMaster: gauge master update started for gauge master id "+gaugeMasterIDStr, reqID)
-
-	gaugeMasterRequest := &coreAPIModel.GaugeMaster{}
-	validationErrors, err := validation.DecodeAndValidate(c.Request.Body, gaugeMasterRequest, c)
-	if err != nil {
-		log.Error(err.Error(), reqID)
-		httpUtils.ValidationErrorResponse(c, validationErrors, nil)
-		return
-	}
-
-	gaugeMasterEntity := converter.GaugeMasterAPIToGaugeMasterEntity(gaugeMasterRequest)
-	gaugeMasterEntity.ID = gaugeMasterID
-
-	errResp := h.Options.GaugeMasterService.UpdateGaugeMaster(c.Request.Context(), gaugeMasterEntity)
-	if errResp != nil {
-		log.Error(errResp.Error(), reqID)
-		httpUtils.ErrorResponse(c, errResp, nil)
-		return
-	}
-
-	log.Info("core>web>gaugeMaster: update gauge master completed successfully for gauge master id "+gaugeMasterIDStr, reqID)
-	httpUtils.DataResponse(c, http.StatusOK, "web: update gauge master completed successfully", nil)
 }
 
 func (h CoreHandlerRegistry) DeleteGaugeMasterHandler(c *gin.Context) {
@@ -145,13 +99,6 @@ func (h CoreHandlerRegistry) GetGaugeMasterbyUUIDHandler(c *gin.Context) {
 
 	gaugeMasterUUIDstr := c.Param("uuid")
 	gaugeMasterUUID := strings.TrimSpace(gaugeMasterUUIDstr)
-
-	// gaugeMasterUUID, err := strconv.Atoi(gaugeMasterUUIDstr)
-	// if err != nil {
-	// 	log.Error("invalid gaugeMaster uuid", reqID)
-	// 	httpUtils.ErrorResponse(c, errors.ResponseBadRequestError("invalid gaugeMaster uuid"), nil)
-	// 	return
-	// }
 
 	log.Info("core>web>gaugeMaster:get gauge master started for gauge master uuid "+gaugeMasterUUIDstr, reqID)
 

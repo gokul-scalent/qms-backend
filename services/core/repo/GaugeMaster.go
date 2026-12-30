@@ -2,6 +2,7 @@ package repo
 
 import (
 	"context"
+	"fmt"
 	"strconv"
 	"strings"
 	"time"
@@ -51,17 +52,118 @@ func toSQLDate(value string) (date interface{}, ok bool) {
 	return nil, false
 }
 
+// gaugeDescriptionInitial returns the short code used in a generated gauge ID.
+// Known gauge descriptions use fixed industry abbreviations; unknown descriptions
+// fall back to uppercase initials.
+func gaugeDescriptionInitial(description string) string {
+	normalized := strings.ToLower(strings.TrimSpace(description))
+
+	switch {
+	case strings.Contains(normalized, "vernier") || strings.Contains(normalized, "caliper"):
+		return "VC"
+	case strings.Contains(normalized, "thread plug") || strings.Contains(normalized, "plug gauge"):
+		return "TPG"
+	case strings.Contains(normalized, "rockwell") || strings.Contains(normalized, "hardness"):
+		return "RHT"
+	}
+
+	words := strings.Fields(normalized)
+	initials := make([]string, 0, len(words))
+	for _, word := range words {
+		word = strings.Trim(word, "-_/.,()")
+		if word == "" || word == "gauge" || word == "tester" || word == "instrument" {
+			continue
+		}
+		initials = append(initials, strings.ToUpper(word[:1]))
+	}
+
+	initial := strings.Join(initials, "")
+	if initial == "" {
+		return "GA"
+	}
+	return initial
+}
+
+func sanitizeGaugeIDPart(value string) string {
+	parts := strings.Split(strings.TrimSpace(value), "/")
+	for i := range parts {
+		parts[i] = strings.TrimSpace(parts[i])
+	}
+	return strings.Join(parts, "-")
+}
+
+// generateGaugeID creates R/Gauge/<Plant>/<BU>/<DescriptionInitial>/<Serial>.
+// The serial is the next available number across all gauges in that plant and BU.
+func generateGaugeID(ctx context.Context, tx *sqlx.Tx, gaugeMaster *entity.GaugeMaster) (string, errors.Response) {
+	reqID, _ := qmsContext.GetRequestIDFromContext(ctx)
+
+	var plantName string
+	if err := tx.GetContext(ctx, &plantName,
+		"SELECT plant_name FROM plants WHERE id = ? AND deleted_at IS NULL",
+		gaugeMaster.Plant.ID); err != nil {
+		log.Error("core>repo>gaugeMaster: invalid plant ID: "+err.Error(), reqID)
+		return "", errors.ResponseBadRequestError("invalid plantID")
+	}
+
+	var bu struct {
+		Code string `db:"code"`
+		Name string `db:"name"`
+	}
+	if err := tx.GetContext(ctx, &bu,
+		"SELECT code, name FROM business_units WHERE id = ? AND plant_id = ? AND deleted_at IS NULL",
+		gaugeMaster.BuID, gaugeMaster.Plant.ID); err != nil {
+		log.Error("core>repo>gaugeMaster: invalid BU ID: "+err.Error(), reqID)
+		return "", errors.ResponseBadRequestError("invalid buID for selected plant")
+	}
+
+	plantName = gaugeIDFirstWord(plantName)
+	buCode := gaugeBUCode(bu.Code, bu.Name)
+	initial := gaugeDescriptionInitial(gaugeMaster.GuageDesc)
+	plantBUPrefix := fmt.Sprintf("R/Gauge/%s/%s/", plantName, buCode)
+	prefix := plantBUPrefix + initial + "/"
+
+	var gaugeIDs []string
+	if err := tx.SelectContext(ctx, &gaugeIDs,
+		`SELECT gauge_id FROM gauge_master
+		 WHERE plant_id = ? AND bu_id = ? AND deleted_at IS NULL
+		 FOR UPDATE`,
+		gaugeMaster.Plant.ID, gaugeMaster.BuID); err != nil {
+		log.Error("core>repo>gaugeMaster: failed to allocate gauge ID: "+err.Error(), reqID)
+		return "", errors.ResponseInternalServerError("failed to allocate gauge ID")
+	}
+
+	maxSerial := 0
+	for _, gaugeID := range gaugeIDs {
+		gaugeID = strings.TrimSpace(gaugeID)
+		if !strings.HasPrefix(gaugeID, plantBUPrefix) {
+			continue
+		}
+		serialPart := gaugeID[strings.LastIndex(gaugeID, "/")+1:]
+		serial, err := strconv.Atoi(serialPart)
+		if err == nil && serial > maxSerial {
+			maxSerial = serial
+		}
+	}
+
+	gaugeMaster.GaugeID = fmt.Sprintf("%s%03d", prefix, maxSerial+1)
+	return gaugeMaster.GaugeID, nil
+}
+
 func (r *GaugeMasterRepoImpl) CreateGaugeMaster(ctx context.Context, gaugeMaster entity.GaugeMaster) (int, errors.Response) {
 	reqID, _ := qmsContext.GetRequestIDFromContext(ctx)
 	log.Info("core>repo>gaugeMaster: CreateGaugeMaster started", reqID)
 
 	// Begin transaction
-	tx, err := r.db.BeginTx(ctx, nil)
+	tx, err := r.db.BeginTxx(ctx, nil)
 	if err != nil {
 		log.Error(err.Error(), reqID)
-		return 0, errors.ResponseInternalServerError(errors.INTERNAL_SERVER_ERROR)
+		return 0, errors.ResponseInternalServerError("failed to start gauge master registration")
 	}
 	defer tx.Rollback()
+
+	if _, errResp := generateGaugeID(ctx, tx, &gaugeMaster); errResp != nil {
+		return 0, errResp
+	}
 
 	// Step 1: Insert Gauge Master
 	query := `INSERT INTO gauge_master (
@@ -104,14 +206,14 @@ func (r *GaugeMasterRepoImpl) CreateGaugeMaster(ctx context.Context, gaugeMaster
 
 	if err != nil {
 		log.Error(err.Error(), reqID)
-		return 0, errors.ResponseInternalServerError(errors.INTERNAL_SERVER_ERROR)
+		return 0, errors.ResponseInternalServerError("failed to create gauge master")
 	}
 
 	// Retrieve newly created Gauge Master ID
 	gaugeMasterID, err := result.LastInsertId()
 	if err != nil {
 		log.Error(err.Error(), reqID)
-		return 0, errors.ResponseInternalServerError(errors.INTERNAL_SERVER_ERROR)
+		return 0, errors.ResponseInternalServerError("failed to retrieve created gauge master")
 	}
 
 	if gaugeMaster.MaintenanceRequired == "YES" {
@@ -126,18 +228,6 @@ func (r *GaugeMasterRepoImpl) CreateGaugeMaster(ctx context.Context, gaugeMaster
 			last_maintenance_date,
 			remark
 		) VALUES (?, ?, ?, ?, ?, ?, ?)`
-
-		// maintenance := gaugeMaster.GaugeMaintenancePlan
-
-		// _, err = tx.ExecContext(ctx, maintenanceQuery,
-		// 	gaugeMasterID,
-		// 	maintenance.Frequency,
-		// 	maintenance.ByInternal,
-		// 	maintenance.ByExternal,
-		// 	maintenance.ChecksheetPath,
-		// 	lastMaintenanceDate,
-		// 	maintenance.Remark,
-		// )
 
 		for _, plan := range gaugeMaster.GaugeMaintenancePlan {
 			lastMaintenanceDate, ok := toSQLDate(plan.LastMaintenanceDate)
@@ -157,16 +247,15 @@ func (r *GaugeMasterRepoImpl) CreateGaugeMaster(ctx context.Context, gaugeMaster
 
 			if err != nil {
 				log.Error(err.Error(), reqID)
-				return 0, errors.ResponseInternalServerError(errors.INTERNAL_SERVER_ERROR)
+				return 0, errors.ResponseInternalServerError("failed to create gauge maintenance plan")
 			}
 		}
-
 	}
 
 	// Step 3: Commit transaction
 	if err := tx.Commit(); err != nil {
 		log.Error(err.Error(), reqID)
-		return 0, errors.ResponseInternalServerError(errors.INTERNAL_SERVER_ERROR)
+		return 0, errors.ResponseInternalServerError("failed to complete gauge master registration")
 	}
 
 	log.Info(
@@ -194,19 +283,9 @@ func (r *GaugeMasterRepoImpl) PartialUpdateGaugeMaster(ctx context.Context, gaug
 		args = append(args, gaugeMaster.CalibrationFrequencyMonths)
 	}
 
-	if gaugeMaster.CreatedBy != 0 {
-		columns = append(columns, "created_by=?")
-		args = append(args, gaugeMaster.CreatedBy)
-	}
-
 	if gaugeMaster.DeptID != 0 {
 		columns = append(columns, "dept_id=?")
 		args = append(args, gaugeMaster.DeptID)
-	}
-
-	if gaugeMaster.GaugeID != "" {
-		columns = append(columns, "gauge_id=?")
-		args = append(args, gaugeMaster.GaugeID)
 	}
 
 	if gaugeMaster.GaugeLocation != "" {
@@ -239,7 +318,7 @@ func (r *GaugeMasterRepoImpl) PartialUpdateGaugeMaster(ctx context.Context, gaug
 		args = append(args, gaugeMaster.LC)
 	}
 
-	if gaugeMaster.LastCalibrationDate.IsZero() {
+	if !gaugeMaster.LastCalibrationDate.IsZero() {
 		columns = append(columns, "last_calibration_date=?")
 		args = append(args, gaugeMaster.LastCalibrationDate)
 	}
@@ -276,7 +355,7 @@ func (r *GaugeMasterRepoImpl) PartialUpdateGaugeMaster(ctx context.Context, gaug
 
 	if gaugeMaster.Plant.ID != 0 {
 		columns = append(columns, "plant_id=?")
-		args = append(args, gaugeMaster.ID)
+		args = append(args, gaugeMaster.Plant.ID)
 	}
 
 	if gaugeMaster.PurchaseRemark != "" {
@@ -309,47 +388,26 @@ func (r *GaugeMasterRepoImpl) PartialUpdateGaugeMaster(ctx context.Context, gaug
 		args = append(args, gaugeMaster.SrNo)
 	}
 
-	if gaugeMaster.UUID != "" {
-		columns = append(columns, "uuid=?")
-		args = append(args, gaugeMaster.UUID)
-	}
-
 	if gaugeMaster.UpdatedBy != 0 {
 		columns = append(columns, "updated_by=?")
 		args = append(args, gaugeMaster.UpdatedBy)
 	}
 
-	args = append(args, gaugeMaster.ID)
+	args = append(args, gaugeMaster.UUID)
 
 	columnStr := strings.Join(columns, ", ")
 
 	if columnStr != "" {
-		query := "UPDATE gauge_master SET " + columnStr + " WHERE  id=?  AND gauge_master.deleted_at IS NULL"
+		query := "UPDATE gauge_master SET " + columnStr + " WHERE  uuid=?  AND gauge_master.deleted_at IS NULL"
 
 		_, err := r.db.Exec(query, args...)
 		if err != nil {
 			log.Error(err.Error(), reqID)
-			return errors.ResponseInternalServerError(errors.INTERNAL_SERVER_ERROR)
+			return errors.ResponseInternalServerError("failed to update gauge master")
 		}
 	}
 
-	log.Info("core>repo>gaugeMaster: PartialUpdateGaugeMaster completed for gauge master id "+strconv.Itoa(gaugeMaster.ID), reqID)
-	return nil
-}
-
-func (r *GaugeMasterRepoImpl) UpdateGaugeMaster(ctx context.Context, gaugeMaster entity.GaugeMaster) errors.Response {
-	reqID, _ := qmsContext.GetRequestIDFromContext(ctx)
-	log.Info("core>repo>gaugeMaster: UpdateGaugeMaster started for gauge master id "+strconv.Itoa(gaugeMaster.ID), reqID)
-
-	query := "UPDATE gauge_master SET uuid=?, gauge_id=?, guage_desc=?, plant_id=?, bu_id=?, gauge_type=?, go_nogo=?, gauge_location=?, make=?, model=?, sr_no=?, sandards=?, range=?, l_c=?, dept_id=?, payment_conditions=?, registration_date=?, gauge_status=?, remark=?, calibration_frequency_months=?, last_calibration_date=?, next_calibration_date=?, maintenance_required=?, newly_purchased=?, purchase_remark=?, created_by=?, updated_by=? WHERE id=?  	AND deleted_at IS NULL"
-
-	_, err := r.db.Exec(query, gaugeMaster.UUID, gaugeMaster.GaugeID, gaugeMaster.GuageDesc, gaugeMaster.ID, gaugeMaster.BuID, gaugeMaster.GaugeType, gaugeMaster.GoNogo, gaugeMaster.GaugeLocation, gaugeMaster.Make, gaugeMaster.Model, gaugeMaster.SrNo, gaugeMaster.Sandards, gaugeMaster.Range, gaugeMaster.LC, gaugeMaster.DeptID, gaugeMaster.PaymentConditions, gaugeMaster.RegistrationDate, gaugeMaster.GaugeStatus, gaugeMaster.Remark, gaugeMaster.CalibrationFrequencyMonths, gaugeMaster.LastCalibrationDate, gaugeMaster.NextCalibrationDate, gaugeMaster.MaintenanceRequired, gaugeMaster.NewlyPurchased, gaugeMaster.PurchaseRemark, gaugeMaster.CreatedBy, gaugeMaster.UpdatedBy, gaugeMaster.ID)
-	if err != nil {
-		log.Error(err.Error(), reqID)
-		return errors.ResponseInternalServerError(errors.INTERNAL_SERVER_ERROR)
-	}
-
-	log.Info("core>repo>gaugeMaster: UpdateGaugeMaster completed for gauge master id "+strconv.Itoa(gaugeMaster.ID), reqID)
+	log.Info("core>repo>gaugeMaster: PartialUpdateGaugeMaster completed for gauge master id "+gaugeMaster.UUID, reqID)
 	return nil
 }
 
@@ -374,7 +432,7 @@ func (r *GaugeMasterRepoImpl) DeleteGaugeMaster(ctx context.Context, gaugeMaster
 	_, err := r.db.Exec(query, time.Now(), gaugeMasterUUID)
 	if err != nil {
 		log.Error(err.Error(), reqID)
-		return errors.ResponseInternalServerError(errors.INTERNAL_SERVER_ERROR)
+		return errors.ResponseInternalServerError("failed to delete gauge master")
 	}
 
 	log.Info("core>repo>gaugeMaster: DeleteGaugeMaster completed for gauge master id "+gaugeMasterUUID, reqID)
@@ -393,7 +451,7 @@ func (r *GaugeMasterRepoImpl) GetGaugeMasterbyUUID(ctx context.Context, gaugeMas
 	err := r.db.Get(&gaugeMasterModel, query, gaugeMasterUUID)
 	if err != nil {
 		log.Error(err.Error(), reqID)
-		return gaugeMasterEntity, errors.ResponseNotFoundError(errors.NOT_FOUND_ERROR)
+		return gaugeMasterEntity, errors.ResponseNotFoundError("gauge master not found")
 	}
 
 	gaugeMasterEntity = converter.GaugeMasterModelToGaugeMasterEntity(gaugeMasterModel)
@@ -440,7 +498,7 @@ func (r *GaugeMasterRepoImpl) ListGaugeMaster(ctx context.Context, filter *filte
 	err := r.db.Get(&count, totalRecordQueryStatement, args...)
 	if err != nil {
 		log.Error(err.Error(), reqID)
-		return 0, nil, errors.ResponseInternalServerError(errors.INTERNAL_SERVER_ERROR)
+		return 0, nil, errors.ResponseInternalServerError("failed to count gauge masters")
 	}
 
 	if filter.Page == 0 && len(filter.Filters) == 0 && filter.SortOption == emptySortOption {
@@ -461,7 +519,7 @@ func (r *GaugeMasterRepoImpl) ListGaugeMaster(ctx context.Context, filter *filte
 	err = r.db.Select(&gaugeMastersModel, limitQueryStmt, args...)
 	if err != nil {
 		log.Error(err.Error(), reqID)
-		return 0, nil, errors.ResponseInternalServerError(errors.INTERNAL_SERVER_ERROR)
+		return 0, nil, errors.ResponseInternalServerError("failed to list gauge masters")
 	}
 
 	gaugeMasterEntities := []entity.GaugeMaster{}
@@ -492,7 +550,7 @@ func (r *GaugeMasterRepoImpl) GetGaugeMasterDetails(ctx context.Context, selectC
 	err := r.db.Get(&gaugeMasterModel, query, args...)
 	if err != nil {
 		log.Error(err.Error(), reqID)
-		return nil, errors.ResponseInternalServerError(errors.INTERNAL_SERVER_ERROR)
+		return nil, errors.ResponseInternalServerError("failed to get gauge master details")
 	}
 
 	gaugeMasterEntity := converter.GaugeMasterModelToGaugeMasterEntity(gaugeMasterModel)
@@ -515,7 +573,7 @@ func (r *GaugeMasterRepoImpl) getGaugeMaintenancePlans(ctx context.Context, gaug
 	maintenancePlanModels := []model.GaugeMaintenancePlan{}
 	if err := r.db.SelectContext(ctx, &maintenancePlanModels, query, gaugeMasterID); err != nil {
 		log.Error(err.Error(), reqID)
-		return nil, errors.ResponseInternalServerError(errors.INTERNAL_SERVER_ERROR)
+		return nil, errors.ResponseInternalServerError("failed to get gauge maintenance plans")
 	}
 
 	maintenancePlans := make([]entity.GaugeMaintenancePlan, 0, len(maintenancePlanModels))
@@ -524,4 +582,34 @@ func (r *GaugeMasterRepoImpl) getGaugeMaintenancePlans(ctx context.Context, gaug
 	}
 
 	return maintenancePlans, nil
+}
+
+func gaugeIDFirstWord(value string) string {
+	words := strings.Fields(strings.TrimSpace(value))
+	if len(words) == 0 {
+		return "Plant"
+	}
+	return sanitizeGaugeIDPart(words[0])
+}
+
+func gaugeBUCode(code, name string) string {
+	code = sanitizeGaugeIDPart(code)
+	nameWords := strings.Fields(strings.TrimSpace(name))
+	if code == "" {
+		if len(nameWords) == 0 {
+			return "BU"
+		}
+		return sanitizeGaugeIDPart(nameWords[0])
+	}
+
+	if len(nameWords) == 0 {
+		return code
+	}
+
+	firstNameWord := sanitizeGaugeIDPart(nameWords[0])
+	if strings.Contains(strings.ToUpper(code), strings.ToUpper(firstNameWord)) {
+		return code
+	}
+
+	return code + "-" + firstNameWord
 }

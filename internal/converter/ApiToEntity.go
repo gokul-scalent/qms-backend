@@ -246,7 +246,6 @@ func UpdateProductAPIRequestToProductEntity(request *coreAPIModel.UpdateProductR
 func GaugeMasterAPIToGaugeMasterEntity(request *coreAPIModel.GaugeMaster) entity.GaugeMaster {
 	e := entity.GaugeMaster{
 
-		//  UUID : request.UUID,
 		GaugeID:                    request.GaugeID, // needs to create dynamic gaugeID
 		GuageDesc:                  request.GuageDesc,
 		Plant:                      entity.Plant{ID: request.PlantID},
@@ -272,8 +271,8 @@ func GaugeMasterAPIToGaugeMasterEntity(request *coreAPIModel.GaugeMaster) entity
 		NewlyPurchased:             request.NewlyPurchased,
 		PurchaseRemark:             request.PurchaseRemark,
 		GaugeMaintenancePlan:       GaugeMaintenancePlanAPIToGaugeMaintenancePlanEntity(request.GaugeMaintenancePlan),
-		CreatedBy:                  1,
-		UpdatedBy:                  1,
+		CreatedBy:                  0,
+		UpdatedBy:                  0,
 	}
 
 	return e
@@ -281,8 +280,6 @@ func GaugeMasterAPIToGaugeMasterEntity(request *coreAPIModel.GaugeMaster) entity
 func UpdateGaugeMasterAPIRequestToGaugeMasterEntity(request *coreAPIModel.UpdateGaugeMasterRequest) entity.GaugeMaster {
 	e := entity.GaugeMaster{
 
-		UUID:                       request.UUID,
-		GaugeID:                    request.GaugeID,
 		GuageDesc:                  request.GuageDesc,
 		Plant:                      entity.Plant{ID: request.PlantID},
 		BuID:                       request.BuID,
@@ -306,9 +303,7 @@ func UpdateGaugeMasterAPIRequestToGaugeMasterEntity(request *coreAPIModel.Update
 		MaintenanceRequired:        request.MaintenanceRequired,
 		NewlyPurchased:             request.NewlyPurchased,
 		PurchaseRemark:             request.PurchaseRemark,
-		//GaugeMaintenancePlan:       GaugeMaintenancePlanAPIToGaugeMaintenancePlanEntity(request.GaugeMaintenancePlan),
-		CreatedBy: request.CreatedBy,
-		UpdatedBy: request.UpdatedBy,
+		UpdatedBy:                  request.UpdatedBy,
 	}
 
 	return e
@@ -318,15 +313,13 @@ func GaugeMaintenancePlanAPIToGaugeMaintenancePlanEntity(gaugeMaintenancePlans [
 	var entities []entity.GaugeMaintenancePlan
 	for _, gaugeMaintenancePlan := range gaugeMaintenancePlans {
 		e := entity.GaugeMaintenancePlan{
-			// UUID:                gaugeMaintenancePlan.UUID,
-			// GaugeID:             gaugeMaintenancePlan.GaugeID,
+
 			Frequency:           gaugeMaintenancePlan.Frequency,
 			ByInternal:          gaugeMaintenancePlan.ByInternal,
 			ByExternal:          gaugeMaintenancePlan.ByExternal,
 			ChecksheetPath:      gaugeMaintenancePlan.ChecksheetPath,
 			Remark:              gaugeMaintenancePlan.Remark,
 			LastMaintenanceDate: gaugeMaintenancePlan.LastMaintenanceDate,
-			// CreatedBy:           gaugeMaintenancePlan.CreatedBy,
 		}
 		entities = append(entities, e)
 	}
@@ -336,7 +329,6 @@ func GaugeMaintenancePlanAPIToGaugeMaintenancePlanEntity(gaugeMaintenancePlans [
 func UpdateGaugeMaintenancePlanAPIRequestToGaugeMaintenancePlanEntity(request *coreAPIModel.UpdateGaugeMaintenancePlanRequest) entity.GaugeMaintenancePlan {
 	e := entity.GaugeMaintenancePlan{
 
-		// UUID:                request.UUID,
 		GaugeID:             request.GaugeID,
 		Frequency:           request.Frequency,
 		ByInternal:          request.ByInternal,

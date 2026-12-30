@@ -6,7 +6,7 @@ import (
 
 	"github.com/scalent.io/qms-backend/entity"
 	"github.com/scalent.io/qms-backend/entity/filters"
-	falconContext "github.com/scalent.io/qms-backend/pkg/context"
+	qmsContext "github.com/scalent.io/qms-backend/pkg/context"
 	"github.com/scalent.io/qms-backend/pkg/errors"
 	"github.com/scalent.io/qms-backend/pkg/log"
 )
@@ -22,8 +22,15 @@ func NewGaugeMasterServiceImpl(gaugeMasterRepo GaugeMasterRepo) (*GaugeMasterSer
 }
 
 func (s *GaugeMasterServiceImpl) CreateGaugeMaster(ctx context.Context, gaugeMaster entity.GaugeMaster) (int, errors.Response) {
-	reqID, _ := falconContext.GetRequestIDFromContext(ctx)
+	reqID, _ := qmsContext.GetRequestIDFromContext(ctx)
 	log.Info("core>service>gaugeMaster: create gauge master started", reqID)
+
+	loggedInUserID, errResp := loggedInGaugeUser(ctx, reqID)
+	if errResp != nil {
+		return 0, errResp
+	}
+	gaugeMaster.CreatedBy = loggedInUserID
+	gaugeMaster.UpdatedBy = loggedInUserID
 
 	gaugeMasterID, errResp := s.gaugeMasterRepo.CreateGaugeMaster(ctx, gaugeMaster)
 	if errResp != nil {
@@ -36,24 +43,16 @@ func (s *GaugeMasterServiceImpl) CreateGaugeMaster(ctx context.Context, gaugeMas
 }
 
 func (s *GaugeMasterServiceImpl) PartialUpdateGaugeMaster(ctx context.Context, gaugeMaster entity.GaugeMaster) errors.Response {
-	reqID, _ := falconContext.GetRequestIDFromContext(ctx)
+	reqID, _ := qmsContext.GetRequestIDFromContext(ctx)
 	log.Info("core>service>gaugeMaster: partila update gauge master started for gauge master id "+strconv.Itoa(gaugeMaster.ID), reqID)
 
-	errResp := s.gaugeMasterRepo.PartialUpdateGaugeMaster(ctx, gaugeMaster)
+	userID, errResp := loggedInGaugeUser(ctx, reqID)
 	if errResp != nil {
-		log.Error(errResp.Error(), reqID)
 		return errResp
 	}
+	gaugeMaster.UpdatedBy = userID
 
-	log.Info("core>service>gaugeMaster: update gauge master completed for gauge master id "+strconv.Itoa(gaugeMaster.ID), reqID)
-	return nil
-}
-
-func (s *GaugeMasterServiceImpl) UpdateGaugeMaster(ctx context.Context, gaugeMaster entity.GaugeMaster) errors.Response {
-	reqID, _ := falconContext.GetRequestIDFromContext(ctx)
-	log.Info("core>service>gaugeMaster: update gauge master started for gauge master id "+strconv.Itoa(gaugeMaster.ID), reqID)
-
-	errResp := s.gaugeMasterRepo.UpdateGaugeMaster(ctx, gaugeMaster)
+	errResp = s.gaugeMasterRepo.PartialUpdateGaugeMaster(ctx, gaugeMaster)
 	if errResp != nil {
 		log.Error(errResp.Error(), reqID)
 		return errResp
@@ -64,7 +63,7 @@ func (s *GaugeMasterServiceImpl) UpdateGaugeMaster(ctx context.Context, gaugeMas
 }
 
 func (s *GaugeMasterServiceImpl) DeleteGaugeMaster(ctx context.Context, gaugeMasterUUID string) errors.Response {
-	reqID, _ := falconContext.GetRequestIDFromContext(ctx)
+	reqID, _ := qmsContext.GetRequestIDFromContext(ctx)
 	log.Info("core>service>gaugeMaster: delete gauge master started for gauge master uuid "+gaugeMasterUUID, reqID)
 
 	errResp := s.gaugeMasterRepo.DeleteGaugeMaster(ctx, gaugeMasterUUID)
@@ -78,7 +77,7 @@ func (s *GaugeMasterServiceImpl) DeleteGaugeMaster(ctx context.Context, gaugeMas
 }
 
 func (s *GaugeMasterServiceImpl) GetGaugeMasterbyUUID(ctx context.Context, gaugeMasterUUID string) (entity.GaugeMaster, errors.Response) {
-	reqID, _ := falconContext.GetRequestIDFromContext(ctx)
+	reqID, _ := qmsContext.GetRequestIDFromContext(ctx)
 	log.Info("core>service>gaugeMaster: get gauge master started for gauge master uuid "+gaugeMasterUUID, reqID)
 
 	gaugeMaster, errResp := s.gaugeMasterRepo.GetGaugeMasterbyUUID(ctx, gaugeMasterUUID)
@@ -92,7 +91,7 @@ func (s *GaugeMasterServiceImpl) GetGaugeMasterbyUUID(ctx context.Context, gauge
 }
 
 func (s *GaugeMasterServiceImpl) ListGaugeMaster(ctx context.Context, filter *filters.ListFilter) (int, []entity.GaugeMaster, errors.Response) {
-	reqID, _ := falconContext.GetRequestIDFromContext(ctx)
+	reqID, _ := qmsContext.GetRequestIDFromContext(ctx)
 	log.Info("core>service>gaugeMaster: gauge master list started", reqID)
 
 	totalRecords, gaugeMastersEntity, errResp := s.gaugeMasterRepo.ListGaugeMaster(ctx, filter)
@@ -103,4 +102,16 @@ func (s *GaugeMasterServiceImpl) ListGaugeMaster(ctx context.Context, filter *fi
 
 	log.Info("core>service>gaugeMaster: gauge master list completed", reqID)
 	return totalRecords, gaugeMastersEntity, nil
+}
+
+func loggedInGaugeUser(ctx context.Context, reqID string) (int, errors.Response) {
+	session, err := qmsContext.GetSessionFromContext(ctx)
+	if err != nil {
+		log.Error("failed to get session: "+err.Error(), reqID)
+		return 0, errors.ResponseUnauthorizedError("Unauthorized")
+	}
+	if session.UserID <= 0 {
+		return 0, errors.ResponseUnauthorizedError("Invalid user session")
+	}
+	return session.UserID, nil
 }

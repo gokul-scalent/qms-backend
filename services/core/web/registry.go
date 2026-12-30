@@ -126,11 +126,8 @@ func (h CoreHandlerRegistry) registerRoutes() (*gin.Engine, error) {
 
 	gaugeMasterRouter := coreRouter.Group("/gauge-master")
 	gaugeMasterRouter.POST("/", h.CreateGaugeMasterHandler)
-
 	gaugeMasterRouter.PATCH("/:uuid", h.PartialUpdateGaugeMasterHandler)
-	gaugeMasterRouter.PUT("/:uuid", h.UpdateGaugeMasterHandler)
 	gaugeMasterRouter.DELETE("/:uuid", h.DeleteGaugeMasterHandler)
-
 	gaugeMasterRouter.GET("/:uuid", h.GetGaugeMasterbyUUIDHandler)
 	gaugeMasterRouter.GET("/list", h.ListGaugeMasterHandler)
 
