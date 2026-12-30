@@ -8,6 +8,13 @@ import (
 	"github.com/scalent.io/qms-backend/pkg/utils"
 )
 
+func stringValue(value *string) string {
+	if value == nil {
+		return ""
+	}
+	return *value
+}
+
 func UserEntityToUserAPIModelResponse(e entity.User) coreAPIModel.UserResponse {
 	roles := make([]coreAPIModel.RoleResponse, 0, len(e.Role))
 
@@ -123,10 +130,10 @@ func ProductEntityToProductAPIModelResponse(e entity.Product) coreAPIModel.Produ
 		BuName:             e.BuName,
 		ProductName:        e.ProductName,
 		ProductSerialNo:    e.ProductSerialNo,
-		PartNo:             e.PartNo,
+		PartNo:             stringValue(e.PartNo),
 		ProductDescription: e.ProductDescription,
 		Status:             e.Status,
-		BatchNo:            e.BatchNo,
+		BatchNo:            stringValue(e.BatchNo),
 		CreatedByName:      e.CreatedByName,
 		CreatedAt:          utils.ConvertDBDateTimeToHumanReadableIST(e.CreatedAt),
 	}

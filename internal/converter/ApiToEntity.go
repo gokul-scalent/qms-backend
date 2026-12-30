@@ -223,10 +223,10 @@ func ProductAPIToProductEntity(request *coreAPIModel.Product) entity.Product {
 		BuUUID:             request.BuUUID,
 		ProductName:        request.ProductName,
 		ProductSerialNo:    request.ProductSerialNo,
-		PartNo:             request.PartNo,
+		PartNo:             &request.PartNo,
 		ProductDescription: request.ProductDescription,
 		Status:             request.Status,
-		BatchNo:            request.BatchNo,
+		BatchNo:            &request.BatchNo,
 	}
 }
 

@@ -81,19 +81,19 @@ func (r *ProductRepoImpl) PartialUpdateProduct(ctx context.Context, product enti
 	columns := []string{}
 	args := []interface{}{}
 
-	if product.BatchNo != "" {
-		columns = append(columns, "batch_no=?")
-		args = append(args, product.BatchNo)
-	}
-
 	if product.BuUUID != "" {
 		columns = append(columns, "bu_id=(SELECT id FROM business_units WHERE uuid=?)")
 		args = append(args, product.BuUUID)
 	}
 
-	if product.PartNo != "" {
+	if product.BatchNo != nil {
+		columns = append(columns, "batch_no=?")
+		args = append(args, *product.BatchNo)
+	}
+
+	if product.PartNo != nil {
 		columns = append(columns, "part_no=?")
-		args = append(args, product.PartNo)
+		args = append(args, *product.PartNo)
 	}
 
 	if product.Plant.UUID != "" {
@@ -122,7 +122,7 @@ func (r *ProductRepoImpl) PartialUpdateProduct(ctx context.Context, product enti
 	}
 
 	if product.CreatedByID > 0 {
-		columns = append(columns, "updated_by_id=?")
+		columns = append(columns, "created_by_id=?")
 		args = append(args, product.CreatedByID)
 	}
 

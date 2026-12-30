@@ -127,14 +127,14 @@ type Product struct {
 }
 
 type UpdateProductRequest struct {
-	PlantUUID          string `json:"plantUUID" binding:"omitempty,uuid"`
-	BuUUID             string `json:"buUUID" binding:"omitempty,uuid"`
-	ProductName        string `json:"productName" binding:"omitempty,max=150"`
-	ProductSerialNo    string `json:"productSerialNo" binding:"omitempty,max=100"`
-	PartNo             string `json:"partNo" binding:"omitempty,max=100"`
-	ProductDescription string `json:"productDescription" binding:"omitempty,max=500"`
-	BatchNo            string `json:"batchNo" binding:"omitempty,max=100"`
-	Status             string `json:"status" binding:"omitempty,oneof=ACTIVE INACTIVE"`
+	PlantUUID          string  `json:"plantUUID" binding:"omitempty,uuid"`
+	BuUUID             string  `json:"buUUID" binding:"omitempty,uuid"`
+	ProductName        string  `json:"productName" binding:"omitempty,max=150"`
+	ProductSerialNo    string  `json:"productSerialNo" binding:"omitempty,max=100"`
+	PartNo             *string `json:"partNo" binding:"omitempty,max=100"`
+	ProductDescription string  `json:"productDescription" binding:"omitempty,max=500"`
+	BatchNo            *string `json:"batchNo" binding:"omitempty,max=100"`
+	Status             string  `json:"status" binding:"omitempty,oneof=ACTIVE INACTIVE"`
 }
 
 type PpapLevelDocument struct {

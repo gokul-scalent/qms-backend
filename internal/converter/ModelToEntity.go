@@ -1,11 +1,19 @@
 package converter
 
 import (
+	"database/sql"
 	"strings"
 
 	"github.com/scalent.io/qms-backend/entity"
 	"github.com/scalent.io/qms-backend/model"
 )
+
+func nullStringToPointer(value sql.NullString) *string {
+	if !value.Valid {
+		return nil
+	}
+	return &value.String
+}
 
 func UserModelToUserEntity(m model.User) entity.User {
 	return entity.User{
@@ -134,14 +142,14 @@ func ProductModelToProductEntity(m model.Product) entity.Product {
 		BuName:             m.BuName,
 		ProductName:        m.ProductName,
 		ProductSerialNo:    m.ProductSerialNo.String,
-		PartNo:             m.PartNo.String,
+		PartNo:             nullStringToPointer(m.PartNo),
 		ProductDescription: m.ProductDescription.String,
 		Status:             m.Status,
 		CreatedByName:      m.CreatedByName,
 		CreatedAt:          m.CreatedAt,
 		UpdatedAt:          m.UpdatedAt.Time,
 		DeletedAt:          m.DeletedAt.Time,
-		BatchNo:            m.BatchNo.String,
+		BatchNo:            nullStringToPointer(m.BatchNo),
 	}
 }
 
