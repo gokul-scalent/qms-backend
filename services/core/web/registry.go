@@ -24,6 +24,9 @@ type CoreHandlerRegistryOptions struct {
 	GaugeMasterService            coreService.GaugeMasterService
 	GaugeMaintenancePlanService   coreService.GaugeMaintenancePlanService
 	DeviationRequestService       coreService.DeviationRequestService
+	// DeviationWorkflowService serves the CFT assessment and action plan handlers.
+	// Routes are registered in registerRoutes under /deviation-request.
+	DeviationWorkflowService coreService.DeviationWorkflowService
 	// DeviationAttachmentLimits is provided by app.NewDeviationAttachmentLimits (Wire, task 8.1).
 	// The multipart body limit is derived from it, see maxDeviationRequestBodyBytes.
 	DeviationAttachmentLimits coreService.DeviationAttachmentLimits
@@ -150,6 +153,14 @@ func (h CoreHandlerRegistry) registerRoutes() (*gin.Engine, error) {
 	deviationRequestRouter.DELETE("/:id", h.DeleteDeviationRequestHandler)
 	deviationRequestRouter.GET("/:id", h.GetDeviationRequestbyIDHandler)
 	deviationRequestRouter.GET("/", h.ListDeviationRequestHandler)
+	deviationRequestRouter.GET("/:id/attachments/:attachmentId", h.DownloadDeviationAttachmentHandler)
+	deviationRequestRouter.PATCH("/:id/feasibility-risk-assessment", h.SaveFeasibilityRiskAssessmentHandler)
+	deviationRequestRouter.POST("/:id/action-plans", h.AddActionPlanHandler)
+	deviationRequestRouter.PATCH("/:id/action-plans/:planId", h.UpdateActionPlanHandler)
+	deviationRequestRouter.DELETE("/:id/action-plans/:planId", h.DeleteActionPlanHandler)
+	deviationRequestRouter.PATCH("/:id/approval", h.DecideApprovalHandler)
+	deviationRequestRouter.PATCH("/:id/capa-implementation", h.SaveCapaImplementationHandler)
+	deviationRequestRouter.PATCH("/:id/capa-effectiveness", h.DecideEffectivenessHandler)
 
 	//-----==-----==DO NOT ADD CODE BELOW THIS LINE------
 	return router, nil

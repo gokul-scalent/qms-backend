@@ -19,6 +19,18 @@ type DeviationAttachment struct {
 	DeletedAt             sql.NullTime   `db:"deleted_at"`
 }
 
+// DeviationAttachmentDetailRow is one attachment row of the deviation detail read, joined with
+// the uploader name and the linked action plan UUID. It holds no file content.
+type DeviationAttachmentDetailRow struct {
+	UUID           string         `db:"uuid"`
+	AttachmentType string         `db:"attachment_type"`
+	FilePath       sql.NullString `db:"file_path"`
+	CreatedAt      time.Time      `db:"created_at"`
+	CreatedBy      sql.NullInt64  `db:"created_by"`
+	UploaderName   string         `db:"uploader_name"`
+	ActionPlanUUID sql.NullString `db:"action_plan_uuid"`
+}
+
 var DeviationAttachmentModelMap = map[string]FieldStruct{
 	"ID":                 {MySQLDatatype: "int", FieldName: "id"},
 	"UUID":               {MySQLDatatype: "char", FieldName: "uuid"},

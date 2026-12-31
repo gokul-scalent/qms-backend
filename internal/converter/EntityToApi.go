@@ -2,10 +2,13 @@ package converter
 
 import (
 	"encoding/base64"
+	"fmt"
 	"strings"
+	"time"
 
 	coreAPIModel "github.com/scalent.io/qms-backend/apimodel/core"
 	"github.com/scalent.io/qms-backend/entity"
+	"github.com/scalent.io/qms-backend/entity/commonConstants"
 	"github.com/scalent.io/qms-backend/pkg/utils"
 )
 
@@ -193,7 +196,7 @@ func DeviationRequestEntityToDeviationRequestAPIModelResponse(e entity.Deviation
 
 		ID:                   e.ID,
 		UUID:                 e.UUID,
-		DeviationRequestNo:   e.DeviationRequestNo,
+		DeviationRequestNo:   DeviationRequestNoForAPI(e.DeviationRequestNo),
 		Type:                 e.Type,
 		Description:          e.Description,
 		Criticality:          e.Criticality,
@@ -201,19 +204,14 @@ func DeviationRequestEntityToDeviationRequestAPIModelResponse(e entity.Deviation
 		BuID:                 e.BuID,
 		ProductID:            e.Product.ID,
 		AffectedQuantity:     e.AffectedQuantity,
-		SupplierName:         e.SupplierName,
-		ValidityTill:         e.ValidityTill,
-		AffectedProcess:      e.AffectedProcess,
+		SupplierName:         derefString(e.SupplierName),
+		ValidityTill:         derefTime(e.ValidityTill),
+		AffectedProcess:      derefString(e.AffectedProcess),
 		RequiredCondition:    e.RequiredCondition,
 		ActualDeviation:      e.ActualDeviation,
 		ReasonForRequest:     e.ReasonForRequest,
 		PotentialImpact:      e.PotentialImpact,
 		ReferenceComment:     e.ReferenceComment,
-		IsRequestFeasible:    e.IsRequestFeasible,
-		FeasibilityRemark:    e.FeasibilityRemark,
-		RiskStatus:           e.RiskStatus,
-		InvestigationRemark:  e.InvestigationRemark,
-		CapaRemark:           e.CapaRemark,
 		IsRequestApproved:    e.IsRequestApproved,
 		ApprovalDetails:      e.ApprovalDetails,
 		IsCapaEffective:      e.IsCapaEffective,
@@ -356,11 +354,6 @@ func DeviationRequestsLogEntityToDeviationRequestsLogAPIModelResponse(e entity.D
 		ReasonForRequest:         e.ReasonForRequest,
 		PotentialImpact:          e.PotentialImpact,
 		ReferenceComment:         e.ReferenceComment,
-		IsRequestFeasible:        e.IsRequestFeasible,
-		FeasibilityRemark:        e.FeasibilityRemark,
-		RiskStatus:               e.RiskStatus,
-		InvestigationRemark:      e.InvestigationRemark,
-		CapaRemark:               e.CapaRemark,
 		IsRequestApproved:        e.IsRequestApproved,
 		ApprovalDetails:          e.ApprovalDetails,
 		IsCapaEffective:          e.IsCapaEffective,
@@ -372,4 +365,237 @@ func DeviationRequestsLogEntityToDeviationRequestsLogAPIModelResponse(e entity.D
 	return list
 }
 
+// deviationAttachmentDownloadPathFormat is the relative download route of an attachment.
+const deviationAttachmentDownloadPathFormat = "/qms-core/deviation-request/%s/attachments/%s"
+
+// deviationTimestamp formats an event time as {date, time} in IST. Nil or zero gives empty strings.
+func deviationTimestamp(t *time.Time) coreAPIModel.DeviationTimestamp {
+	if t == nil {
+		return coreAPIModel.DeviationTimestamp{}
+	}
+	return coreAPIModel.DeviationTimestamp{Date: utils.FormatDateIST(*t), Time: utils.FormatTimeIST(*t)}
+}
+
+func deviationTimestampValue(t time.Time) coreAPIModel.DeviationTimestamp {
+	return deviationTimestamp(&t)
+}
+
+func deviationAttachmentItems(requestUUID string, views []entity.DeviationAttachmentView, types ...string) []coreAPIModel.DeviationAttachmentItem {
+	items := make([]coreAPIModel.DeviationAttachmentItem, 0, len(views))
+	for _, v := range views {
+		match := false
+		for _, t := range types {
+			if v.AttachmentType == t {
+				match = true
+				break
+			}
+		}
+		if !match {
+			continue
+		}
+		items = append(items, coreAPIModel.DeviationAttachmentItem{
+			UUID:         v.UUID,
+			Category:     v.AttachmentType,
+			UploadedBy:   v.UploaderName,
+			UploadedAt:   deviationTimestampValue(v.CreatedAt),
+			DownloadPath: fmt.Sprintf(deviationAttachmentDownloadPathFormat, requestUUID, v.UUID),
+		})
+	}
+	return items
+}
+
+func deviationPlanItems(plans []entity.DeviationActionPlan, planType string) []coreAPIModel.DeviationPlanItem {
+	items := make([]coreAPIModel.DeviationPlanItem, 0, len(plans))
+	for _, p := range plans {
+		if p.PlanType != planType {
+			continue
+		}
+		items = append(items, coreAPIModel.DeviationPlanItem{
+			UUID:               p.UUID,
+			RootCause:          p.RootCause,
+			ActionPlan:         p.ActionPlan,
+			ResponsibleUser:    p.ResponsibleUserName,
+			TargetDate:         utils.FormatDateIST(p.TargetDate),
+			ImplementationDate: utils.FormatDateIST(p.ImplementationDate),
+			Status:             p.Status,
+			Remark:             p.Remark,
+		})
+	}
+	return items
+}
+
+// DeviationDetailEntityToDeviationDetailResponse converts the detail read model to the step-wise response.
+// Collections are never nil. Step 3 and step 4 are empty objects until their workflow step exists.
+// Investigations are always empty: no investigation plan type is defined yet (design M5).
+func DeviationDetailEntityToDeviationDetailResponse(d entity.DeviationDetail) coreAPIModel.DeviationDetailResponse {
+	r := d.Request
+	steps := make([]coreAPIModel.DeviationDetailWorkflowStep, 0, len(d.Steps))
+	var step3Exists, step4Exists bool
+	var step3Status, step4Status string
+	for _, s := range d.Steps {
+		users := make([]coreAPIModel.DeviationDetailWorkflowStepUser, 0, len(s.Users))
+		for _, u := range s.Users {
+			users = append(users, coreAPIModel.DeviationDetailWorkflowStepUser{Name: u.Name, Status: u.Status})
+		}
+		steps = append(steps, coreAPIModel.DeviationDetailWorkflowStep{
+			Name:        s.StepName,
+			SequenceNo:  s.SequenceNo,
+			Status:      s.Status,
+			StartedAt:   deviationTimestamp(s.StartedAt),
+			CompletedAt: deviationTimestamp(s.CompletedAt),
+			Users:       users,
+		})
+		switch s.StepName {
+		case commonConstants.STEP_NAME_DEVIATION_APPROVAL:
+			step3Exists, step3Status = true, s.Status
+		case commonConstants.STEP_NAME_CAPA_IMPLEMENTATION:
+			step4Exists, step4Status = true, s.Status
+		}
+	}
+
+	cftRefs := make([]coreAPIModel.DeviationCftMemberRef, 0, len(d.CftMembers))
+	members := make([]coreAPIModel.DeviationStep2Member, 0, len(d.CftMembers))
+	for _, m := range d.CftMembers {
+		cftRefs = append(cftRefs, coreAPIModel.DeviationCftMemberRef{
+			Name:       m.Name,
+			Department: coreAPIModel.DeviationRef{UUID: m.DepartmentUUID, Name: m.DepartmentName},
+		})
+		members = append(members, coreAPIModel.DeviationStep2Member{
+			Name:       m.Name,
+			Department: m.DepartmentName,
+			Status:     m.Status,
+			Assessment: coreAPIModel.DeviationAssessment{
+				IsRequestFeasible:    m.IsRequestFeasible,
+				FeasibilityRemark:    m.FeasibilityRemark,
+				RiskStatus:           m.RiskStatus,
+				IsValidationRequired: m.IsValidationRequired,
+				ValidationRemark:     m.ValidationRemark,
+			},
+			FeasibilityAttachments: deviationAttachmentItems(r.UUID, m.Attachments, commonConstants.ATTACHMENT_TYPE_FEASIBILITY),
+			ValidationAttachments:  deviationAttachmentItems(r.UUID, m.Attachments, commonConstants.ATTACHMENT_TYPE_RISK),
+			MitigationPlans:        deviationPlanItems(m.Plans, commonConstants.PLAN_TYPE_MITIGATION_PLAN),
+			Investigations:         []coreAPIModel.DeviationPlanItem{},
+			CapaPlans:              deviationPlanItems(m.Plans, commonConstants.PLAN_TYPE_PREPARE_CAPA_PLAN),
+		})
+	}
+
+	resp := coreAPIModel.DeviationDetailResponse{
+		UUID:               r.UUID,
+		DeviationRequestNo: DeviationRequestNoForAPI(r.DeviationRequestNo),
+		Status:             r.Status,
+		Workflow:           coreAPIModel.DeviationWorkflow{CurrentStep: d.CurrentStep, Steps: steps},
+		Step1: coreAPIModel.DeviationStep1{
+			Details: coreAPIModel.DeviationDetails{
+				Type:              r.Type,
+				Description:       r.Description,
+				Criticality:       r.Criticality,
+				AffectedQuantity:  r.AffectedQuantity,
+				SupplierName:      derefString(r.SupplierName),
+				ValidityTill:      utils.FormatDateIST(derefTime(r.ValidityTill)),
+				AffectedProcess:   derefString(r.AffectedProcess),
+				RequiredCondition: r.RequiredCondition,
+				ActualDeviation:   r.ActualDeviation,
+				ReasonForRequest:  r.ReasonForRequest,
+				PotentialImpact:   r.PotentialImpact,
+				ReferenceComment:  r.ReferenceComment,
+			},
+			Plant:        coreAPIModel.DeviationRef{UUID: r.Plant.UUID, Name: r.Plant.PlantName},
+			BusinessUnit: coreAPIModel.DeviationRef{UUID: r.BuUUID, Name: r.BuName},
+			Product: coreAPIModel.DeviationProductRef{
+				UUID: r.Product.UUID, Name: r.Product.ProductName,
+				PartNo: r.Product.PartNo, SerialNo: r.Product.ProductSerialNo,
+			},
+			Initiator: coreAPIModel.DeviationPersonRef{Name: d.InitiatorName},
+			Attachments: deviationAttachmentItems(r.UUID, d.Attachments,
+				commonConstants.ATTACHMENT_TYPE_DRAWING, commonConstants.ATTACHMENT_TYPE_REF_DOCUMENT, commonConstants.ATTACHMENT_TYPE_IMMEDIATE_ACTION),
+			CftMembers: cftRefs,
+		},
+		Step2: coreAPIModel.DeviationStep2{Members: members},
+		Step3: struct{}{},
+		Step4: struct{}{},
+	}
+	if step3Exists {
+		resp.Step3 = coreAPIModel.DeviationStep3{
+			Status:            step3Status,
+			IsRequestApproved: r.IsRequestApproved,
+			Remark:            r.ApprovalDetails,
+			ApprovedBy:        d.ApprovedBy,
+			ApprovedAt:        deviationTimestamp(d.ApprovedAt),
+			Attachments:       deviationAttachmentItems(r.UUID, d.Attachments, commonConstants.ATTACHMENT_TYPE_APPROVAL),
+		}
+	}
+	if step4Exists {
+		resp.Step4 = coreAPIModel.DeviationStep4{
+			Status:              step4Status,
+			Plans:               deviationPlanItems(d.ActionPlans, commonConstants.PLAN_TYPE_PREPARE_CAPA_PLAN),
+			ImplementationPlans: deviationPlanItems(d.ActionPlans, commonConstants.PLAN_TYPE_IMPLEMENT_CAPA_PLAN),
+			IsCapaEffective:     r.IsCapaEffective,
+			Remark:              r.EffectivenessRemarks,
+			QAManager:           d.QAManager,
+			Attachments: deviationAttachmentItems(r.UUID, d.Attachments,
+				commonConstants.ATTACHMENT_TYPE_CAPA, commonConstants.ATTACHMENT_TYPE_EFFECTIVENESS),
+		}
+	}
+	return resp
+}
+
+// DeviationListItemEntityToDeviationListItemResponse converts one list row to its response.
+func DeviationListItemEntityToDeviationListItemResponse(e entity.DeviationListItem) coreAPIModel.DeviationListItemResponse {
+	return coreAPIModel.DeviationListItemResponse{
+		UUID:               e.UUID,
+		DeviationRequestNo: DeviationRequestNoForAPI(e.DeviationRequestNo),
+		Type:               e.Type,
+		Criticality:        e.Criticality,
+		Status:             e.Status,
+		CurrentStep:        e.CurrentStep,
+		Plant:              coreAPIModel.DeviationRef{UUID: e.PlantUUID, Name: e.PlantName},
+		BusinessUnit:       coreAPIModel.DeviationRef{UUID: e.BuUUID, Name: e.BuName},
+		Product:            coreAPIModel.DeviationRef{UUID: e.ProductUUID, Name: e.ProductName},
+		Initiator:          coreAPIModel.DeviationRef{UUID: e.InitiatorUUID, Name: e.InitiatorName},
+		Approver:           coreAPIModel.DeviationRef{UUID: e.ApproverUUID, Name: e.ApproverName},
+		ApprovedAt:         deviationTimestamp(e.ApprovedAt),
+		CreatedAt:          deviationTimestampValue(e.CreatedAt),
+		UpdatedAt:          deviationTimestampValue(e.UpdatedAt),
+	}
+}
+
+// DeviationListEntityToDeviationListResponse builds the paginated list response. The item
+// slice is never nil, so an empty page serializes as [].
+func DeviationListEntityToDeviationListResponse(totalRecords, perPage int, items []entity.DeviationListItem) coreAPIModel.DeviationListResponse {
+	resp := coreAPIModel.DeviationListResponse{
+		TotalRecords:       totalRecords,
+		NoOfRecordsPerPage: perPage,
+		DeviationRequests:  make([]coreAPIModel.DeviationListItemResponse, 0, len(items)),
+	}
+	for _, item := range items {
+		resp.DeviationRequests = append(resp.DeviationRequests, DeviationListItemEntityToDeviationListItemResponse(item))
+	}
+	return resp
+}
+
 //-----==-----==DO NOT ADD CODE BELOW THIS LINE------
+
+// derefString returns the pointed-to value, or "" for nil.
+func derefString(p *string) string {
+	if p == nil {
+		return ""
+	}
+	return *p
+}
+
+// derefTime returns the pointed-to value, or the zero time for nil.
+func derefTime(p *time.Time) time.Time {
+	if p == nil {
+		return time.Time{}
+	}
+	return *p
+}
+
+// DeviationRequestNoForAPI returns the request number to show to clients. The draft placeholder
+// stored in the database (see commonConstants.DEVIATION_REQUEST_NO_DRAFT_PREFIX) is shown as "".
+func DeviationRequestNoForAPI(stored string) string {
+	if strings.HasPrefix(stored, commonConstants.DEVIATION_REQUEST_NO_DRAFT_PREFIX) {
+		return ""
+	}
+	return stored
+}

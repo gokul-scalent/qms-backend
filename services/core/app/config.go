@@ -77,6 +77,8 @@ func NewDeviationBucketResolver(cfg *awss3.Config) service.BucketResolver {
 func NewDeviationAttachmentLimits(cfg *awss3.Config) service.DeviationAttachmentLimits {
 	return service.DeviationAttachmentLimits{
 		MaxAttachments:      service.DEFAULT_DEVIATION_MAX_ATTACHMENTS,
+		MaxPerCategory:      service.DEFAULT_DEVIATION_MAX_PER_CATEGORY,
+		AllowedExtensions:   service.DefaultDeviationAllowedExtensions(),
 		MaxFileSizeBytes:    cfg.MaxUploadSizeBytes,
 		AllowedContentTypes: service.DefaultDeviationAllowedContentTypes(),
 	}

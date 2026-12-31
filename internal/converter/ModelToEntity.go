@@ -210,6 +210,17 @@ func GaugeMaintenancePlanModelToGaugeMaintenancePlanEntity(m model.GaugeMaintena
 }
 
 func DeviationRequestModelToDeviationRequestEntity(m model.DeviationRequest) entity.DeviationRequest {
+	var supplierName, affectedProcess *string
+	var validityTill *time.Time
+	if m.SupplierName.Valid {
+		supplierName = &m.SupplierName.String
+	}
+	if m.AffectedProcess.Valid {
+		affectedProcess = &m.AffectedProcess.String
+	}
+	if m.ValidityTill.Valid {
+		validityTill = &m.ValidityTill.Time
+	}
 	e := entity.DeviationRequest{
 
 		ID:                   m.ID,
@@ -222,19 +233,14 @@ func DeviationRequestModelToDeviationRequestEntity(m model.DeviationRequest) ent
 		BuID:                 m.BuID,
 		Product:              entity.Product{ID: m.ProductID},
 		AffectedQuantity:     m.AffectedQuantity,
-		SupplierName:         m.SupplierName.String,
-		ValidityTill:         m.ValidityTill.Time,
-		AffectedProcess:      m.AffectedProcess.String,
+		SupplierName:         supplierName,
+		ValidityTill:         validityTill,
+		AffectedProcess:      affectedProcess,
 		RequiredCondition:    m.RequiredCondition.String,
 		ActualDeviation:      m.ActualDeviation.String,
 		ReasonForRequest:     m.ReasonForRequest.String,
 		PotentialImpact:      m.PotentialImpact.String,
 		ReferenceComment:     m.ReferenceComment.String,
-		IsRequestFeasible:    m.IsRequestFeasible.String,
-		FeasibilityRemark:    m.FeasibilityRemark.String,
-		RiskStatus:           m.RiskStatus.String,
-		InvestigationRemark:  m.InvestigationRemark.String,
-		CapaRemark:           m.CapaRemark.String,
 		IsRequestApproved:    m.IsRequestApproved.String,
 		ApprovalDetails:      m.ApprovalDetails.String,
 		IsCapaEffective:      m.IsCapaEffective.String,
@@ -382,3 +388,16 @@ func DeviationRequestsLogModelToDeviationRequestsLogEntity(m model.DeviationRequ
 }
 
 //-----==-----==DO NOT ADD CODE BELOW THIS LINE------
+
+// DeviationAttachmentDetailRowToDeviationAttachmentView maps a joined detail row to its view entity.
+func DeviationAttachmentDetailRowToDeviationAttachmentView(m model.DeviationAttachmentDetailRow) entity.DeviationAttachmentView {
+	return entity.DeviationAttachmentView{
+		UUID:           m.UUID,
+		AttachmentType: m.AttachmentType,
+		FilePath:       m.FilePath.String,
+		CreatedAt:      m.CreatedAt,
+		CreatedBy:      int(m.CreatedBy.Int64),
+		UploaderName:   m.UploaderName,
+		ActionPlanUUID: m.ActionPlanUUID.String,
+	}
+}

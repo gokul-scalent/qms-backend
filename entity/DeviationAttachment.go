@@ -24,6 +24,19 @@ type DeviationAttachment struct {
 	Data        []byte
 }
 
+// DeviationAttachmentView is one attachment of the deviation detail read.
+// FilePath is internal (used to fetch the object) and must never be returned to the API.
+type DeviationAttachmentView struct {
+	UUID           string
+	AttachmentType string
+	FilePath       string
+	CreatedAt      time.Time
+	// CreatedBy is the uploader's internal user ID, used only to attribute the file to a CFT member. Zero when unknown.
+	CreatedBy      int
+	UploaderName   string
+	ActionPlanUUID string
+}
+
 // AttachmentInput is one uploaded file of a create request, before it is stored.
 type AttachmentInput struct {
 	Body           io.Reader
@@ -31,5 +44,5 @@ type AttachmentInput struct {
 	FileName       string
 	DeclaredType   string
 	AttachmentType string
-	ActionPlanID   int
+	ActionPlanUUID string
 }

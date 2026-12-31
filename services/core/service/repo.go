@@ -133,11 +133,35 @@ type DeviationRequestRepo interface {
 	CreateDeviationRequest(ctx context.Context, deviationRequest entity.DeviationRequest) (int, errors.Response)
 	// CreateDeviationRequestWithAttachments inserts the request and its attachment rows in one transaction.
 	CreateDeviationRequestWithAttachments(ctx context.Context, deviationRequest entity.DeviationRequest, attachments []entity.DeviationAttachment) (int, errors.Response)
+	// CreateDraftDeviationRequest resolves the Plant, BU and Product UUIDs and, in one transaction, inserts a
+	// DRAFT request created by createdBy, step 1 (DEVIATION_REQUEST) IN_PROGRESS, the Initiator step-user
+	// IN_PROGRESS and the attachment rows. It reads no sequence, writes no CFT rows and does not touch products.
+	// It returns the new request uuid.
+	CreateDraftDeviationRequest(ctx context.Context, deviationRequest entity.DeviationRequest, createdBy int, attachments []entity.DeviationAttachment) (string, errors.Response)
+	// SubmitDeviationRequest inserts a SUBMITTED request with its number, attachments, CFT rows and workflow
+	// steps in one transaction.
+	SubmitDeviationRequest(ctx context.Context, deviationRequest entity.DeviationRequest, createdBy int, attachments []entity.DeviationAttachment) (entity.DeviationSubmission, errors.Response)
 	PartialUpdateDeviationRequest(ctx context.Context, deviationRequest entity.DeviationRequest) errors.Response
+	// PartialUpdateDeviationRequestWithAttachments applies the non-nil patch fields, soft-deletes the given
+	// attachment UUIDs and inserts the new attachment rows in one transaction, under a row lock.
+	// Only the creator may edit (403) and only a DRAFT request (409). With submit true the request moves
+	// to SUBMITTED on the same transaction and the submission is returned.
+	// Plant and business unit cannot change once the request has left DRAFT.
+	PartialUpdateDeviationRequestWithAttachments(ctx context.Context, requestUUID string, actingUserID int, patch entity.DeviationRequestPatch, newAttachments []entity.DeviationAttachment, deleteAttachmentUUIDs []string, submit bool) (entity.DeviationSubmission, errors.Response)
 	DeleteDeviationRequest(ctx context.Context, deviationRequestID int) errors.Response
 	GetDeviationRequestbyID(ctx context.Context, deviationRequestID int) (entity.DeviationRequest, errors.Response)
-	ListDeviationRequest(ctx context.Context, filter *filters.ListFilter) (int, []entity.DeviationRequest, errors.Response)
+	ListDeviationRequest(ctx context.Context, userID int, filter *filters.ListFilter) (int, []entity.DeviationListItem, errors.Response)
+	// GetDeviationDetail returns the full request state for the detail response in a fixed number of queries.
+	// A missing request or one not visible to userID is a 404.
+	GetDeviationDetail(ctx context.Context, userID int, requestUUID string) (entity.DeviationDetail, errors.Response)
+	// GetActiveAttachmentForDownload returns the active attachment (with its internal FilePath) of a request
+	// visible to userID. Missing, soft-deleted, other-request or not-visible is a 404.
+	GetActiveAttachmentForDownload(ctx context.Context, userID int, requestUUID, attachmentUUID string) (entity.DeviationAttachment, errors.Response)
 	GetDeviationRequestDetails(ctx context.Context, selectColumns []string, table string, whereColumn []string, args []interface{}) (*entity.DeviationRequest, errors.Response)
+	// GetDeviationRequestByUUID returns the non-deleted request with the given uuid (404 if none).
+	GetDeviationRequestByUUID(ctx context.Context, requestUUID string) (entity.DeviationRequest, errors.Response)
+	// SoftDeleteDeviationRequestByUUID sets deleted_at on the non-deleted request with the given uuid (404 if none).
+	SoftDeleteDeviationRequestByUUID(ctx context.Context, requestUUID string) errors.Response
 }
 
 type DeviationAttachmentRepo interface {
@@ -145,6 +169,8 @@ type DeviationAttachmentRepo interface {
 	GetDeviationAttachmentDetails(ctx context.Context, selectColumns []string, table string, whereColumn []string, args []interface{}) (*entity.DeviationAttachment, errors.Response)
 	// ListActiveByDeviationRequestID returns the non-deleted attachment records of one deviation request.
 	ListActiveByDeviationRequestID(ctx context.Context, deviationRequestID int) ([]entity.DeviationAttachment, errors.Response)
+	// ListActiveByRequestForDetail returns active attachments with uploader name and action plan UUID in one query.
+	ListActiveByRequestForDetail(ctx context.Context, deviationRequestID int) ([]entity.DeviationAttachmentView, errors.Response)
 }
 
 type DeviationActionPlanRepo interface {
@@ -178,6 +204,29 @@ type DeviationRequestsLogRepo interface {
 	CreateDeviationRequestsLog(ctx context.Context, deviationRequestsLog entity.DeviationRequestsLog) (int, errors.Response)
 	GetDeviationRequestsLogbyID(ctx context.Context, deviationRequestsLogID int) (entity.DeviationRequestsLog, errors.Response)
 	GetDeviationRequestsLogDetails(ctx context.Context, selectColumns []string, table string, whereColumn []string, args []interface{}) (*entity.DeviationRequestsLog, errors.Response)
+}
+
+// DeviationWorkflowRepo persists the deviation workflow use cases. Each method opens and commits
+// its own transaction. Input is already validated and files are already uploaded (attachments
+// carry the stored object path); actingUserID comes from the session.
+type DeviationWorkflowRepo interface {
+	// SaveAssessment returns the step assignment created by a closing submit (step 3, PQ Head);
+	// the zero value means no new step was assigned.
+	SaveAssessment(ctx context.Context, reqUUID string, actingUserID int, assessment entity.CftAssessment, attachments []entity.DeviationAttachment, submit bool) (entity.StepAssignment, errors.Response)
+	AddActionPlan(ctx context.Context, reqUUID string, actingUserID int, plan entity.ActionPlanInput, attachments []entity.DeviationAttachment) (string, errors.Response)
+	UpdateActionPlan(ctx context.Context, reqUUID, planUUID string, actingUserID int, patch entity.ActionPlanPatch) errors.Response
+	DeleteActionPlan(ctx context.Context, reqUUID, planUUID string, actingUserID int) errors.Response
+	// DecideApproval returns the step assignment created by a YES decision (step 4, QA Manager);
+	// the zero value means no new step was assigned.
+	DecideApproval(ctx context.Context, reqUUID string, actingUserID int, decision entity.ApprovalDecision, attachments []entity.DeviationAttachment) (entity.StepAssignment, errors.Response)
+	SaveCapaImplementation(ctx context.Context, reqUUID string, actingUserID int, in entity.CapaImplementation, attachments []entity.DeviationAttachment, deleteAttachmentUUIDs []string) errors.Response
+	DecideEffectiveness(ctx context.Context, reqUUID string, actingUserID int, decision entity.EffectivenessDecision, attachments []entity.DeviationAttachment) errors.Response
+	// ResolveRoleUser returns the id of the active user holding roleCode for the given plant and
+	// business unit. Placeholder rule until open question 4 is answered.
+	ResolveRoleUser(ctx context.Context, roleCode string, plantID, buID int) (int, errors.Response)
+	// GetNotifyUser returns the name and email of an active user, for notifications only.
+	// Password and session fields are never loaded.
+	GetNotifyUser(ctx context.Context, userID int) (entity.User, errors.Response)
 }
 
 //-----==-----==DO NOT ADD CODE BELOW THIS LINE------

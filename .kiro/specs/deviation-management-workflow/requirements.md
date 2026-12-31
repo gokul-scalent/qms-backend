@@ -12,7 +12,9 @@ This document was written after inspecting the code (`services/core/web/Deviatio
 - Only `repo`, `entity`, `model` and converters exist for the other tables. There are no service, handler or route for them, and the repos only expose create, get-by-id and get-details for attachments, CFT members, workflow steps, workflow-step users and logs.
 - Existing handlers use numeric path IDs (`strconv.Atoi`), ignore the session, ignore `json.Unmarshal` errors on list filters, set no `uuid` or status, and have no ownership or status checks. The list query is `SELECT *` with no joins.
 - Existing `CreateDeviationRequest` writes columns that no longer exist in the live `deviation_requests` table (`is_request_feasible`, `feasibility_remark`, `risk_status`, `investigation_remark`, `capa_remark`). The existing insert and `SELECT *` model scan fail against the live schema until the Go model is reconciled.
-- There is no file upload or blob storage code. `config.yaml` has a `blobstorage` section, but no Go code reads it.
+- Attachment handling exists for create and read. `POST /` accepts `multipart/form-data` (`data`, `attachments`, `attachmentTypes`, `actionPlanIds`; parsed in `web/deviationMultipart.go`). `service.ValidateDeviationAttachments` checks count, size and detected content type. `DeviationRequestServiceImpl` uploads through `FileStorage` (S3 client in `internal/aws/s3`) to the Deviation bucket under the key `deviation/<uuid v4>`, and `insertDeviationAttachmentTx` writes the `deviation_attachments` rows in the request transaction. Uploaded objects are deleted when a later step fails. `GET /:id` downloads each active attachment and returns it inline (`DeviationRequestAttachmentResponse`) without the file path. `deviation_attachments` has no separate repo-level update or delete method.
+- The existing limits are a total of `DEFAULT_DEVIATION_MAX_ATTACHMENTS` (10) files per request, `MaxUploadSizeBytes` from the S3 config, and an allow-list of detected types that also includes `text/plain` and OOXML (zip). These are assumed defaults and differ from the per-category rules in Requirement 3.
+- The existing PATCH is also the attachment-management path: it accepts JSON or `multipart/form-data`, adds files through the same upload code as create, and soft-deletes attachments listed in `deleteAttachmentUUIDs`. It reads the current status under a row lock and refuses to change `plant_id` or `bu_id` once the status is not `DRAFT`. The PATCH body (`UpdateDeviationRequestRequest`) uses pointer fields. The create body uses pointers for Supplier, Requested Validity Till and Affected Process/Operation.
 - There is no financial-year helper. `pkg/utils/date.go` only has `ConvertDBDateTimeToHumanReadableIST` (format `02 Jan 2006, 03:04 PM`, Asia/Kolkata).
 - The email service (`CommunicationService.SendNotification`) only handles `DEVIATION_REQUEST_REVIEW` for a user with role code `CFT`, using `SAMPLE_TEMPLATE`.
 - The only deviation-related migrations in `deployments/migrations` are for plants and business units. The deviation tables are not version-controlled.
@@ -52,6 +54,8 @@ This document was written after inspecting the code (`services/core/web/Deviatio
 - **Envelope**: The standard response `{code, status, message, data}` written through `pkg/utils`.
 - **Session_User**: The authenticated user from `projectContext.GetSessionFromContext`.
 - **Draft**: A Deviation_Request with `status = DRAFT`.
+- **Submitted_Request**: A Deviation_Request whose status is `SUBMITTED` or any later status (`ACCEPTED`, `REJECTED`), that is, any status other than `DRAFT`.
+- **Optional_Field**: A request-body field the client may omit. In Go request structs it is a pointer, so nil means "not sent" and a non-nil pointer to an empty or zero value means "sent as empty or zero".
 
 ## Requirements
 
@@ -73,6 +77,7 @@ This document was written after inspecting the code (`services/core/web/Deviatio
 10. WHEN a submission is accepted, THE Deviation_Module SHALL perform the request insert, workflow, CFT and step-user writes in one transaction and roll back all of them if any write fails.
 11. IF the body is not valid JSON or a field fails validation, THEN THE Deviation_Module SHALL return a 400 response through `ValidationErrorResponse` and no database write SHALL occur.
 12. WHEN a Deviation_Request is created, THE Deviation_Module SHALL return the new request `uuid` in the response `data`.
+13. THE Deviation_Module SHALL declare Supplier, Requested Validity Till and Affected Process/Operation as pointer fields in the create request struct, and SHALL store NULL for an omitted value instead of an empty string or a zero date.
 
 ### Requirement 2: Product part number and serial number
 
@@ -102,8 +107,12 @@ This document was written after inspecting the code (`services/core/web/Deviatio
 6. IF a file has a disallowed type, exceeds 100 MB, or would take a category above 5 files, THEN THE Deviation_Module SHALL return a 400 response naming the category and the rule, and SHALL store no file from that request.
 7. WHEN a Deviation_Request is submitted, THE Deviation_Module SHALL require at least one Specification/Drawing Reference Attachment.
 8. THE Deviation_Module SHALL treat Reference Documents and Reference Attachment as optional.
-9. THE Deviation_Module SHALL reuse the upload mechanism chosen under Open Question 6 and SHALL add no new storage dependency without a prior proposal.
+9. THE Deviation_Module SHALL reuse the existing upload mechanism (`FileStorage`, the Deviation bucket and the `deviation/<uuid v4>` object key) and SHALL add no new storage dependency without a prior proposal.
 10. THE Deviation_Module SHALL return Attachments with their `uuid`, category, file name and a download reference, and SHALL NOT return the internal `id`.
+11. THE Deviation_Module SHALL implement the per-category count, the PDF/PNG/JPG/JPEG allow-list and the 100 MB limit by extending `ValidateDeviationAttachments` and `DeviationAttachmentLimits`, and SHALL NOT add a second validator or a second upload path (limit values: see Open Question 23).
+12. THE Deviation_Module SHALL upload, store and read request Attachments through the existing multipart parsing, `uploadAttachments`, `insertDeviationAttachmentTx`, `ListActiveByDeviationRequestID` and `softDeleteDeviationAttachmentsTx`, and SHALL reuse them for the feasibility, validation, approval, CAPA and effectiveness attachments of later steps.
+13. WHEN an Attachment is deleted, THE Deviation_Module SHALL soft-delete the `deviation_attachments` row (`deleted_at`) and SHALL exclude it from every read, and SHALL keep the stored object so the history stays traceable (see Open Question 24).
+14. WHEN a database write fails after files were uploaded, THE Deviation_Module SHALL delete the objects uploaded by that request and SHALL return no storage detail (bucket, key or driver text) to the client.
 
 ### Requirement 4: Request number generation
 
@@ -149,6 +158,14 @@ This document was written after inspecting the code (`services/core/web/Deviatio
 7. IF any Attachment UUID does not belong to this request, THEN THE Deviation_Module SHALL return 400 and delete nothing.
 8. WHEN the status in the body is `SUBMITTED`, THE Deviation_Module SHALL run the full submission flow of Requirements 1, 2, 4 and 5 in one transaction and SHALL reject a second submission of the same request with 409.
 9. THE Deviation_Module SHALL NOT change `uuid`, `created_by`, `deviation_request_no` or `created_at` on update.
+10. WHILE a Deviation_Request is a Submitted_Request, THE Deviation_Module SHALL NOT change its `plant_id` or `bu_id`, and SHALL return 400 with a generic message when an update names a Plant or Business Unit that differs from the stored one. An update that repeats the stored value SHALL be accepted and SHALL write nothing for that field.
+11. THE Deviation_Module SHALL enforce AC 10 in the repository, in the same transaction as the update, after locking the request row (`SELECT ... FOR UPDATE`), so that a concurrent submission or a direct call to the service cannot bypass it, and SHALL NOT rely on handler validation alone.
+12. WHILE a Deviation_Request is a Submitted_Request, THE Deviation_Module SHALL keep every other field editable only as far as the existing workflow rules allow (AC 3 and Requirements 7 to 13), and SHALL NOT widen or narrow those rules because of AC 10.
+13. WHEN the same update changes the status from `DRAFT` to `SUBMITTED` and also changes Plant or Business Unit, THE Deviation_Module SHALL apply the change, because the request is still a Draft when the row is locked.
+14. THE Deviation_Module SHALL declare every field of the update request struct as a pointer, SHALL treat nil as "not sent" and leave the column unchanged, and SHALL write a non-nil Optional_Field even when it is an empty string or a zero value.
+15. WHEN a field is required in the database (for example Description, Plant, Business Unit, Product, Affected Quantity, Required Condition, Actual Deviation, Reason/Justification, Potential Impact, Reference Comment), THE Deviation_Module SHALL reject a sent empty value with 400 instead of clearing the column.
+16. WHEN the update contains new files or `deleteAttachmentUUIDs`, THE Deviation_Module SHALL apply the field update, the attachment deletions and the new attachment rows in one transaction, and SHALL check the Requirement 3 limits against the active attachments after the change.
+17. WHEN the update has neither new files nor attachment UUIDs, THE Deviation_Module SHALL use the existing update path and SHALL NOT start an upload.
 
 ### Requirement 7: Feasibility and risk assessment by CFT members
 
@@ -340,6 +357,7 @@ This document was written after inspecting the code (`services/core/web/Deviatio
 10. THE Deviation_Module SHALL add a unique key on (`deviation_request_id`, `step_name`) in `deviation_workflow_steps` and on (`deviation_workflow_steps_id`, `assigned_user_id`) in `deviation_workflow_steps_users`, to make duplicate step creation impossible at database level, subject to Open Question 16.
 11. THE Deviation_Module SHALL deliver the Casbin policy rows for the new routes as a migration or documented seed, after confirmation, and SHALL NOT change the Casbin matcher.
 12. THE Deviation_Module SHALL return generic error messages and SHALL NOT return SQL, driver text or stack traces.
+13. THE Deviation_Module SHALL treat `plant_id` and `bu_id` as immutable once the request is a Submitted_Request (Requirement 6, AC 10 and 11) for every write path that updates `deviation_requests`, including the paths added for Requirements 7 to 13.
 
 ### Requirement 19: Notifications
 
@@ -372,6 +390,7 @@ This document was written after inspecting the code (`services/core/web/Deviatio
 9. THE Deviation_Module SHALL pass `gofmt -l` on touched files, `go build ./...`, `go vet ./...` and `go test ./...`, and the final report SHALL list the results actually observed.
 10. THE Deviation_Module SHALL add no new dependency without a prior proposal.
 11. THE Deviation_Module SHALL update the README route list and `postman/` assets for the new routes.
+12. THE Deviation_Module SHALL cover the Plant/BU restriction (Draft allowed; Submitted_Request with a different value rejected; same value accepted; missing request returns 404), the pointer semantics (not sent, sent empty, sent value) and the attachment add and delete rules (foreign UUID rejected with nothing deleted, limit counted after deletions, uploaded objects removed when the write fails) with tests.
 
 ## Open Questions
 
@@ -382,7 +401,7 @@ Each item must be answered before the design is finalized. Nothing here has been
 3. **CFT selection.** `cft_members.deviation_type` is nullable. Does `NULL` mean "all types"? Must the plant also match (the table has `plant_id`)? What happens when a user appears in several departments? The live enum value is `CANGE_MGMT` (typo); no change is proposed, only noted.
 4. **PQ Head and QA Manager resolution.** Both `PLANT_QUALITY_HEAD` and `PQ_MANAGER` exist. Which code is the "PQ Head"? How is the right person chosen when several users hold the role: by plant, by BU, or first match? `user_roles` has no plant scope, and `user_plant_roles` (used in `repo/User.go`) is absent from the `qms_test` database. Which database and table is authoritative? Is the Session `Role` string a single active role?
 5. **Investigation and Root Cause Analysis records.** The `plan_type` enum has no investigation type, and the `investigation_remark` column no longer exists on `deviation_requests`. Should the Investigation/RCA be a plan type (needs an enum migration), a `PREPARE_CAPA_PLAN` row, or a free-text field on `deviation_cft_members` (needs a column)?
-6. **File upload.** No upload or blob storage code exists. Which mechanism should be used (S3 via the `blobstorage` config, local disk)? What is stored in `file_path`? How are files downloaded, and by whom? How is file content type verified? Is a 100 MB limit compatible with the server's `readTimeout` and `writeTimeout` of 2 seconds in `config.yaml`?
+6. **File upload.** S3 upload, key generation and content-type detection already exist (see Current state). `file_path` holds the object key. Who may download which attachment, and does the inline base64 response in `GET /:id` stay, given a 100 MB per-file limit and up to 15 files per request? Is a 100 MB limit compatible with the server's `readTimeout` and `writeTimeout` of 2 seconds in `config.yaml`?
 7. **Attachment categories to `attachment_type`.** Proposed (to confirm): Specification/Drawing Reference = `DRAWING`, Reference Documents = `REF_DOCUMENT`, feasibility attachments = `FEASIBILITY`, validation attachments = `RISK`, approval = `APPROVAL`, CAPA = `CAPA`, effectiveness = `EFFECTIVENESS`. "Reference Attachment" has no obvious type (`IMMEDIATE_ACTION` is the only unused one). Which type, if any, does it use? Attachments have no CFT-member link, so per-member attribution relies on `created_by`.
 8. **Responsible department.** `deviation_action_plan` has no department column. Options: derive it from the responsible user's `cft_members` or `deviation_cft_members` row, or add a `responsible_department_id` column. A user can sit in several departments and the responsible user may not be a CFT member. Which option?
 9. **QA Manager implementation data on CFT rows.** `implementation_date`, `remark` and `status` already exist on `deviation_action_plan` and the CFT flow does not use them, so no schema change appears needed. The CFT `status` default is `PENDING`. Is it acceptable that a CFT record's `status` and `remark` are later used by the QA Manager? Is an implementation attachment tied to the row via `deviation_action_plan_id` enough? Is a link from an `IMPLEMENT_CAPA_PLAN` record to the plan it implements needed (needs a column)?
@@ -399,3 +418,6 @@ Each item must be answered before the design is finalized. Nothing here has been
 20. **Sending a rejected request back.** The requirements stop at `REJECTED` and `ACCEPTED`. Can an Initiator revise and resubmit a rejected request, and is a rejected-by-CFT path (`is_request_feasible = NO`) a block, an advisory, or a trigger for rejection at step 2?
 21. **Existing live DB drift.** Confirm the live `qms_test` schema is the reference, and that the five dropped `deviation_requests` columns should be removed from the Go code rather than re-added to the table.
 22. **Casbin and `Access()`.** `Access()` is enabled in `registry.go`, and `casbin_policy` holds 36 rows with none for deviation routes. Confirm which roles get which routes (the policy rows are access decisions, not derived from this spec).
+23. **Attachment limits.** The existing code allows 10 files in total and also accepts `text/plain` and OOXML files. The requirement is 5 files per category, PDF/PNG/JPG/JPEG only, 100 MB each. Should the existing allow-list be narrowed for the deviation module, and is `MaxUploadSizeBytes` in the S3 config set to 100 MB?
+24. **Deleted attachment objects.** Deleted attachments are soft-deleted in the database and their objects stay in the bucket. Is that retention acceptable, or should objects be removed after a retention period?
+25. **Plant and BU lock scope.** The restriction applies from `SUBMITTED` onward and also to `ACCEPTED` and `REJECTED`. Is a controlled change of Plant or Business Unit ever needed (for example by an administrator or on resubmission after rejection, see Open Question 20)? The request number contains the BU code, so a later change would also affect it.

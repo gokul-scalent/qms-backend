@@ -134,6 +134,12 @@ var CoreModuleSet = wire.NewSet(
 	repo.NewDeviationRequestsLogRepoImpl,
 	wire.Bind(new(service.DeviationRequestsLogRepo), new(*repo.DeviationRequestsLogRepoImpl)),
 
+	repo.NewDeviationWorkflowRepoImpl,
+	wire.Bind(new(service.DeviationWorkflowRepo), new(*repo.DeviationWorkflowRepoImpl)),
+
+	service.NewDeviationWorkflowServiceImpl,
+	wire.Bind(new(service.DeviationWorkflowService), new(*service.DeviationWorkflowServiceImpl)),
+
 	NewS3Config,
 	NewDeviationBucketResolver,
 	NewDeviationAttachmentLimits,

@@ -2,6 +2,7 @@ package converter
 
 import (
 	"strings"
+	"time"
 
 	"github.com/scalent.io/qms-backend/apimodel"
 	coreAPIModel "github.com/scalent.io/qms-backend/apimodel/core"
@@ -349,9 +350,13 @@ func DeviationRequestAPIToDeviationRequestEntity(request *coreAPIModel.Deviation
 		Type:              request.Type,
 		Description:       request.Description,
 		Criticality:       request.Criticality,
-		Plant:             entity.Plant{ID: request.PlantID},
-		BuID:              request.BuID,
-		Product:           entity.Product{ID: request.ProductID},
+		Plant:             entity.Plant{UUID: request.PlantUUID},
+		Product:           entity.Product{UUID: request.ProductUUID},
+		PlantUUID:         request.PlantUUID,
+		BuUUID:            request.BuUUID,
+		ProductUUID:       request.ProductUUID,
+		PartNo:            request.PartNo,
+		SerialNo:          request.SerialNo,
 		AffectedQuantity:  request.AffectedQuantity,
 		SupplierName:      request.SupplierName,
 		ValidityTill:      request.ValidityTill,
@@ -368,35 +373,37 @@ func DeviationRequestAPIToDeviationRequestEntity(request *coreAPIModel.Deviation
 }
 func UpdateDeviationRequestAPIRequestToDeviationRequestEntity(request *coreAPIModel.UpdateDeviationRequestRequest) entity.DeviationRequest {
 	e := entity.DeviationRequest{
-
-		Type:                 request.Type,
-		Description:          request.Description,
-		Criticality:          request.Criticality,
-		Plant:                entity.Plant{ID: request.PlantID},
-		BuID:                 request.BuID,
-		Product:              entity.Product{ID: request.ProductID},
-		AffectedQuantity:     request.AffectedQuantity,
+		Type:                 derefString(request.Type),
+		Description:          derefString(request.Description),
+		Criticality:          derefString(request.Criticality),
+		PlantUUID:            derefString(request.PlantUUID),
+		BuUUID:               derefString(request.BuUUID),
+		ProductUUID:          derefString(request.ProductUUID),
+		AffectedQuantity:     derefString(request.AffectedQuantity),
 		SupplierName:         request.SupplierName,
 		ValidityTill:         request.ValidityTill,
 		AffectedProcess:      request.AffectedProcess,
-		RequiredCondition:    request.RequiredCondition,
-		ActualDeviation:      request.ActualDeviation,
-		ReasonForRequest:     request.ReasonForRequest,
-		PotentialImpact:      request.PotentialImpact,
-		ReferenceComment:     request.ReferenceComment,
-		IsRequestFeasible:    request.IsRequestFeasible,
-		FeasibilityRemark:    request.FeasibilityRemark,
-		RiskStatus:           request.RiskStatus,
-		InvestigationRemark:  request.InvestigationRemark,
-		CapaRemark:           request.CapaRemark,
-		IsRequestApproved:    request.IsRequestApproved,
-		ApprovalDetails:      request.ApprovalDetails,
-		IsCapaEffective:      request.IsCapaEffective,
-		EffectivenessRemarks: request.EffectivenessRemarks,
-		Status:               request.Status,
+		RequiredCondition:    derefString(request.RequiredCondition),
+		ActualDeviation:      derefString(request.ActualDeviation),
+		ReasonForRequest:     derefString(request.ReasonForRequest),
+		PotentialImpact:      derefString(request.PotentialImpact),
+		ReferenceComment:     derefString(request.ReferenceComment),
+		IsRequestApproved:    derefString(request.IsRequestApproved),
+		ApprovalDetails:      derefString(request.ApprovalDetails),
+		IsCapaEffective:      derefString(request.IsCapaEffective),
+		EffectivenessRemarks: derefString(request.EffectivenessRemarks),
+		Status:               derefString(request.Status),
 	}
 
 	return e
+}
+
+// derefInt returns the pointed-to value, or 0 for nil.
+func derefInt(p *int) int {
+	if p == nil {
+		return 0
+	}
+	return *p
 }
 
 func DeviationAttachmentAPIToDeviationAttachmentEntity(request *coreAPIModel.DeviationAttachment) entity.DeviationAttachment {
@@ -627,4 +634,135 @@ func UpdateDeviationRequestsLogAPIRequestToDeviationRequestsLogEntity(request *c
 	return e
 }
 
+// apiDateLayout is the date format of workflow request fields.
+const apiDateLayout = "2006-01-02"
+
+// parseAPIDate parses a "2006-01-02" request date. The result is midnight UTC.
+func parseAPIDate(s string) (time.Time, error) {
+	return time.Parse(apiDateLayout, strings.TrimSpace(s))
+}
+
+// parseOptionalAPIDate parses a date that may be absent (nil stays nil).
+func parseOptionalAPIDate(s *string) (*time.Time, error) {
+	if s == nil {
+		return nil, nil
+	}
+	t, err := parseAPIDate(*s)
+	if err != nil {
+		return nil, err
+	}
+	return &t, nil
+}
+
+// trimOptional trims a sent string; nil stays nil.
+func trimOptional(s *string) *string {
+	if s == nil {
+		return nil
+	}
+	t := strings.TrimSpace(*s)
+	return &t
+}
+
+// CftAssessmentAPIToCftAssessmentEntity maps the assessment body to the domain type.
+func CftAssessmentAPIToCftAssessmentEntity(request *coreAPIModel.CftAssessmentRequest) entity.CftAssessment {
+	return entity.CftAssessment{
+		IsRequestFeasible:    trimOptional(request.IsRequestFeasible),
+		FeasibilityRemark:    trimOptional(request.FeasibilityRemark),
+		RiskStatus:           trimOptional(request.RiskStatus),
+		IsValidationRequired: trimOptional(request.IsValidationRequired),
+		ValidationRemark:     trimOptional(request.ValidationRemark),
+	}
+}
+
+// ActionPlanAPIToActionPlanInputEntity maps a new action plan body to the domain type.
+// A date that does not match 2006-01-02 returns an error.
+func ActionPlanAPIToActionPlanInputEntity(request *coreAPIModel.ActionPlanRequest) (entity.ActionPlanInput, error) {
+	target, err := parseAPIDate(request.TargetDate)
+	if err != nil {
+		return entity.ActionPlanInput{}, err
+	}
+	impl, err := parseOptionalAPIDate(request.ImplementationDate)
+	if err != nil {
+		return entity.ActionPlanInput{}, err
+	}
+	e := entity.ActionPlanInput{
+		PlanType:                  strings.TrimSpace(request.PlanType),
+		RootCause:                 strings.TrimSpace(request.RootCause),
+		ActionPlan:                strings.TrimSpace(request.ActionPlan),
+		ResponsibleUserUUID:       strings.TrimSpace(request.ResponsibleUserUUID),
+		ResponsibleDepartmentUUID: strings.TrimSpace(request.ResponsibleDepartmentUUID),
+		TargetDate:                target,
+		ImplementationDate:        impl,
+		Status:                    derefString(request.Status),
+		Remark:                    derefString(request.Remark),
+	}
+	return e, nil
+}
+
+// ActionPlanPatchAPIToActionPlanPatchEntity maps a partial action plan body to the domain type.
+// A date that does not match 2006-01-02 returns an error.
+func ActionPlanPatchAPIToActionPlanPatchEntity(request *coreAPIModel.ActionPlanPatchRequest) (entity.ActionPlanPatch, error) {
+	target, err := parseOptionalAPIDate(request.TargetDate)
+	if err != nil {
+		return entity.ActionPlanPatch{}, err
+	}
+	impl, err := parseOptionalAPIDate(request.ImplementationDate)
+	if err != nil {
+		return entity.ActionPlanPatch{}, err
+	}
+	return entity.ActionPlanPatch{
+		RootCause:                 trimOptional(request.RootCause),
+		ActionPlan:                trimOptional(request.ActionPlan),
+		ResponsibleUserUUID:       trimOptional(request.ResponsibleUserUUID),
+		ResponsibleDepartmentUUID: trimOptional(request.ResponsibleDepartmentUUID),
+		TargetDate:                target,
+		ImplementationDate:        impl,
+		Status:                    trimOptional(request.Status),
+		Remark:                    trimOptional(request.Remark),
+	}, nil
+}
+
+// CapaImplementationAPIToCapaImplementationEntity maps the CAPA implementation body to the
+// domain type. A date that does not match 2006-01-02 returns an error.
+func CapaImplementationAPIToCapaImplementationEntity(request *coreAPIModel.CapaImplementationRequest) (entity.CapaImplementation, error) {
+	out := entity.CapaImplementation{}
+	for i := range request.PlanUpdates {
+		u := &request.PlanUpdates[i]
+		impl, err := parseOptionalAPIDate(u.ImplementationDate)
+		if err != nil {
+			return entity.CapaImplementation{}, err
+		}
+		out.PlanUpdates = append(out.PlanUpdates, entity.PlanImplementationUpdate{
+			PlanUUID:           strings.TrimSpace(u.PlanUUID),
+			ImplementationDate: impl,
+			Remark:             trimOptional(u.Remark),
+			Status:             trimOptional(u.Status),
+		})
+	}
+	for i := range request.ImplementationPlans {
+		plan, err := ActionPlanAPIToActionPlanInputEntity(&request.ImplementationPlans[i])
+		if err != nil {
+			return entity.CapaImplementation{}, err
+		}
+		out.ImplementationPlans = append(out.ImplementationPlans, plan)
+	}
+	return out, nil
+}
+
+// EffectivenessAPIToEffectivenessDecisionEntity maps the effectiveness body to the domain type.
+func EffectivenessAPIToEffectivenessDecisionEntity(request *coreAPIModel.EffectivenessRequest) entity.EffectivenessDecision {
+	return entity.EffectivenessDecision{
+		IsCapaEffective: strings.TrimSpace(request.IsCapaEffective),
+		Remark:          strings.TrimSpace(request.Remark),
+	}
+}
+
 //-----==-----==DO NOT ADD CODE BELOW THIS LINE------
+
+// ApprovalAPIToApprovalDecisionEntity maps the approval body to the domain type.
+func ApprovalAPIToApprovalDecisionEntity(request *coreAPIModel.ApprovalRequest) entity.ApprovalDecision {
+	return entity.ApprovalDecision{
+		IsRequestApproved: strings.TrimSpace(request.IsRequestApproved),
+		Remark:            strings.TrimSpace(request.Remark),
+	}
+}

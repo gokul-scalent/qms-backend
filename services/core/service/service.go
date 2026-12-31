@@ -121,12 +121,23 @@ type GaugeMaintenancePlanService interface {
 }
 
 type DeviationRequestService interface {
-	CreateDeviationRequest(ctx context.Context, deviationRequest entity.DeviationRequest) (int, errors.Response)
-	CreateDeviationRequestWithAttachments(ctx context.Context, deviationRequest entity.DeviationRequest, files []entity.AttachmentInput) (int, errors.Response)
+	// CreateDeviationRequest creates a DRAFT or SUBMITTED request for the session user. The result holds
+	// the new uuid, and the request number only when submitted.
+	CreateDeviationRequest(ctx context.Context, deviationRequest entity.DeviationRequest, files []entity.AttachmentInput) (entity.DeviationSubmission, errors.Response)
 	PartialUpdateDeviationRequest(ctx context.Context, deviationRequest entity.DeviationRequest) errors.Response
-	DeleteDeviationRequest(ctx context.Context, deviationRequestID int) errors.Response
-	GetDeviationRequestbyID(ctx context.Context, deviationRequestID int) (entity.DeviationRequest, errors.Response)
-	ListDeviationRequest(ctx context.Context, filter *filters.ListFilter) (int, []entity.DeviationRequest, errors.Response)
+	// PartialUpdateDeviationRequestWithAttachments patches a DRAFT request addressed by uuid. The acting
+	// user comes from the session (401 if none). With submit true the request is submitted on the same
+	// transaction and the submission is returned.
+	PartialUpdateDeviationRequestWithAttachments(ctx context.Context, requestUUID string, patch entity.DeviationRequestPatch, files []entity.AttachmentInput, deleteAttachmentUUIDs []string, submit bool) (entity.DeviationSubmission, errors.Response)
+	// DeleteDeviationRequest soft-deletes a DRAFT request by uuid; creator only (403), 409 if not DRAFT, 404 if missing.
+	DeleteDeviationRequest(ctx context.Context, requestUUID string) errors.Response
+	// GetDeviationRequestbyUUID returns the step-wise detail (401 without a session, 404 if missing or not visible).
+	GetDeviationRequestbyUUID(ctx context.Context, requestUUID string) (entity.DeviationDetail, errors.Response)
+	// DownloadDeviationAttachment returns the content of one active attachment of a visible request
+	// (401 without a session, 404 if missing or not visible). The caller must close Body.
+	DownloadDeviationAttachment(ctx context.Context, requestUUID, attachmentUUID string) (entity.FileDownload, errors.Response)
+	// ListDeviationRequest returns the requests visible to the session user (401 without a session).
+	ListDeviationRequest(ctx context.Context, filter *filters.ListFilter) (int, []entity.DeviationListItem, errors.Response)
 }
 
 // FileStorage is the shared object-storage utility for file content. Services that handle files
@@ -136,6 +147,19 @@ type FileStorage interface {
 	UploadFile(ctx context.Context, bucket, key string, file entity.FileUpload) errors.Response
 	DownloadFile(ctx context.Context, bucket, key string) (entity.FileDownload, errors.Response)
 	DeleteFile(ctx context.Context, bucket, key string) errors.Response
+}
+
+// DeviationWorkflowService runs the CFT assessment, approval, CAPA and effectiveness steps of a
+// deviation request. Request, plan and attachment references are UUIDs; the acting user comes
+// from the session, never from the input.
+type DeviationWorkflowService interface {
+	SaveAssessment(ctx context.Context, reqUUID string, assessment entity.CftAssessment, files []entity.AttachmentInput, submit bool) errors.Response
+	AddActionPlan(ctx context.Context, reqUUID string, plan entity.ActionPlanInput, files []entity.AttachmentInput) (string, errors.Response)
+	UpdateActionPlan(ctx context.Context, reqUUID, planUUID string, patch entity.ActionPlanPatch) errors.Response
+	DeleteActionPlan(ctx context.Context, reqUUID, planUUID string) errors.Response
+	DecideApproval(ctx context.Context, reqUUID string, decision entity.ApprovalDecision, files []entity.AttachmentInput) errors.Response
+	SaveCapaImplementation(ctx context.Context, reqUUID string, in entity.CapaImplementation, files []entity.AttachmentInput, deleteAttachmentUUIDs []string) errors.Response
+	DecideEffectiveness(ctx context.Context, reqUUID string, decision entity.EffectivenessDecision, files []entity.AttachmentInput) errors.Response
 }
 
 //-----==-----==DO NOT ADD CODE BELOW THIS LINE------

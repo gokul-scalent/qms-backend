@@ -104,7 +104,7 @@ func (e deviationTestEnv) newDeviationRequestEntity() entity.DeviationRequest {
 		BuID:               e.buID,
 		Product:            entity.Product{ID: e.productID},
 		AffectedQuantity:   "1",
-		ValidityTill:       time.Now().Add(24 * time.Hour),
+		ValidityTill:       func() *time.Time { t := time.Now().Add(24 * time.Hour); return &t }(),
 		Status:             "DRAFT",
 	}
 }
