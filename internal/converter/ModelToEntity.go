@@ -225,4 +225,34 @@ func GaugeMaintenancePlanModelToGaugeMaintenancePlanEntity(m model.GaugeMaintena
 	return e
 }
 
+func BusinessUnitDepartmentModelToBusinessUnitDepartmentEntity(m model.BusinessUnitDepartment) entity.BusinessUnitDepartment {
+	return entity.BusinessUnitDepartment{
+		ID:   m.ID,
+		UUID: m.UUID,
+		Plant: entity.Plant{
+			ID:           m.PlantID,
+			UUID:         m.PlantUUID,
+			PlantName:    m.PlantName,
+			AddressLine1: m.PlantAddress,
+			Status:       m.PlantStatus,
+		},
+		Bu: entity.BusinessUnit{
+			ID:     m.BuID,
+			UUID:   m.BuUUID,
+			Code:   m.BuCode,
+			Name:   m.BuName,
+			Status: m.BuStatus,
+		},
+		Department: entity.Department{
+			ID:             m.DepartmentID,
+			UUID:           m.DepartmentUUID,
+			DepartmentName: m.DepartmentName,
+			Status:         m.DepartmentStatus,
+		},
+		CreatedAt: m.CreatedAt,
+		UpdatedAt: m.UpdatedAt.Time,
+		DeletedAt: m.DeletedAt.Time,
+	}
+}
+
 //-----==-----==DO NOT ADD CODE BELOW THIS LINE------

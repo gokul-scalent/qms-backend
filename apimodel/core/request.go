@@ -230,4 +230,16 @@ type UpdateGaugeMaintenancePlanRequest struct {
 	CreatedBy           int    `json:"createdBy" binding:"omitempty"`
 }
 
+type BusinessUnitDepartment struct {
+	PlantUUID      string `json:"plantUUID" binding:"required,uuid"`
+	BuUUID         string `json:"buUUID" binding:"required,uuid"`
+	DepartmentUUID string `json:"departmentUUID" binding:"required,uuid"`
+}
+
+type UpdateBusinessUnitDepartmentRequest struct {
+	PlantUUID      string `json:"plantUUID" binding:"omitempty,uuid"`
+	BuUUID         string `json:"buUUID" binding:"omitempty,uuid"`
+	DepartmentUUID string `json:"departmentUUID" binding:"omitempty,uuid"`
+}
+
 //-----==-----==DO NOT ADD CODE BELOW THIS LINE------
