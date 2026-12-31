@@ -51,21 +51,21 @@ type ImportUsersResponse struct {
 }
 
 type PlantResponse struct {
-	ID           int        `json:"-"`
-	UUID         string     `json:"uuid"`
-	PlantName    string     `json:"plantName"`
-	AddressLine1 string     `json:"addressLine1"`
-	AddressLine2 string     `json:"addressLine2"`
-	CountryID    int64      `json:"countryId"`
-	CountryName  string     `json:"countryName"`
-	StateID      int64      `json:"stateId"`
-	StateName    string     `json:"stateName"`
-	CityID       int64      `json:"cityId"`
-	CityName     string     `json:"cityName"`
-	Pincode      string     `json:"pincode"`
-	Status       string     `json:"status"`
-	CreatedAt    time.Time  `json:"createdAt"`
-	UpdatedAt    *time.Time `json:"updatedAt"`
+	ID           int    `json:"-"`
+	UUID         string `json:"uuid"`
+	PlantName    string `json:"plantName"`
+	AddressLine1 string `json:"addressLine1"`
+	AddressLine2 string `json:"addressLine2"`
+	CountryID    int64  `json:"countryId"`
+	CountryName  string `json:"countryName"`
+	StateID      int64  `json:"stateId"`
+	StateName    string `json:"stateName"`
+	CityID       int64  `json:"cityId"`
+	CityName     string `json:"cityName"`
+	Pincode      string `json:"pincode"`
+	Status       string `json:"status"`
+	CreatedAt    string `json:"createdAt"`
+	UpdatedAt    string `json:"updatedAt"`
 }
 
 type PlantListResponse struct {
@@ -76,14 +76,14 @@ type PlantListResponse struct {
 }
 
 type BUResponse struct {
-	UUID      string    `json:"uuid"`
-	Code      string    `json:"code"`
-	Name      string    `json:"name"`
-	Status    string    `json:"status"`
-	PlantUUID string    `json:"plantUuid"`
-	PlantName string    `json:"plantName"`
-	CreatedAt time.Time `json:"createdAt"`
-	UpdatedAt time.Time `json:"updatedAt"`
+	UUID      string `json:"uuid"`
+	Code      string `json:"code"`
+	Name      string `json:"name"`
+	Status    string `json:"status"`
+	PlantUUID string `json:"plantUuid"`
+	PlantName string `json:"plantName"`
+	CreatedAt string `json:"createdAt"`
+	UpdatedAt string `json:"updatedAt"`
 }
 
 type BUListResponse struct {
@@ -153,6 +153,8 @@ type ProductResponse struct {
 	ProductDescription string `json:"productDescription"`
 	Status             string `json:"status"`
 	BatchNo            string `json:"batchNo"`
+	CreatedByName      string `json:"createdByName"`
+	CreatedAt          string `json:"createdAt"`
 }
 
 type ProductListResponse struct {
@@ -217,6 +219,22 @@ type GaugeMaintenancePlanListResponse struct {
 	TotalRecords         int `json:"totalRecords"`
 	NoOfRecordsPerPage   int `json:"noOfRecordsPerPage"`
 	GaugeMaintenancePlan []GaugeMaintenancePlanResponse
+}
+
+type PpapLevelDocumentResponse struct {
+	ID           int    `json:"-"`
+	UUID         string `json:"uUID"`
+	DocumentName string `json:"documentName"`
+	Level        string `json:"level"`
+	IsMandatory  bool   `json:"isMandatory"`
+	Status       string `json:"status"`
+}
+
+type PpapLevelDocumentListResponse struct {
+	TotalRecords         int                         `json:"totalRecords"`
+	TotalFilteredRecords int                         `json:"totalFilteredRecords"`
+	NoOfRecordsPerPage   int                         `json:"noOfRecordsPerPage"`
+	PpapLevelDocument    []PpapLevelDocumentResponse `json:"ppapLevelDocument"`
 }
 
 //-----==-----==DO NOT ADD CODE BELOW THIS LINE------

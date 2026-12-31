@@ -1,6 +1,8 @@
 package entity
 
-import "time"
+import (
+	"time"
+)
 
 type Product struct {
 	ID                 int
@@ -11,11 +13,13 @@ type Product struct {
 	BuName             string
 	ProductName        string
 	ProductSerialNo    string
-	PartNo             string
+	PartNo             *string
 	ProductDescription string
 	Status             string
+	CreatedByID        int
+	CreatedByName      string
 	CreatedAt          time.Time
 	UpdatedAt          time.Time
 	DeletedAt          time.Time
-	BatchNo            string
+	BatchNo            *string
 }

@@ -12,28 +12,18 @@ import (
 )
 
 type DepartmentServiceImpl struct {
-	departmentRepo  DepartmentRepo
-	commonFunctions CommonFunctionRepo
+	departmentRepo DepartmentRepo
 }
 
-func NewDepartmentServiceImpl(departmentRepo DepartmentRepo, commonFunctions CommonFunctionRepo) (*DepartmentServiceImpl, error) {
+func NewDepartmentServiceImpl(departmentRepo DepartmentRepo) (*DepartmentServiceImpl, error) {
 	return &DepartmentServiceImpl{
-		departmentRepo:  departmentRepo,
-		commonFunctions: commonFunctions,
+		departmentRepo: departmentRepo,
 	}, nil
 }
 
 func (s *DepartmentServiceImpl) CreateDepartment(ctx context.Context, department entity.Department) (int, errors.Response) {
 	reqID, _ := qmsContext.GetRequestIDFromContext(ctx)
 	log.Info("core>service>department: create department started", reqID)
-
-	deptUUID, err := s.commonFunctions.GenerateUUID(ctx, "departments")
-	if err != nil {
-		log.Error(err.Error(), reqID)
-		return 0, errors.ResponseInternalServerError("Unable to add department. Please try again later.")
-	}
-
-	department.UUID = deptUUID
 
 	departmentID, errResp := s.departmentRepo.CreateDepartment(ctx, department)
 	if errResp != nil {

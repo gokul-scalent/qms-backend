@@ -48,9 +48,15 @@ func (r *PlantRepoImpl) CreatePlant(ctx context.Context, plant entity.Plant) (in
 	reqID, _ := qmsContext.GetRequestIDFromContext(ctx)
 	log.Info("core>repo>plant: CreatePlant started", reqID)
 
-	res, err := r.db.ExecContext(ctx,
+	tx, err := r.db.BeginTx(ctx, nil)
+	if err != nil {
+		log.Error("core>repo>plant: CreatePlant begin tx failed: "+err.Error(), reqID)
+		return 0, errors.ResponseInternalServerError(errors.INTERNAL_SERVER_ERROR)
+	}
+	defer tx.Rollback()
+
+	res, err := tx.ExecContext(ctx,
 		`INSERT INTO plants (
-			uuid,
 			plant_name,
 			address_line_1,
 			address_line_2,
@@ -59,8 +65,7 @@ func (r *PlantRepoImpl) CreatePlant(ctx context.Context, plant entity.Plant) (in
 			city_id,
 			pincode,
 			status
-		) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)`,
-		plant.UUID,
+		) VALUES (?, ?, ?, ?, ?, ?, ?, ?)`,
 		plant.PlantName,
 		plantNullString(plant.AddressLine1),
 		plantNullString(plant.AddressLine2),
@@ -70,7 +75,6 @@ func (r *PlantRepoImpl) CreatePlant(ctx context.Context, plant entity.Plant) (in
 		plantNullString(plant.Pincode),
 		plantStatusOrDefault(plant.Status),
 	)
-
 	if err != nil {
 		log.Error("core>repo>plant: CreatePlant failed: "+err.Error(), reqID)
 		return 0, plantMapWriteError(err)
@@ -79,6 +83,11 @@ func (r *PlantRepoImpl) CreatePlant(ctx context.Context, plant entity.Plant) (in
 	id, err := res.LastInsertId()
 	if err != nil {
 		log.Error("core>repo>plant: CreatePlant last insert id failed: "+err.Error(), reqID)
+		return 0, errors.ResponseInternalServerError(errors.INTERNAL_SERVER_ERROR)
+	}
+
+	if err := tx.Commit(); err != nil {
+		log.Error("core>repo>plant: CreatePlant commit failed: "+err.Error(), reqID)
 		return 0, errors.ResponseInternalServerError(errors.INTERNAL_SERVER_ERROR)
 	}
 

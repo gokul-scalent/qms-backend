@@ -108,7 +108,13 @@ var CoreModuleSet = wire.NewSet(
 	service.NewGaugeMaintenancePlanServiceImpl,
 	wire.Bind(new(service.GaugeMaintenancePlanService), new(*service.GaugeMaintenancePlanServiceImpl)),
 
-// -----==-----==DO NOT ADD CODE BELOW THIS LINE------
+	repo.NewPpapLevelDocumentRepoImpl,
+	wire.Bind(new(service.PpapLevelDocumentRepo), new(*repo.PpapLevelDocumentRepoImpl)),
+
+	service.NewPpapLevelDocumentServiceImpl,
+	wire.Bind(new(service.PpapLevelDocumentService), new(*service.PpapLevelDocumentServiceImpl)),
+
+	// -----==-----==DO NOT ADD CODE BELOW THIS LINE------
 )
 
 func initServer(config *CoreConfig) (*web.CoreHandlerRegistry, error) {

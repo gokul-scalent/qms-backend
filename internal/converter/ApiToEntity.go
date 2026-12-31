@@ -223,10 +223,10 @@ func ProductAPIToProductEntity(request *coreAPIModel.Product) entity.Product {
 		BuUUID:             request.BuUUID,
 		ProductName:        request.ProductName,
 		ProductSerialNo:    request.ProductSerialNo,
-		PartNo:             request.PartNo,
+		PartNo:             &request.PartNo,
 		ProductDescription: request.ProductDescription,
 		Status:             request.Status,
-		BatchNo:            request.BatchNo,
+		BatchNo:            &request.BatchNo,
 	}
 }
 
@@ -341,6 +341,37 @@ func UpdateGaugeMaintenancePlanAPIRequestToGaugeMaintenancePlanEntity(request *c
 	}
 
 	return e
+}
+
+func PpapLevelDocumentAPIToPpapLevelDocumentEntity(request *coreAPIModel.PpapLevelDocument) entity.PpapLevelDocument {
+
+	isMandatory := true
+
+	if request.IsMandatory != nil {
+		isMandatory = *request.IsMandatory
+	}
+
+	return entity.PpapLevelDocument{
+		DocumentName: request.DocumentName,
+		Level:        request.Level,
+		IsMandatory:  isMandatory,
+		Status:       request.Status,
+	}
+}
+
+func UpdatePpapLevelDocumentAPIRequestToPpapLevelDocumentEntity(request *coreAPIModel.UpdatePpapLevelDocumentRequest) entity.PpapLevelDocument {
+	ppapLevelDocument := entity.PpapLevelDocument{
+		DocumentName: request.DocumentName,
+		Level:        request.Level,
+		Status:       request.Status,
+	}
+
+	if request.IsMandatory != nil {
+		ppapLevelDocument.IsMandatory = *request.IsMandatory
+		ppapLevelDocument.IsMandatorySet = true
+	}
+
+	return ppapLevelDocument
 }
 
 //-----==-----==DO NOT ADD CODE BELOW THIS LINE------

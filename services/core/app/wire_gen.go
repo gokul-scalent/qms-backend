@@ -66,11 +66,7 @@ func initServer(config2 *CoreConfig) (*web.CoreHandlerRegistry, error) {
 	if err != nil {
 		return nil, err
 	}
-	commonFunctionRepoImpl, err := repo.NewCommonFunctionRepoImpl(db)
-	if err != nil {
-		return nil, err
-	}
-	plantServiceImpl, err := service.NewPlantServiceImpl(plantRepoImpl, commonFunctionRepoImpl)
+	plantServiceImpl, err := service.NewPlantServiceImpl(plantRepoImpl)
 	if err != nil {
 		return nil, err
 	}
@@ -78,7 +74,7 @@ func initServer(config2 *CoreConfig) (*web.CoreHandlerRegistry, error) {
 	if err != nil {
 		return nil, err
 	}
-	buServiceImpl, err := service.NewBUServiceImpl(buRepoImpl, plantRepoImpl, commonFunctionRepoImpl)
+	buServiceImpl, err := service.NewBUServiceImpl(buRepoImpl, plantRepoImpl)
 	if err != nil {
 		return nil, err
 	}
@@ -86,7 +82,7 @@ func initServer(config2 *CoreConfig) (*web.CoreHandlerRegistry, error) {
 	if err != nil {
 		return nil, err
 	}
-	departmentServiceImpl, err := service.NewDepartmentServiceImpl(departmentRepoImpl, commonFunctionRepoImpl)
+	departmentServiceImpl, err := service.NewDepartmentServiceImpl(departmentRepoImpl)
 	if err != nil {
 		return nil, err
 	}
@@ -94,7 +90,7 @@ func initServer(config2 *CoreConfig) (*web.CoreHandlerRegistry, error) {
 	if err != nil {
 		return nil, err
 	}
-	documentCategoryMasterServiceImpl, err := service.NewDocumentCategoryMasterServiceImpl(documentCategoryMasterRepoImpl, commonFunctionRepoImpl)
+	documentCategoryMasterServiceImpl, err := service.NewDocumentCategoryMasterServiceImpl(documentCategoryMasterRepoImpl)
 	if err != nil {
 		return nil, err
 	}
@@ -102,7 +98,7 @@ func initServer(config2 *CoreConfig) (*web.CoreHandlerRegistry, error) {
 	if err != nil {
 		return nil, err
 	}
-	manufacturingLineServiceImpl, err := service.NewManufacturingLineServiceImpl(manufacturingLineRepoImpl, commonFunctionRepoImpl)
+	manufacturingLineServiceImpl, err := service.NewManufacturingLineServiceImpl(manufacturingLineRepoImpl)
 	if err != nil {
 		return nil, err
 	}
@@ -110,7 +106,7 @@ func initServer(config2 *CoreConfig) (*web.CoreHandlerRegistry, error) {
 	if err != nil {
 		return nil, err
 	}
-	productServiceImpl, err := service.NewProductServiceImpl(productRepoImpl, commonFunctionRepoImpl)
+	productServiceImpl, err := service.NewProductServiceImpl(productRepoImpl)
 	if err != nil {
 		return nil, err
 	}
@@ -127,6 +123,14 @@ func initServer(config2 *CoreConfig) (*web.CoreHandlerRegistry, error) {
 		return nil, err
 	}
 	gaugeMaintenancePlanServiceImpl, err := service.NewGaugeMaintenancePlanServiceImpl(gaugeMaintenancePlanRepoImpl)
+	if err != nil {
+		return nil, err
+	}
+	ppapLevelDocumentRepoImpl, err := repo.NewPpapLevelDocumentRepoImpl(db)
+	if err != nil {
+		return nil, err
+	}
+	ppapLevelDocumentServiceImpl, err := service.NewPpapLevelDocumentServiceImpl(ppapLevelDocumentRepoImpl)
 	if err != nil {
 		return nil, err
 	}
@@ -154,6 +158,7 @@ func initServer(config2 *CoreConfig) (*web.CoreHandlerRegistry, error) {
 		ProductService:                productServiceImpl,
 		GaugeMasterService:            gaugeMasterServiceImpl,
 		GaugeMaintenancePlanService:   gaugeMaintenancePlanServiceImpl,
+		PpapLevelDocumentService:      ppapLevelDocumentServiceImpl,
 		Webconfig:                     webconfig,
 		MicrosoftService:              microsoftServiceImpl,
 	}
@@ -165,5 +170,5 @@ func initServer(config2 *CoreConfig) (*web.CoreHandlerRegistry, error) {
 
 var CoreModuleSet = wire.NewSet(wire.FieldsOf(new(*CoreConfig), "server", "db"), NewCacheConfig, cache.NewRedisInstance, casbin.InitCasbin, sqlx.NewDBConn, wire.Struct(new(web.CoreHandlerRegistryOptions), "*"), web.NewCoreHandlerRegistry, auth.NewAuthImpl, middleware.NewMiddlewareImpl, wire.Bind(new(middleware.Middleware), new(*middleware.MiddlewareImpl)), repo.NewHomeRepoImpl, wire.Bind(new(service.HomeRepo), new(*repo.HomeRepoImpl)), service.NewHomeServiceImpl, wire.Bind(new(service.HomeService), new(*service.HomeServiceImpl)), repo.NewUserRepoImpl, wire.Bind(new(service.UserRepo), new(*repo.UserRepoImpl)), service.NewUserServiceImpl, wire.Bind(new(service.UserService), new(*service.UserServiceImpl)), repo.NewRolesRepoImpl, wire.Bind(new(service.RolesRepo), new(*repo.RolesRepoImpl)), service.NewRolesServiceImpl, wire.Bind(new(service.RolesService), new(*service.RolesServiceImpl)), repo.NewPlantRepoImpl, wire.Bind(new(service.PlantRepo), new(*repo.PlantRepoImpl)), service.NewPlantServiceImpl, wire.Bind(new(service.PlantService), new(*service.PlantServiceImpl)), NewWebConfig,
 
-	NewMicrosoftOAuthConfig, microsoftOauth.NewMicrosoftOAuth, service.NewMicrosoftServiceImpl, wire.Bind(new(service.MicrosoftService), new(*service.MicrosoftServiceImpl)), repo.NewBURepoImpl, wire.Bind(new(service.BURepo), new(*repo.BURepoImpl)), service.NewBUServiceImpl, wire.Bind(new(service.BUService), new(*service.BUServiceImpl)), repo.NewDepartmentRepoImpl, wire.Bind(new(service.DepartmentRepo), new(*repo.DepartmentRepoImpl)), service.NewDepartmentServiceImpl, wire.Bind(new(service.DepartmentService), new(*service.DepartmentServiceImpl)), repo.NewDocumentCategoryMasterRepoImpl, wire.Bind(new(service.DocumentCategoryMasterRepo), new(*repo.DocumentCategoryMasterRepoImpl)), service.NewDocumentCategoryMasterServiceImpl, wire.Bind(new(service.DocumentCategoryMasterService), new(*service.DocumentCategoryMasterServiceImpl)), repo.NewManufacturingLineRepoImpl, wire.Bind(new(service.ManufacturingLineRepo), new(*repo.ManufacturingLineRepoImpl)), service.NewManufacturingLineServiceImpl, wire.Bind(new(service.ManufacturingLineService), new(*service.ManufacturingLineServiceImpl)), repo.NewProductRepoImpl, wire.Bind(new(service.ProductRepo), new(*repo.ProductRepoImpl)), service.NewProductServiceImpl, wire.Bind(new(service.ProductService), new(*service.ProductServiceImpl)), repo.NewCommonFunctionRepoImpl, wire.Bind(new(service.CommonFunctionRepo), new(*repo.CommonFunctionRepoImpl)), repo.NewGaugeMasterRepoImpl, wire.Bind(new(service.GaugeMasterRepo), new(*repo.GaugeMasterRepoImpl)), service.NewGaugeMasterServiceImpl, wire.Bind(new(service.GaugeMasterService), new(*service.GaugeMasterServiceImpl)), repo.NewGaugeMaintenancePlanRepoImpl, wire.Bind(new(service.GaugeMaintenancePlanRepo), new(*repo.GaugeMaintenancePlanRepoImpl)), service.NewGaugeMaintenancePlanServiceImpl, wire.Bind(new(service.GaugeMaintenancePlanService), new(*service.GaugeMaintenancePlanServiceImpl)),
+	NewMicrosoftOAuthConfig, microsoftOauth.NewMicrosoftOAuth, service.NewMicrosoftServiceImpl, wire.Bind(new(service.MicrosoftService), new(*service.MicrosoftServiceImpl)), repo.NewBURepoImpl, wire.Bind(new(service.BURepo), new(*repo.BURepoImpl)), service.NewBUServiceImpl, wire.Bind(new(service.BUService), new(*service.BUServiceImpl)), repo.NewDepartmentRepoImpl, wire.Bind(new(service.DepartmentRepo), new(*repo.DepartmentRepoImpl)), service.NewDepartmentServiceImpl, wire.Bind(new(service.DepartmentService), new(*service.DepartmentServiceImpl)), repo.NewDocumentCategoryMasterRepoImpl, wire.Bind(new(service.DocumentCategoryMasterRepo), new(*repo.DocumentCategoryMasterRepoImpl)), service.NewDocumentCategoryMasterServiceImpl, wire.Bind(new(service.DocumentCategoryMasterService), new(*service.DocumentCategoryMasterServiceImpl)), repo.NewManufacturingLineRepoImpl, wire.Bind(new(service.ManufacturingLineRepo), new(*repo.ManufacturingLineRepoImpl)), service.NewManufacturingLineServiceImpl, wire.Bind(new(service.ManufacturingLineService), new(*service.ManufacturingLineServiceImpl)), repo.NewProductRepoImpl, wire.Bind(new(service.ProductRepo), new(*repo.ProductRepoImpl)), service.NewProductServiceImpl, wire.Bind(new(service.ProductService), new(*service.ProductServiceImpl)), repo.NewCommonFunctionRepoImpl, wire.Bind(new(service.CommonFunctionRepo), new(*repo.CommonFunctionRepoImpl)), repo.NewGaugeMasterRepoImpl, wire.Bind(new(service.GaugeMasterRepo), new(*repo.GaugeMasterRepoImpl)), service.NewGaugeMasterServiceImpl, wire.Bind(new(service.GaugeMasterService), new(*service.GaugeMasterServiceImpl)), repo.NewGaugeMaintenancePlanRepoImpl, wire.Bind(new(service.GaugeMaintenancePlanRepo), new(*repo.GaugeMaintenancePlanRepoImpl)), service.NewGaugeMaintenancePlanServiceImpl, wire.Bind(new(service.GaugeMaintenancePlanService), new(*service.GaugeMaintenancePlanServiceImpl)), repo.NewPpapLevelDocumentRepoImpl, wire.Bind(new(service.PpapLevelDocumentRepo), new(*repo.PpapLevelDocumentRepoImpl)), service.NewPpapLevelDocumentServiceImpl, wire.Bind(new(service.PpapLevelDocumentService), new(*service.PpapLevelDocumentServiceImpl)),
 )

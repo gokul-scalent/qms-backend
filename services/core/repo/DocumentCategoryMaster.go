@@ -34,23 +34,32 @@ func (r *DocumentCategoryMasterRepoImpl) CreateDocumentCategoryMaster(ctx contex
 	reqID, _ := qmsContext.GetRequestIDFromContext(ctx)
 	log.Info("core>repo>documentCategoryMaster: CreateDocumentCategoryMaster started", reqID)
 
-	query := "INSERT INTO document_category_master (uuid, level, category_name, status) VALUES(?, ?, ?, ?)"
-
-	result, err := r.db.Exec(query, documentCategoryMaster.UUID, documentCategoryMaster.Level, documentCategoryMaster.CategoryName, documentCategoryMaster.Status)
+	tx, err := r.db.BeginTx(ctx, nil)
 	if err != nil {
 		log.Error(err.Error(), reqID)
-		if mysqlErr, ok := err.(*mysql.MySQLError); ok {
-			if mysqlErr.Number == 1062 {
-				return 0, errors.ResponseBadRequestError(
-					fmt.Sprintf("Document category with name '%s' already exists", documentCategoryMaster.CategoryName),
-				)
-			}
+		return 0, errors.ResponseInternalServerError(errors.INTERNAL_SERVER_ERROR)
+	}
+	defer tx.Rollback()
+
+	query := `INSERT INTO document_category_master (level, category_name, status) VALUES (?, ?, ?)`
+
+	result, err := tx.ExecContext(ctx, query, documentCategoryMaster.Level, documentCategoryMaster.CategoryName, documentCategoryMaster.Status)
+	if err != nil {
+		log.Error(err.Error(), reqID)
+		if mysqlErr, ok := err.(*mysql.MySQLError); ok && mysqlErr.Number == 1062 {
+			return 0, errors.ResponseBadRequestError(
+				fmt.Sprintf("Document category with name '%s' already exists for this level", documentCategoryMaster.CategoryName))
 		}
 		return 0, errors.ResponseInternalServerError(errors.INTERNAL_SERVER_ERROR)
 	}
 
 	documentCategoryMasterID, err := result.LastInsertId()
 	if err != nil {
+		log.Error(err.Error(), reqID)
+		return 0, errors.ResponseInternalServerError(errors.INTERNAL_SERVER_ERROR)
+	}
+
+	if err := tx.Commit(); err != nil {
 		log.Error(err.Error(), reqID)
 		return 0, errors.ResponseInternalServerError(errors.INTERNAL_SERVER_ERROR)
 	}

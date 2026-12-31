@@ -129,4 +129,14 @@ type GaugeMaintenancePlanRepo interface {
 	GetGaugeMaintenancePlanDetails(ctx context.Context, selectColumns []string, table string, whereColumn []string, args []interface{}) (*entity.GaugeMaintenancePlan, errors.Response)
 }
 
+type PpapLevelDocumentRepo interface {
+	CreatePpapLevelDocument(ctx context.Context, ppapLevelDocument entity.PpapLevelDocument) (int, errors.Response)
+	PartialUpdatePpapLevelDocument(ctx context.Context, ppapLevelDocument entity.PpapLevelDocument) errors.Response
+	UpdatePpapLevelDocument(ctx context.Context, ppapLevelDocument entity.PpapLevelDocument) errors.Response
+	DeletePpapLevelDocument(ctx context.Context, ppapLevelDocumentID string) errors.Response
+	GetPpapLevelDocumentbyID(ctx context.Context, ppapLevelDocumentID string) (entity.PpapLevelDocument, errors.Response)
+	ListPpapLevelDocument(ctx context.Context, filter *filters.ListFilter) (int, int, []entity.PpapLevelDocument, errors.Response)
+	GetPpapLevelDocumentDetails(ctx context.Context, selectColumns []string, table string, whereColumn []string, args []interface{}) (*entity.PpapLevelDocument, errors.Response)
+}
+
 //-----==-----==DO NOT ADD CODE BELOW THIS LINE------

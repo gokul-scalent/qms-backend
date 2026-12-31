@@ -34,16 +34,23 @@ func (r *ProductRepoImpl) CreateProduct(ctx context.Context, product entity.Prod
 	reqID, _ := qmsContext.GetRequestIDFromContext(ctx)
 	log.Info("core>repo>product: CreateProduct started", reqID)
 
-	query := "INSERT INTO products (uuid, plant_id, bu_id, product_name, product_serial_no, part_no, product_description, status, batch_no) VALUES(?, (SELECT id FROM plants WHERE uuid=?), (SELECT id FROM business_units WHERE uuid=?), ?, ?, ?, ?, ?, ?)"
+	tx, err := r.db.BeginTx(ctx, nil)
+	if err != nil {
+		log.Error(err.Error(), reqID)
+		return 0, errors.ResponseInternalServerError(errors.INTERNAL_SERVER_ERROR)
+	}
+	defer tx.Rollback()
 
-	result, err := r.db.Exec(query, product.UUID, product.Plant.UUID, product.BuUUID, product.ProductName, product.ProductSerialNo, product.PartNo, product.ProductDescription, product.Status, product.BatchNo)
+	query := `INSERT INTO products (plant_id, bu_id, product_name, product_serial_no, part_no, product_description, status, batch_no, created_by_id)
+		VALUES ((SELECT id FROM plants WHERE uuid = ?), (SELECT id FROM business_units WHERE uuid = ?), ?, ?, ?, ?, ?, ?, ?)`
+
+	result, err := tx.ExecContext(ctx, query, product.Plant.UUID, product.BuUUID, product.ProductName, product.ProductSerialNo, product.PartNo, product.ProductDescription, product.Status, product.BatchNo, product.CreatedByID)
 	if err != nil {
 		log.Error(err.Error(), reqID)
 		if mysqlErr, ok := err.(*mysql.MySQLError); ok {
 			if mysqlErr.Number == 1062 {
 				return 0, errors.ResponseBadRequestError(
-					fmt.Sprintf("Product with name '%s' already exists", product.ProductName),
-				)
+					fmt.Sprintf("Product with name '%s' already exists", product.ProductName))
 			}
 			if mysqlErr.Number == 1048 {
 				return 0, errors.ResponseBadRequestError("invalid plant or business unit")
@@ -54,6 +61,11 @@ func (r *ProductRepoImpl) CreateProduct(ctx context.Context, product entity.Prod
 
 	productID, err := result.LastInsertId()
 	if err != nil {
+		log.Error(err.Error(), reqID)
+		return 0, errors.ResponseInternalServerError(errors.INTERNAL_SERVER_ERROR)
+	}
+
+	if err := tx.Commit(); err != nil {
 		log.Error(err.Error(), reqID)
 		return 0, errors.ResponseInternalServerError(errors.INTERNAL_SERVER_ERROR)
 	}
@@ -69,19 +81,19 @@ func (r *ProductRepoImpl) PartialUpdateProduct(ctx context.Context, product enti
 	columns := []string{}
 	args := []interface{}{}
 
-	if product.BatchNo != "" {
-		columns = append(columns, "batch_no=?")
-		args = append(args, product.BatchNo)
-	}
-
 	if product.BuUUID != "" {
 		columns = append(columns, "bu_id=(SELECT id FROM business_units WHERE uuid=?)")
 		args = append(args, product.BuUUID)
 	}
 
-	if product.PartNo != "" {
+	if product.BatchNo != nil {
+		columns = append(columns, "batch_no=?")
+		args = append(args, *product.BatchNo)
+	}
+
+	if product.PartNo != nil {
 		columns = append(columns, "part_no=?")
-		args = append(args, product.PartNo)
+		args = append(args, *product.PartNo)
 	}
 
 	if product.Plant.UUID != "" {
@@ -107,6 +119,11 @@ func (r *ProductRepoImpl) PartialUpdateProduct(ctx context.Context, product enti
 	if product.Status != "" {
 		columns = append(columns, "status=?")
 		args = append(args, product.Status)
+	}
+
+	if product.CreatedByID > 0 {
+		columns = append(columns, "created_by_id=?")
+		args = append(args, product.CreatedByID)
 	}
 
 	args = append(args, product.UUID)
@@ -163,16 +180,18 @@ func (r *ProductRepoImpl) GetProductbyID(ctx context.Context, productID string) 
 			COALESCE(plants.plant_name, '') AS plant_name,
 			COALESCE(business_units.name, '') AS bu_name,
 			COALESCE(plants.uuid, '') AS plant_uuid,
-			COALESCE(business_units.uuid, '') AS bu_uuid
+			COALESCE(business_units.uuid, '') AS bu_uuid,
+			COALESCE(CONCAT_WS(' ', creator.first_name, creator.last_name), '') AS created_by_name
 		FROM products
 		LEFT JOIN plants ON plants.id = products.plant_id
 		LEFT JOIN business_units ON business_units.id = products.bu_id
+		LEFT JOIN users creator ON creator.id = products.created_by_id
 		WHERE products.uuid = ? AND products.deleted_at IS NULL
 	`
 
 	productModel := model.Product{}
 
-	err := r.db.Get(&productModel, query, productID)
+	err := r.db.GetContext(ctx, &productModel, query, productID)
 	if err != nil {
 		log.Error(err.Error(), reqID)
 		return entity.Product{}, errors.ResponseNotFoundError(errors.NOT_FOUND_ERROR)
@@ -190,15 +209,18 @@ func (r *ProductRepoImpl) ListProduct(ctx context.Context, filter *filters.ListF
 		FROM products
 		LEFT JOIN plants ON plants.id = products.plant_id
 		LEFT JOIN business_units ON business_units.id = products.bu_id
+		LEFT JOIN users creator ON creator.id = products.created_by_id
 	`
 
 	modelmap := make(map[string]model.FieldStruct, len(model.ProductModelMap))
 
 	for key, field := range model.ProductModelMap {
-		field.FieldName = "products." + field.FieldName
+		if key != "CreatedByName" {
+			field.FieldName = "products." + field.FieldName
+		}
+
 		modelmap[key] = field
 	}
-
 	var totalRecords int
 
 	err := r.db.GetContext(ctx, &totalRecords, "SELECT COUNT(id) FROM products WHERE deleted_at IS NULL")
@@ -233,7 +255,8 @@ func (r *ProductRepoImpl) ListProduct(ctx context.Context, filter *filters.ListF
 			COALESCE(plants.plant_name, '') AS plant_name,
 			COALESCE(business_units.name, '') AS bu_name,
 			COALESCE(plants.uuid, '') AS plant_uuid,
-			COALESCE(business_units.uuid, '') AS bu_uuid
+			COALESCE(business_units.uuid, '') AS bu_uuid,
+			COALESCE(CONCAT_WS(' ', creator.first_name, creator.last_name), '') AS created_by_name
 	` + baseQuery + whereString + filterPkg.CreateSortStr(filter.SortOption, modelmap)
 
 	queryArgs := append([]interface{}{}, args...)

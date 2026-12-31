@@ -8,6 +8,13 @@ import (
 	"github.com/scalent.io/qms-backend/pkg/utils"
 )
 
+func stringValue(value *string) string {
+	if value == nil {
+		return ""
+	}
+	return *value
+}
+
 func UserEntityToUserAPIModelResponse(e entity.User) coreAPIModel.UserResponse {
 	roles := make([]coreAPIModel.RoleResponse, 0, len(e.Role))
 
@@ -59,8 +66,8 @@ func PlantEntityToPlantAPIModelResponse(e entity.Plant) coreAPIModel.PlantRespon
 		CityName:     e.CityName,
 		Pincode:      e.Pincode,
 		Status:       e.Status,
-		CreatedAt:    e.CreatedAt,
-		UpdatedAt:    e.UpdatedAt,
+		CreatedAt:    utils.ConvertDBDateTimeToHumanReadableIST(e.CreatedAt),
+		UpdatedAt:    utils.ConvertDBDateTimeToHumanReadableIST(e.UpdatedAt),
 	}
 }
 
@@ -72,8 +79,8 @@ func BUEntityToBUResponse(e entity.BusinessUnit) coreAPIModel.BUResponse {
 		Code:      e.Code,
 		Name:      e.Name,
 		Status:    e.Status,
-		CreatedAt: e.CreatedAt,
-		UpdatedAt: e.UpdatedAt,
+		CreatedAt: utils.ConvertDBDateTimeToHumanReadableIST(e.CreatedAt),
+		UpdatedAt: utils.ConvertDBDateTimeToHumanReadableIST(e.UpdatedAt),
 	}
 }
 
@@ -123,10 +130,23 @@ func ProductEntityToProductAPIModelResponse(e entity.Product) coreAPIModel.Produ
 		BuName:             e.BuName,
 		ProductName:        e.ProductName,
 		ProductSerialNo:    e.ProductSerialNo,
-		PartNo:             e.PartNo,
+		PartNo:             stringValue(e.PartNo),
 		ProductDescription: e.ProductDescription,
 		Status:             e.Status,
-		BatchNo:            e.BatchNo,
+		BatchNo:            stringValue(e.BatchNo),
+		CreatedByName:      e.CreatedByName,
+		CreatedAt:          utils.ConvertDBDateTimeToHumanReadableIST(e.CreatedAt),
+	}
+}
+
+func PpapLevelDocumentEntityToPpapLevelDocumentAPIModelResponse(e entity.PpapLevelDocument) coreAPIModel.PpapLevelDocumentResponse {
+	return coreAPIModel.PpapLevelDocumentResponse{
+		ID:           e.ID,
+		UUID:         e.UUID,
+		DocumentName: e.DocumentName,
+		Level:        e.Level,
+		IsMandatory:  e.IsMandatory,
+		Status:       e.Status,
 	}
 }
 

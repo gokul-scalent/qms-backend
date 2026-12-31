@@ -21,7 +21,7 @@ import (
 )
 
 const (
-	TOKEN_PREFIX = `FALCONS:`
+	TOKEN_PREFIX = `QMS:`
 )
 
 type GetSessionRequest struct {
