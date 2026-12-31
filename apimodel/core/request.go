@@ -230,4 +230,38 @@ type UpdateGaugeMaintenancePlanRequest struct {
 	CreatedBy           int    `json:"createdBy" binding:"omitempty"`
 }
 
+type Country struct {
+	Name   string `json:"name" binding:"required"`
+	Status string `json:"status" binding:"required"`
+}
+
+type UpdateCountryRequest struct {
+	Name   string `json:"name" binding:"omitempty"`
+	Status string `json:"status" binding:"omitempty"`
+}
+
+type State struct {
+	CountryID int    `json:"countryID" binding:"required"`
+	Name      string `json:"name" binding:"required"`
+	Status    string `json:"status" binding:"required"`
+}
+
+type UpdateStateRequest struct {
+	CountryID int    `json:"countryID" binding:"omitempty"`
+	Name      string `json:"name" binding:"omitempty"`
+	Status    string `json:"status" binding:"omitempty"`
+}
+
+type City struct {
+	StateID int    `json:"stateID" binding:"required"`
+	Name    string `json:"name" binding:"required"`
+	Status  string `json:"status" binding:"required"`
+}
+
+type UpdateCityRequest struct {
+	StateID int    `json:"stateID" binding:"omitempty"`
+	Name    string `json:"name" binding:"omitempty"`
+	Status  string `json:"status" binding:"omitempty"`
+}
+
 //-----==-----==DO NOT ADD CODE BELOW THIS LINE------

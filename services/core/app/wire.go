@@ -114,6 +114,24 @@ var CoreModuleSet = wire.NewSet(
 	service.NewPpapLevelDocumentServiceImpl,
 	wire.Bind(new(service.PpapLevelDocumentService), new(*service.PpapLevelDocumentServiceImpl)),
 
+	repo.NewCountryRepoImpl,
+	wire.Bind(new(service.CountryRepo), new(*repo.CountryRepoImpl)),
+
+	service.NewCountryServiceImpl,
+	wire.Bind(new(service.CountryService), new(*service.CountryServiceImpl)),
+
+	repo.NewStateRepoImpl,
+	wire.Bind(new(service.StateRepo), new(*repo.StateRepoImpl)),
+
+	service.NewStateServiceImpl,
+	wire.Bind(new(service.StateService), new(*service.StateServiceImpl)),
+
+	repo.NewCityRepoImpl,
+	wire.Bind(new(service.CityRepo), new(*repo.CityRepoImpl)),
+
+	service.NewCityServiceImpl,
+	wire.Bind(new(service.CityService), new(*service.CityServiceImpl)),
+
 	// -----==-----==DO NOT ADD CODE BELOW THIS LINE------
 )
 

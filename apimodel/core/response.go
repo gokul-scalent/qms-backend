@@ -237,4 +237,42 @@ type PpapLevelDocumentListResponse struct {
 	PpapLevelDocument    []PpapLevelDocumentResponse `json:"ppapLevelDocument"`
 }
 
+type CountryResponse struct {
+	ID     int    `json:"ID,omitempty"`
+	Name   string `json:"name,omitempty"`
+	Status string `json:"status,omitempty"`
+}
+
+type CountryListResponse struct {
+	TotalRecords       int               `json:"totalRecords"`
+	NoOfRecordsPerPage int               `json:"noOfRecordsPerPage"`
+	Country            []CountryResponse `json:"country"`
+}
+
+type StateResponse struct {
+	ID              int             `json:"ID"`
+	CountryResponse CountryResponse `json:"country,omitempty"`
+	Name            string          `json:"name"`
+	Status          string          `json:"status,omitempty"`
+}
+
+type StateListResponse struct {
+	FilteredRecords    int             `json:"filteredRecords"`
+	NoOfRecordsPerPage int             `json:"noOfRecordsPerPage"`
+	State              []StateResponse `json:"states"`
+}
+
+type CityResponse struct {
+	ID            int           `json:"ID"`
+	StateResponse StateResponse `json:"state"`
+	Name          string        `json:"name"`
+	Status        string        `json:"status,omitempty"`
+}
+
+type CityListResponse struct {
+	FilteredRecords    int            `json:"filteredRecords"`
+	NoOfRecordsPerPage int            `json:"noOfRecordsPerPage"`
+	City               []CityResponse `json:"cities"`
+}
+
 //-----==-----==DO NOT ADD CODE BELOW THIS LINE------
