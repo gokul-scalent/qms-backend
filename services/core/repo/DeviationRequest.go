@@ -50,6 +50,49 @@ func (r *DeviationRequestRepoImpl) CreateDeviationRequest(ctx context.Context, d
 	return int(deviationRequestID), nil
 }
 
+// CreateDeviationRequestWithAttachments inserts a deviation request and its attachment rows in one transaction.
+// Any failure rolls back everything and returns a client-safe error.
+func (r *DeviationRequestRepoImpl) CreateDeviationRequestWithAttachments(ctx context.Context, deviationRequest entity.DeviationRequest, attachments []entity.DeviationAttachment) (int, errors.Response) {
+	reqID, _ := qmsContext.GetRequestIDFromContext(ctx)
+	log.Info("core>repo>deviationRequest: CreateDeviationRequestWithAttachments started", reqID)
+
+	tx, err := r.db.BeginTxx(ctx, nil)
+	if err != nil {
+		log.Error("core>repo>deviationRequest: CreateDeviationRequestWithAttachments begin failed: "+err.Error(), reqID)
+		return 0, errors.ResponseInternalServerError(errors.INTERNAL_SERVER_ERROR)
+	}
+	defer tx.Rollback() // no-op after a successful Commit
+
+	const query = "INSERT INTO deviation_requests (uuid, deviation_request_no, type, description, criticality, plant_id, bu_id, product_id, affected_quantity, supplier_name, validity_till, affected_process, required_condition, actual_deviation, reason_for_request, potential_impact, reference_comment, is_request_feasible, feasibility_remark, risk_status, investigation_remark, capa_remark, is_request_approved, approval_details, is_capa_effective, effectiveness_remarks, status, created_by, updated_by) VALUES(?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)"
+
+	result, err := tx.ExecContext(ctx, query, deviationRequest.UUID, deviationRequest.DeviationRequestNo, deviationRequest.Type, deviationRequest.Description, deviationRequest.Criticality, deviationRequest.Plant.ID, deviationRequest.BuID, deviationRequest.Product.ID, deviationRequest.AffectedQuantity, deviationRequest.SupplierName, deviationRequest.ValidityTill, deviationRequest.AffectedProcess, deviationRequest.RequiredCondition, deviationRequest.ActualDeviation, deviationRequest.ReasonForRequest, deviationRequest.PotentialImpact, deviationRequest.ReferenceComment, deviationRequest.IsRequestFeasible, deviationRequest.FeasibilityRemark, deviationRequest.RiskStatus, deviationRequest.InvestigationRemark, deviationRequest.CapaRemark, deviationRequest.IsRequestApproved, deviationRequest.ApprovalDetails, deviationRequest.IsCapaEffective, deviationRequest.EffectivenessRemarks, deviationRequest.Status, deviationRequest.CreatedBy, deviationRequest.UpdatedBy)
+	if err != nil {
+		log.Error("core>repo>deviationRequest: CreateDeviationRequestWithAttachments insert failed: "+err.Error(), reqID)
+		return 0, errors.ResponseInternalServerError(errors.INTERNAL_SERVER_ERROR)
+	}
+
+	lastID, err := result.LastInsertId()
+	if err != nil {
+		log.Error("core>repo>deviationRequest: CreateDeviationRequestWithAttachments last insert id failed: "+err.Error(), reqID)
+		return 0, errors.ResponseInternalServerError(errors.INTERNAL_SERVER_ERROR)
+	}
+	deviationRequestID := int(lastID)
+
+	for _, attachment := range attachments {
+		if _, errResp := insertDeviationAttachmentTx(ctx, tx, deviationRequestID, attachment); errResp != nil {
+			return 0, errResp
+		}
+	}
+
+	if err := tx.Commit(); err != nil {
+		log.Error("core>repo>deviationRequest: CreateDeviationRequestWithAttachments commit failed: "+err.Error(), reqID)
+		return 0, errors.ResponseInternalServerError(errors.INTERNAL_SERVER_ERROR)
+	}
+
+	log.Info("core>repo>deviationRequest: CreateDeviationRequestWithAttachments completed & deviation request id is "+strconv.Itoa(deviationRequestID), reqID)
+	return deviationRequestID, nil
+}
+
 func (r *DeviationRequestRepoImpl) PartialUpdateDeviationRequest(ctx context.Context, deviationRequest entity.DeviationRequest) errors.Response {
 	reqID, _ := qmsContext.GetRequestIDFromContext(ctx)
 	log.Info("core>repo>deviationRequest:  PartialUpdateDeviationRequest started for deviation request id "+strconv.Itoa(deviationRequest.ID), reqID)

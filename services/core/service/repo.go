@@ -131,6 +131,8 @@ type GaugeMaintenancePlanRepo interface {
 
 type DeviationRequestRepo interface {
 	CreateDeviationRequest(ctx context.Context, deviationRequest entity.DeviationRequest) (int, errors.Response)
+	// CreateDeviationRequestWithAttachments inserts the request and its attachment rows in one transaction.
+	CreateDeviationRequestWithAttachments(ctx context.Context, deviationRequest entity.DeviationRequest, attachments []entity.DeviationAttachment) (int, errors.Response)
 	PartialUpdateDeviationRequest(ctx context.Context, deviationRequest entity.DeviationRequest) errors.Response
 	DeleteDeviationRequest(ctx context.Context, deviationRequestID int) errors.Response
 	GetDeviationRequestbyID(ctx context.Context, deviationRequestID int) (entity.DeviationRequest, errors.Response)
@@ -141,6 +143,8 @@ type DeviationRequestRepo interface {
 type DeviationAttachmentRepo interface {
 	CreateDeviationAttachment(ctx context.Context, deviationAttachment entity.DeviationAttachment) (int, errors.Response)
 	GetDeviationAttachmentDetails(ctx context.Context, selectColumns []string, table string, whereColumn []string, args []interface{}) (*entity.DeviationAttachment, errors.Response)
+	// ListActiveByDeviationRequestID returns the non-deleted attachment records of one deviation request.
+	ListActiveByDeviationRequestID(ctx context.Context, deviationRequestID int) ([]entity.DeviationAttachment, errors.Response)
 }
 
 type DeviationActionPlanRepo interface {

@@ -16,3 +16,13 @@ cache:
   pass: ""
   DB: 0 
 
+awsS3:
+  region: "ap-south-1"
+  modules: # Example bucket names only; replace per environment. Only deviation is required.
+    deviation: "example-qms-deviation-bucket"
+    documentManagement: "example-qms-dms-bucket"
+    changeManagement: "example-qms-cms-bucket"
+    csr: "example-qms-csr-bucket"
+  endpoint: "" # Optional; only for LocalStack or MinIO
+  usePathStyle: false
+  maxUploadSizeBytes: 26214400 # 25 MB

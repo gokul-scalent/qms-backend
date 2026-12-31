@@ -36,4 +36,5 @@ type DeviationRequest struct {
 	CreatedAt            time.Time
 	UpdatedAt            time.Time
 	DeletedAt            time.Time
+	Attachments          []DeviationAttachment
 }

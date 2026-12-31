@@ -454,6 +454,274 @@ Response `200`:
 | 404 | no non-deleted plant with that id (get, update, delete) |
 | 500 | unexpected failure; the message is generic |
 
+## AWS S3 File Storage
+
+`internal/aws/s3` provides `UploadFile`, `DownloadFile` and `DeleteFile`. The bucket is passed on every call, so one client serves every module. The only module that uses it today is Deviation (see [Deviation Request Attachments](#deviation-request-attachments)).
+
+### Configuration
+
+Add an `awsS3` section to `services/core/app/config.yaml` (the template already has it):
+
+```yaml
+awsS3:
+  region: "ap-south-1"
+  modules:              # example bucket names; replace per environment
+    deviation: "example-qms-deviation-bucket"
+    documentManagement: "example-qms-dms-bucket"
+    changeManagement: "example-qms-cms-bucket"
+    csr: "example-qms-csr-bucket"
+  endpoint: ""          # optional; set only for LocalStack or MinIO
+  usePathStyle: false   # set true together with a custom endpoint
+  maxUploadSizeBytes: 26214400
+```
+
+| Key | Required | Description |
+|---|---|---|
+| `region` | yes | AWS region of the buckets |
+| `modules.deviation` | yes | Bucket for Deviation attachments |
+| `modules.documentManagement`, `modules.changeManagement`, `modules.csr` | no | Buckets for the other modules. Startup accepts them empty. A module that needs its bucket reports a generic 500 when it is empty |
+| `endpoint` | no | Custom endpoint URL. Leave empty for AWS |
+| `usePathStyle` | no | Path-style addressing. Needed by most LocalStack and MinIO setups |
+| `maxUploadSizeBytes` | yes | Largest single file accepted; must be greater than 0 |
+
+The single `awsS3.bucket` key no longer exists. Replace it with `awsS3.modules.<module>` in every existing `config.yaml`.
+
+`26214400` (25 MB) is an assumed default and has not been confirmed by the business. Startup config validation fails when `region` or `modules.deviation` is empty or `maxUploadSizeBytes` is 0 or less.
+
+There are no credential keys. Do not put access keys in `config.yaml`.
+
+### Credentials
+
+The client uses the AWS SDK default credential chain:
+
+- Deployed: attach an IAM role (for example an ECS task role) to the workload.
+- Local: use an AWS profile (`AWS_PROFILE`, after `aws configure` or `aws sso login`) or the standard `AWS_ACCESS_KEY_ID` and `AWS_SECRET_ACCESS_KEY` environment variables.
+
+### IAM permissions
+
+Grant these actions on the objects of each module bucket that is configured:
+
+```json
+{
+  "Version": "2012-10-17",
+  "Statement": [
+    {
+      "Effect": "Allow",
+      "Action": ["s3:PutObject", "s3:GetObject", "s3:DeleteObject"],
+      "Resource": "arn:aws:s3:::your-module-bucket/*"
+    }
+  ]
+}
+```
+
+`s3:DeleteObject` is required. It is used only to remove objects uploaded by the same request when a later step fails (compensating cleanup). This supersedes the earlier guidance that the utility needs no delete permission. The utility does not list objects, so `s3:ListBucket` is not needed.
+
+### Bucket expectations
+
+- Each bucket is private. Turn on S3 Block Public Access.
+- Objects are written without an ACL.
+- The utility and the API return no bucket names, object keys or presigned URLs. Files are read through the backend only.
+
+### Local setup
+
+With AWS: set `region` and `modules.deviation` to a development bucket you own and sign in with a profile.
+
+With LocalStack or MinIO: create a bucket on the local server, then set `endpoint` to its URL (for example `http://localhost:4566` for LocalStack, `http://localhost:9000` for MinIO) and `usePathStyle: true`. Provide any credentials the local server accepts through the environment variables above.
+
+### Integration tests
+
+Integration tests are behind the `integration` build tag and are not part of `go test ./...`. Never point them at a shared or production bucket or database.
+
+S3 client test (`internal/aws/s3`), needs a dedicated test bucket or a LocalStack/MinIO endpoint:
+
+```bash
+S3_TEST_BUCKET=my-test-bucket \
+S3_TEST_REGION=ap-south-1 \
+S3_TEST_ENDPOINT=http://localhost:4566 \
+go test -tags=integration ./internal/aws/s3/
+```
+
+Leave `S3_TEST_ENDPOINT` unset to use AWS. Set `S3_TEST_USE_PATH_STYLE=true` for MinIO or LocalStack setups that need path-style addressing.
+
+Deviation attachment repository test (`services/core/repo/DeviationAttachment_integration_test.go`), needs a dedicated MySQL test database whose name contains `test`:
+
+| Variable | Purpose |
+|---|---|
+| `QMS_TEST_DB_HOST`, `QMS_TEST_DB_USER`, `QMS_TEST_DB_PASS`, `QMS_TEST_DB_NAME` | Test database connection. `QMS_TEST_DB_PASS` may be empty; `QMS_TEST_DB_PORT` is optional |
+| `QMS_TEST_DEVIATION_PLANT_ID`, `QMS_TEST_DEVIATION_BU_ID`, `QMS_TEST_DEVIATION_PRODUCT_ID` | IDs of existing rows that satisfy the `deviation_requests` foreign keys |
+| `QMS_TEST_ATTACHMENT_TYPE` | A value accepted by the `deviation_attachments.attachment_type` enum in the test database |
+
+```bash
+go test -tags=integration ./services/core/repo/ -run Deviation
+```
+
+When the variables are not set, the tests skip and print `NOT RUN`.
+
+**Known problem with `-tags=integration` in `services/core/repo`:** `BusinessUnit_integration_test.go` and `Plant_integration_test.go` are stale and do not compile against the current entities and repo signatures (for example `plantsTableExists` and `newPlant` are undefined, `entity.BusinessUnit` has no `Description`, and `ListBUs` returns four values). Because they share the package, `go test -tags=integration ./services/core/repo/` currently fails with a build error before any Deviation test runs. This predates the Deviation attachment work and has not been fixed. Without the tag, these files are excluded and the package builds.
+
+## Deviation Request Attachments
+
+Module: Deviation / Non-Conformance (NC), capability "reasons and evidence". A deviation request is created together with its evidence files in one multipart request. Each file is stored in the Deviation bucket and recorded in the existing table `deviation_attachments`; `file_path` holds the generated object key.
+
+**No schema change and no migration is required.** The original file name is stored as S3 object metadata (`original-filename`), not in the database.
+
+Routes (from `services/core/web/registry.go`), prefix `/qms-core/deviation-request`:
+
+| Method | Endpoint | Description |
+|---|---|---|
+| `POST` | `/qms-core/deviation-request/` | Create. Accepts `application/json` (no attachments) or `multipart/form-data` |
+| `GET` | `/qms-core/deviation-request/:id` | Fetch one request, including `attachments` |
+| `GET` | `/qms-core/deviation-request/` | List. Returns no attachment data |
+| `PATCH` | `/qms-core/deviation-request/:id` | Partial update (unchanged) |
+| `DELETE` | `/qms-core/deviation-request/:id` | Delete (unchanged) |
+
+The trailing slash is required on the collection routes.
+
+### Multipart create
+
+```http
+POST /qms-core/deviation-request/
+Content-Type: multipart/form-data; boundary=...
+```
+
+| Part | Kind | Required | Meaning |
+|---|---|---|---|
+| `data` | text | yes | JSON of the deviation request, with the same fields and rules as the JSON create. Unknown fields and trailing content are rejected |
+| `attachments` | file, repeatable | no | The files. The n-th file is paired with the n-th `attachmentTypes` and `actionPlanIds` value |
+| `attachmentTypes` | text, repeatable | yes when files are sent | One value per file. 1 to 50 characters: letters, digits, underscore, space, hyphen |
+| `actionPlanIds` | text, repeatable | no | Either absent or one value per file. An empty value means "none". See the action plan note below |
+
+`data` fields (`apimodel/core/request.go`): required `type` (`DESIGN`, `SUPPLIER`, `RAW_MATERIAL`, `PROCESS`, `OTHER`), `description`, `criticality` (`CRITICAL`, `NON_CRITICAL`), `plantID`, `buID`, `productID`, `affectedQuantity`, `requiredCondition`, `actualDeviation`, `reasonForRequest`, `potentialImpact`, `referenceComment`, `status` (`DRAFT`, `SUBMITTED`); optional `supplierName`, `validityTill`, `affectedProcess`.
+
+Sending no `attachments` file creates the request without attachments. `createdBy`, file paths, buckets and object keys sent by the client are ignored.
+
+Example. `EVIDENCE` is a placeholder: the allowed `attachment_type` enum values are not in the repository (see open questions).
+
+```bash
+curl --request POST 'http://localhost:9025/qms-core/deviation-request/' \
+  --header "token: $TOKEN" \
+  --form 'data={
+    "type": "PROCESS",
+    "description": "Torque outside specification on line 2",
+    "criticality": "NON_CRITICAL",
+    "plantID": 1,
+    "buID": 1,
+    "productID": 1,
+    "affectedQuantity": "200 pcs",
+    "requiredCondition": "Torque 10 Nm",
+    "actualDeviation": "Torque 9 Nm",
+    "reasonForRequest": "Tool wear",
+    "potentialImpact": "Low",
+    "referenceComment": "Lot 4711",
+    "status": "SUBMITTED"
+  };type=application/json' \
+  --form 'attachments=@evidence1.pdf' --form 'attachmentTypes=EVIDENCE' \
+  --form 'attachments=@photo.png'     --form 'attachmentTypes=EVIDENCE'
+```
+
+`--header "token: ..."` is the project's session header. Today it is not checked (see Authorization gap); it is shown for when `Access()` is enabled.
+
+Response `200` (no `data`):
+
+```json
+{
+  "code": 200,
+  "status": "SUCCESS",
+  "message": "DeviationRequest created successfully"
+}
+```
+
+#### Validation and limits
+
+| Rule | Value | Status |
+|---|---|---|
+| Max files per request | 10 | assumed default |
+| Max size per file | `awsS3.maxUploadSizeBytes` (25 MB by default); empty files are rejected | assumed default |
+| Max request body | files max x file max size + 1 MiB (263,192,576 bytes with the defaults) | assumed default |
+| Allowed detected types | `application/pdf`, `image/png`, `image/jpeg`, `text/plain; charset=utf-8`, and `application/zip` only when the file name ends in `.docx` or `.xlsx` | assumed default |
+
+The type check uses `http.DetectContentType` on the first 512 bytes, not the type the client declares. The detected type is stored as the object content type. Object keys are generated by the backend as `deviation/<uuid v4>`, with no part of the original name.
+
+Error responses use the standard envelope and never contain SQL, driver or SDK text, bucket names or object keys.
+
+| Status | When |
+|---|---|
+| 400 | `data` missing, invalid, with unknown fields or failing validation; `attachmentTypes` or `actionPlanIds` count differs from the number of files; invalid attachment type or action plan ID; too many, empty or oversized files; file type not allowed; any non-empty `actionPlanIds` value |
+| 413 | Body larger than the request limit |
+| 415 | Content type is neither `application/json` nor `multipart/form-data` |
+| 500 | Storage or database failure, or the Deviation bucket is not configured. The message is generic |
+
+Order of work: the request fields are validated first, then every file, then all files are uploaded, then the request and attachment rows are written in one database transaction. If an upload or the transaction fails, the objects uploaded by that request are deleted (best effort, failures are logged) and no deviation request is created.
+
+**Action plan:** an action plan belongs to a deviation request that does not exist yet during create, so any non-empty `actionPlanIds` value returns 400. The column `deviation_action_plan_id` is written as NULL.
+
+`created_by` is taken from the session. While `Access()` is disabled there is no session, so `created_by` is NULL.
+
+### Get with attachments
+
+```bash
+curl 'http://localhost:9025/qms-core/deviation-request/12'
+```
+
+Response `200`. All existing deviation fields are unchanged; only some are shown. `attachments` is always present on this endpoint and is `[]` when there are none. Soft-deleted attachment rows are excluded.
+
+```json
+{
+  "code": 200,
+  "status": "SUCCESS",
+  "message": "deviation request fetched successfully",
+  "data": {
+    "uUID": "…",
+    "deviationRequestNo": "…",
+    "type": "PROCESS",
+    "status": "SUBMITTED",
+    "attachments": [
+      {
+        "uUID": "3f1c0c52-0000-0000-0000-000000000000",
+        "attachmentType": "EVIDENCE",
+        "fileName": "evidence1.pdf",
+        "contentType": "application/pdf",
+        "fileData": "data:application/pdf;base64,JVBERi0xLjQK..."
+      }
+    ]
+  }
+}
+```
+
+| Field | Notes |
+|---|---|
+| `uUID` | Attachment UUID |
+| `attachmentType` | Value stored in `deviation_attachments.attachment_type` |
+| `deviationActionPlanId` | Omitted when the attachment has no action plan |
+| `fileName` | Omitted when the object has no `original-filename` metadata |
+| `contentType` | Content type of the stored object |
+| `fileData` | `data:<contentType>;base64,<content>` |
+
+The response never contains the bucket, the object key, `file_path` or a URL.
+
+**Size note:** file content is returned inline as base64, which is about 1.33 times the raw size, and the whole response is held in memory. A request with 10 files of the maximum size can therefore reach roughly 330 MB. If any one object cannot be read, the whole request fails: 404 for a missing object, otherwise a generic 500. A streaming download endpoint per attachment is recommended future work and is not part of this feature.
+
+`GET /qms-core/deviation-request/` (list) returns no attachment data and makes no S3 call.
+
+### Assumed defaults and open questions
+
+These are technical proposals, not confirmed business requirements.
+
+| Item | Current behavior | Status |
+|---|---|---|
+| Allowed file types | List above | Unconfirmed; the business must confirm |
+| Max files per request | 10 | Assumed |
+| Max file size | 25 MB | Assumed |
+| `attachment_type` values | Only the format is checked; the database enum rejects other values with a 400 | Open: confirm the enum from the live schema (`SHOW CREATE TABLE deviation_attachments`) |
+| Missing S3 object on GET | The whole request fails | Assumed; a partial response could hide missing evidence |
+| Action plan on create | Rejected (see above) | Assumed; confirm whether attachments can be added to an existing request through another endpoint |
+| Original file name | Kept only as S3 metadata, which is not queryable. A `file_name` column would be more durable but needs a migration | Accepted |
+| Optional module buckets | `documentManagement`, `changeManagement`, `csr` may be empty at startup | Assumed |
+
+### Authorization gap
+
+`Access()` is disabled in `registry.go`, so these routes are public: any caller can create deviation requests and read attachment content. No Casbin policy rows were added for the deviation routes. Roles, plant and business-unit visibility and the approval hierarchy are open business decisions, so no authorization rules were invented. Enabling `Access()` requires matching `casbin_policy` rows for `/qms-core/deviation-request/` and `/qms-core/deviation-request/{id}`, otherwise those requests return 401.
+
 ## Database Migrations
 
 Versioned `golang-migrate` scripts live in `deployments/migrations/up` and `deployments/migrations/down`, one pair per change, named `NNNNNN_<name>.up.sql` and `.down.sql`.

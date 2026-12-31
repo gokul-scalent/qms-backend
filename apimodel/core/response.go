@@ -250,6 +250,20 @@ type DeviationRequestResponse struct {
 	Status               string    `json:"status"`
 	CreatedBy            int       `json:"createdBy"`
 	UpdatedBy            int       `json:"updatedBy"`
+	// Attachments is a pointer so nil (list output) is omitted while a pointer to an
+	// empty slice (single GET with no attachments) is serialized as [].
+	Attachments *[]DeviationRequestAttachmentResponse `json:"attachments,omitempty"`
+}
+
+// DeviationRequestAttachmentResponse is an attachment returned inline with a deviation request.
+// It never exposes the bucket, object key or file path.
+type DeviationRequestAttachmentResponse struct {
+	UUID                  string `json:"uUID"`
+	AttachmentType        string `json:"attachmentType"`
+	DeviationActionPlanID *int   `json:"deviationActionPlanId,omitempty"`
+	FileName              string `json:"fileName,omitempty"`
+	ContentType           string `json:"contentType"`
+	FileData              string `json:"fileData"`
 }
 
 type DeviationRequestListResponse struct {

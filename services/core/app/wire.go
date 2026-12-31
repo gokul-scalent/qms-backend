@@ -5,6 +5,7 @@ package main
 
 import (
 	"github.com/scalent.io/qms-backend/internal/auth"
+	awss3 "github.com/scalent.io/qms-backend/internal/aws/s3"
 	microsoauth "github.com/scalent.io/qms-backend/internal/microsoftOauth"
 	"github.com/scalent.io/qms-backend/internal/middleware"
 	"github.com/scalent.io/qms-backend/pkg/casbin"
@@ -132,6 +133,12 @@ var CoreModuleSet = wire.NewSet(
 
 	repo.NewDeviationRequestsLogRepoImpl,
 	wire.Bind(new(service.DeviationRequestsLogRepo), new(*repo.DeviationRequestsLogRepoImpl)),
+
+	NewS3Config,
+	NewDeviationBucketResolver,
+	NewDeviationAttachmentLimits,
+	awss3.NewClient,
+	wire.Bind(new(service.FileStorage), new(*awss3.Client)),
 
 	service.NewCommunicationServiceImpl,
 	wire.Bind(new(service.CommunicationService), new(*service.CommunicationServiceImpl)),

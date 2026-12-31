@@ -1,6 +1,7 @@
 package main
 
 import (
+	awss3 "github.com/scalent.io/qms-backend/internal/aws/s3"
 	microsoauth "github.com/scalent.io/qms-backend/internal/microsoftOauth"
 	"github.com/scalent.io/qms-backend/internal/middleware"
 	"github.com/scalent.io/qms-backend/pkg/casbin"
@@ -22,6 +23,7 @@ type CoreConfig struct {
 
 	WebConfig            web.Webconfig                    `mapstructure:"web"`
 	MicrosoftOAuthConfig microsoauth.MicrosoftOAuthConfig `mapstructure:"microsoftOAuthConfig"`
+	AWSS3                awss3.Config                     `mapstructure:"awsS3"`
 	Service              service.Config
 }
 
@@ -52,6 +54,32 @@ func NewWebConfig() *web.Webconfig {
 
 func NewMicrosoftOAuthConfig() *microsoauth.MicrosoftOAuthConfig {
 	return &config.MicrosoftOAuthConfig
+}
+
+func NewS3Config() *awss3.Config {
+	return &config.AWSS3
+}
+
+type deviationBucketResolver struct {
+	cfg *awss3.Config
+}
+
+func (r deviationBucketResolver) DeviationBucket() (string, bool) {
+	return r.cfg.BucketForModule(awss3.ModuleDeviation)
+}
+
+// NewDeviationBucketResolver resolves the Deviation module bucket from the S3 config.
+func NewDeviationBucketResolver(cfg *awss3.Config) service.BucketResolver {
+	return deviationBucketResolver{cfg: cfg}
+}
+
+// NewDeviationAttachmentLimits builds the deviation attachment limits from the S3 config.
+func NewDeviationAttachmentLimits(cfg *awss3.Config) service.DeviationAttachmentLimits {
+	return service.DeviationAttachmentLimits{
+		MaxAttachments:      service.DEFAULT_DEVIATION_MAX_ATTACHMENTS,
+		MaxFileSizeBytes:    cfg.MaxUploadSizeBytes,
+		AllowedContentTypes: service.DefaultDeviationAllowedContentTypes(),
+	}
 }
 
 func NewServiceConfig() *service.Config {

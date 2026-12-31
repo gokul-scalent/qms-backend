@@ -1,6 +1,9 @@
 package entity
 
-import "time"
+import (
+	"io"
+	"time"
+)
 
 type DeviationAttachment struct {
 	ID                  int
@@ -14,4 +17,19 @@ type DeviationAttachment struct {
 	CreatedAt           time.Time
 	UpdatedAt           time.Time
 	DeletedAt           time.Time
+
+	// Transient fields filled from S3 on single-record retrieval. Not stored in the database.
+	FileName    string
+	ContentType string
+	Data        []byte
+}
+
+// AttachmentInput is one uploaded file of a create request, before it is stored.
+type AttachmentInput struct {
+	Body           io.Reader
+	Size           int64
+	FileName       string
+	DeclaredType   string
+	AttachmentType string
+	ActionPlanID   int
 }
