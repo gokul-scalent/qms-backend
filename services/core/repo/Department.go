@@ -34,22 +34,32 @@ func (r *DepartmentRepoImpl) CreateDepartment(ctx context.Context, department en
 	reqID, _ := qmsContext.GetRequestIDFromContext(ctx)
 	log.Info("core>repo>department: CreateDepartment started", reqID)
 
-	query := "INSERT INTO departments (uuid, department_name, status) VALUES(?, ?, ?)"
-
-	result, err := r.db.Exec(query, department.UUID, department.DepartmentName, department.Status)
+	tx, err := r.db.BeginTx(ctx, nil)
 	if err != nil {
 		log.Error(err.Error(), reqID)
-		if mysqlErr, ok := err.(*mysql.MySQLError); ok {
-			if mysqlErr.Number == 1062 {
-				return 0, errors.ResponseBadRequestError(
-					fmt.Sprintf("Department with name '%s' already exists", department.DepartmentName))
-			}
+		return 0, errors.ResponseInternalServerError(errors.INTERNAL_SERVER_ERROR)
+	}
+	defer tx.Rollback()
+
+	query := `INSERT INTO departments (department_name, status) VALUES (?, ?)`
+
+	result, err := tx.ExecContext(ctx, query, department.DepartmentName, department.Status)
+	if err != nil {
+		log.Error(err.Error(), reqID)
+		if mysqlErr, ok := err.(*mysql.MySQLError); ok && mysqlErr.Number == 1062 {
+			return 0, errors.ResponseBadRequestError(
+				fmt.Sprintf("Department with name '%s' already exists", department.DepartmentName))
 		}
 		return 0, errors.ResponseInternalServerError(errors.INTERNAL_SERVER_ERROR)
 	}
 
 	departmentID, err := result.LastInsertId()
 	if err != nil {
+		log.Error(err.Error(), reqID)
+		return 0, errors.ResponseInternalServerError(errors.INTERNAL_SERVER_ERROR)
+	}
+
+	if err := tx.Commit(); err != nil {
 		log.Error(err.Error(), reqID)
 		return 0, errors.ResponseInternalServerError(errors.INTERNAL_SERVER_ERROR)
 	}

@@ -120,6 +120,30 @@ type GaugeMaintenancePlanService interface {
 	ListGaugeMaintenancePlan(ctx context.Context, filter *filters.ListFilter) (int, []entity.GaugeMaintenancePlan, errors.Response)
 }
 
+type PpapLevelDocumentService interface {
+	CreatePpapLevelDocument(ctx context.Context, ppapLevelDocument entity.PpapLevelDocument) (int, errors.Response)
+	PartialUpdatePpapLevelDocument(ctx context.Context, ppapLevelDocument entity.PpapLevelDocument) errors.Response
+	UpdatePpapLevelDocument(ctx context.Context, ppapLevelDocument entity.PpapLevelDocument) errors.Response
+	DeletePpapLevelDocument(ctx context.Context, ppapLevelDocumentUUID string) errors.Response
+	GetPpapLevelDocumentbyID(ctx context.Context, ppapLevelDocumentUUID string) (entity.PpapLevelDocument, errors.Response)
+	ListPpapLevelDocument(ctx context.Context, filter *filters.ListFilter) (int, int, []entity.PpapLevelDocument, errors.Response)
+}
+
+type CountryService interface {
+	ListCountry(ctx context.Context, filter *filters.ListFilter) (int, []entity.Country, errors.Response)
+}
+
+type StateService interface {
+	GetStatebyID(ctx context.Context, stateID int) (entity.State, errors.Response)
+	ListState(ctx context.Context, filter *filters.ListFilter) (int, []entity.State, errors.Response)
+}
+
+type CityService interface {
+	CreateCity(ctx context.Context, city *entity.City) (int, errors.Response)
+	GetCitybyID(ctx context.Context, cityID int) (entity.City, errors.Response)
+	ListCity(ctx context.Context, filter *filters.ListFilter) (int, []entity.City, errors.Response)
+}
+
 type DeviationRequestService interface {
 	// CreateDeviationRequest creates a DRAFT or SUBMITTED request for the session user. The result holds
 	// the new uuid, and the request number only when submitted.

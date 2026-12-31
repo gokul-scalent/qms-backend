@@ -224,10 +224,10 @@ func ProductAPIToProductEntity(request *coreAPIModel.Product) entity.Product {
 		BuUUID:             request.BuUUID,
 		ProductName:        request.ProductName,
 		ProductSerialNo:    request.ProductSerialNo,
-		PartNo:             request.PartNo,
+		PartNo:             &request.PartNo,
 		ProductDescription: request.ProductDescription,
 		Status:             request.Status,
-		BatchNo:            request.BatchNo,
+		BatchNo:            &request.BatchNo,
 	}
 }
 
@@ -339,6 +339,98 @@ func UpdateGaugeMaintenancePlanAPIRequestToGaugeMaintenancePlanEntity(request *c
 		Remark:              request.Remark,
 		LastMaintenanceDate: request.LastMaintenanceDate,
 		CreatedBy:           request.CreatedBy,
+	}
+
+	return e
+}
+
+func PpapLevelDocumentAPIToPpapLevelDocumentEntity(request *coreAPIModel.PpapLevelDocument) entity.PpapLevelDocument {
+
+	isMandatory := true
+
+	if request.IsMandatory != nil {
+		isMandatory = *request.IsMandatory
+	}
+
+	return entity.PpapLevelDocument{
+		DocumentName: request.DocumentName,
+		Level:        request.Level,
+		IsMandatory:  isMandatory,
+		Status:       request.Status,
+	}
+}
+
+func UpdatePpapLevelDocumentAPIRequestToPpapLevelDocumentEntity(request *coreAPIModel.UpdatePpapLevelDocumentRequest) entity.PpapLevelDocument {
+	ppapLevelDocument := entity.PpapLevelDocument{
+		DocumentName: request.DocumentName,
+		Level:        request.Level,
+		Status:       request.Status,
+	}
+
+	if request.IsMandatory != nil {
+		ppapLevelDocument.IsMandatory = *request.IsMandatory
+		ppapLevelDocument.IsMandatorySet = true
+	}
+
+	return ppapLevelDocument
+}
+
+func CountryAPIToCountryEntity(request *coreAPIModel.Country) entity.Country {
+	e := entity.Country{
+
+		Name:   request.Name,
+		Status: request.Status,
+	}
+
+	return e
+}
+func UpdateCountryAPIRequestToCountryEntity(request *coreAPIModel.UpdateCountryRequest) entity.Country {
+	e := entity.Country{
+
+		Name:   request.Name,
+		Status: request.Status,
+	}
+
+	return e
+}
+
+func StateAPIToStateEntity(request *coreAPIModel.State) entity.State {
+	e := entity.State{
+
+		// CountryID: request.CountryID,
+		Name:   request.Name,
+		Status: request.Status,
+	}
+
+	return e
+}
+func UpdateStateAPIRequestToStateEntity(request *coreAPIModel.UpdateStateRequest) entity.State {
+	e := entity.State{
+
+		// CountryID: request.CountryID,
+		Name:   request.Name,
+		Status: request.Status,
+	}
+
+	return e
+}
+
+func CityAPIToCityEntity(request *coreAPIModel.City) entity.City {
+	e := entity.City{
+
+		State:  entity.State{ID: request.StateID},
+		Name:   request.Name,
+		Status: request.Status,
+	}
+
+	return e
+}
+func UpdateCityAPIRequestToCityEntity(request *coreAPIModel.UpdateCityRequest) entity.City {
+	e := entity.City{
+
+		State:  entity.State{ID: request.StateID},
+		Name:   request.Name,
+		Status: request.Status,
 	}
 
 	return e

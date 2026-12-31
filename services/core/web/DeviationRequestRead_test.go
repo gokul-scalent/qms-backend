@@ -65,7 +65,7 @@ func devReadDetail(started bool) entity.DeviationDetail {
 			BuID:      leakyID,
 			BuUUID:    "bu-uuid",
 			BuName:    "Heat Shrink",
-			Product:   entity.Product{ID: leakyID, UUID: "prod-uuid", ProductName: "Sleeve", PartNo: "P-1", ProductSerialNo: "S-1"},
+			Product:   entity.Product{ID: leakyID, UUID: "prod-uuid", ProductName: "Sleeve", PartNo: devReadStrPtr("P-1"), ProductSerialNo: "S-1"},
 			CreatedBy: leakyID, UpdatedBy: leakyID,
 			AffectedQuantity: "10", RequiredCondition: "rc", ActualDeviation: "ad", ReasonForRequest: "rr",
 			PotentialImpact: "pi", ReferenceComment: "ref", Status: "SUBMITTED",
@@ -326,3 +326,5 @@ func TestDeviationRequestHandler_List_DefaultsToPageOne(t *testing.T) {
 		t.Fatalf("page = %d, want 1", svc.gotFilter.Page)
 	}
 }
+
+func devReadStrPtr(s string) *string { return &s }

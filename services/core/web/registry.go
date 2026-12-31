@@ -30,6 +30,10 @@ type CoreHandlerRegistryOptions struct {
 	// DeviationAttachmentLimits is provided by app.NewDeviationAttachmentLimits (Wire, task 8.1).
 	// The multipart body limit is derived from it, see maxDeviationRequestBodyBytes.
 	DeviationAttachmentLimits coreService.DeviationAttachmentLimits
+	PpapLevelDocumentService      coreService.PpapLevelDocumentService
+	CountryService                coreService.CountryService
+	StateService                  coreService.StateService
+	CityService                   coreService.CityService
 
 	Webconfig        *Webconfig
 	MicrosoftService coreService.MicrosoftService
@@ -161,6 +165,25 @@ func (h CoreHandlerRegistry) registerRoutes() (*gin.Engine, error) {
 	deviationRequestRouter.PATCH("/:id/approval", h.DecideApprovalHandler)
 	deviationRequestRouter.PATCH("/:id/capa-implementation", h.SaveCapaImplementationHandler)
 	deviationRequestRouter.PATCH("/:id/capa-effectiveness", h.DecideEffectivenessHandler)
+	ppapLevelDocumentRouter := coreRouter.Group("/ppap-level-document")
+	ppapLevelDocumentRouter.POST("/", h.CreatePpapLevelDocumentHandler)
+	ppapLevelDocumentRouter.GET("/list", h.ListPpapLevelDocumentHandler)
+	ppapLevelDocumentRouter.GET("/:id", h.GetPpapLevelDocumentbyIDHandler)
+	ppapLevelDocumentRouter.PATCH("/:id", h.PartialUpdatePpapLevelDocumentHandler)
+	ppapLevelDocumentRouter.PUT("/:id", h.UpdatePpapLevelDocumentHandler)
+	ppapLevelDocumentRouter.DELETE("/:id", h.DeletePpapLevelDocumentHandler)
+
+	countryRouter := coreRouter.Group("/country")
+	countryRouter.GET("/list", h.ListCountryHandler)
+
+	stateRouter := coreRouter.Group("/state")
+	stateRouter.GET("/:id", h.GetStatebyIDHandler)
+	stateRouter.GET("/list", h.ListStateHandler)
+
+	cityRouter := coreRouter.Group("/city")
+	cityRouter.POST("/", h.CreateCityHandler)
+	cityRouter.GET("/:id", h.GetCitybyIDHandler)
+	cityRouter.GET("/list", h.ListCityHandler)
 
 	//-----==-----==DO NOT ADD CODE BELOW THIS LINE------
 	return router, nil

@@ -17,5 +17,5 @@ type Plant struct {
 	Pincode      string
 	Status       string
 	CreatedAt    time.Time
-	UpdatedAt    *time.Time
+	UpdatedAt    time.Time
 }

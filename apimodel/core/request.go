@@ -127,14 +127,28 @@ type Product struct {
 }
 
 type UpdateProductRequest struct {
-	PlantUUID          string `json:"plantUUID" binding:"omitempty,uuid"`
-	BuUUID             string `json:"buUUID" binding:"omitempty,uuid"`
-	ProductName        string `json:"productName" binding:"omitempty,max=150"`
-	ProductSerialNo    string `json:"productSerialNo" binding:"omitempty,max=100"`
-	PartNo             string `json:"partNo" binding:"omitempty,max=100"`
-	ProductDescription string `json:"productDescription" binding:"omitempty,max=500"`
-	BatchNo            string `json:"batchNo" binding:"omitempty,max=100"`
-	Status             string `json:"status" binding:"omitempty,oneof=ACTIVE INACTIVE"`
+	PlantUUID          string  `json:"plantUUID" binding:"omitempty,uuid"`
+	BuUUID             string  `json:"buUUID" binding:"omitempty,uuid"`
+	ProductName        string  `json:"productName" binding:"omitempty,max=150"`
+	ProductSerialNo    string  `json:"productSerialNo" binding:"omitempty,max=100"`
+	PartNo             *string `json:"partNo" binding:"omitempty,max=100"`
+	ProductDescription string  `json:"productDescription" binding:"omitempty,max=500"`
+	BatchNo            *string `json:"batchNo" binding:"omitempty,max=100"`
+	Status             string  `json:"status" binding:"omitempty,oneof=ACTIVE INACTIVE"`
+}
+
+type PpapLevelDocument struct {
+	DocumentName string `json:"documentName" binding:"required,max=150"`
+	Level        string `json:"level" binding:"required,oneof=Level_1 Level_2 Level_3 Level_4 Level_5"`
+	IsMandatory  *bool  `json:"isMandatory"`
+	Status       string `json:"status" binding:"required,oneof=ACTIVE INACTIVE"`
+}
+
+type UpdatePpapLevelDocumentRequest struct {
+	DocumentName string `json:"documentName" binding:"omitempty,max=150"`
+	Level        string `json:"level" binding:"omitempty,oneof=Level_1 Level_2 Level_3 Level_4 Level_5"`
+	IsMandatory  *bool  `json:"isMandatory"`
+	Status       string `json:"status" binding:"omitempty,oneof=ACTIVE INACTIVE"`
 }
 
 type GaugeMaster struct {
@@ -214,6 +228,40 @@ type UpdateGaugeMaintenancePlanRequest struct {
 	Remark              string `json:"remark" binding:"omitempty"`
 	LastMaintenanceDate string `json:"lastMaintenanceDate" binding:"omitempty"`
 	CreatedBy           int    `json:"createdBy" binding:"omitempty"`
+}
+
+type Country struct {
+	Name   string `json:"name" binding:"required"`
+	Status string `json:"status" binding:"required"`
+}
+
+type UpdateCountryRequest struct {
+	Name   string `json:"name" binding:"omitempty"`
+	Status string `json:"status" binding:"omitempty"`
+}
+
+type State struct {
+	CountryID int    `json:"countryID" binding:"required"`
+	Name      string `json:"name" binding:"required"`
+	Status    string `json:"status" binding:"required"`
+}
+
+type UpdateStateRequest struct {
+	CountryID int    `json:"countryID" binding:"omitempty"`
+	Name      string `json:"name" binding:"omitempty"`
+	Status    string `json:"status" binding:"omitempty"`
+}
+
+type City struct {
+	StateID int    `json:"stateID" binding:"required"`
+	Name    string `json:"name" binding:"required"`
+	Status  string `json:"status" binding:"required"`
+}
+
+type UpdateCityRequest struct {
+	StateID int    `json:"stateID" binding:"omitempty"`
+	Name    string `json:"name" binding:"omitempty"`
+	Status  string `json:"status" binding:"omitempty"`
 }
 
 type DeviationRequest struct {

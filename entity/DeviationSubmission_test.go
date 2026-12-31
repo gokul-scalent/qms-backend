@@ -36,7 +36,8 @@ func (submissionInput) Generate(r *rand.Rand, _ int) reflect.Value {
 	d.ReasonForRequest = text()
 	d.PotentialImpact = text()
 	d.ReferenceComment = text()
-	d.Product.PartNo = text()
+	partNo := text()
+	d.Product.PartNo = &partNo
 	d.Product.ProductSerialNo = text()
 	if r.Intn(2) == 0 {
 		d.Plant.ID = r.Intn(5) + 1
@@ -83,7 +84,7 @@ func expectedFields(in submissionInput) []string {
 	add(d.Criticality != commonConstants.DEVIATION_CRITICALITY_CRITICAL &&
 		d.Criticality != commonConstants.DEVIATION_CRITICALITY_NON_CRITICAL, commonConstants.DEVIATION_FIELD_CRITICALITY)
 	add(d.Product.ID == 0 && d.Product.UUID == "", commonConstants.DEVIATION_FIELD_PRODUCT)
-	add(blank(d.Product.PartNo), commonConstants.DEVIATION_FIELD_PART_NO)
+	add(d.Product.PartNo == nil || blank(*d.Product.PartNo), commonConstants.DEVIATION_FIELD_PART_NO)
 	add(blank(d.Product.ProductSerialNo), commonConstants.DEVIATION_FIELD_SERIAL_NO)
 	add(blank(d.AffectedQuantity), commonConstants.DEVIATION_FIELD_AFFECTED_QUANTITY)
 	add(blank(d.RequiredCondition), commonConstants.DEVIATION_FIELD_REQUIRED_CONDITION)
@@ -126,7 +127,8 @@ func TestSubmissionErrors_ValidRequestAccepted(t *testing.T) {
 	}
 	d.Plant.ID = 1
 	d.Product.ID = 1
-	d.Product.PartNo = "P1"
+	partNo := "P1"
+	d.Product.PartNo = &partNo
 	d.Product.ProductSerialNo = "S1"
 	if errs := d.SubmissionErrors(1); len(errs) != 0 {
 		t.Fatalf("expected no errors, got %v", errs)

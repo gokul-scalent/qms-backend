@@ -19,6 +19,8 @@ type Product struct {
 	UpdatedAt          sql.NullTime   `db:"updated_at"`
 	DeletedAt          sql.NullTime   `db:"deleted_at"`
 	BatchNo            sql.NullString `db:"batch_no"`
+	CreatedByID        sql.NullInt64  `db:"created_by_id"`
+	CreatedByName      string         `db:"created_by_name"`
 	PlantName          string         `db:"plant_name"`
 	BuName             string         `db:"bu_name"`
 	PlantUUID          string         `db:"plant_uuid"`
@@ -39,4 +41,5 @@ var ProductModelMap = map[string]FieldStruct{
 	"UpdatedAt":          {MySQLDatatype: "datetime", FieldName: "updated_at"},
 	"DeletedAt":          {MySQLDatatype: "datetime", FieldName: "deleted_at"},
 	"BatchNo":            {MySQLDatatype: "varchar", FieldName: "batch_no"},
+	"CreatedByName":      {MySQLDatatype: "varchar", FieldName: "CONCAT_WS(' ', creator.first_name, creator.last_name)"},
 }

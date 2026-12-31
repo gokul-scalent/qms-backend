@@ -13,27 +13,17 @@ import (
 
 type DocumentCategoryMasterServiceImpl struct {
 	documentCategoryMasterRepo DocumentCategoryMasterRepo
-	commonFunctions            CommonFunctionRepo
 }
 
-func NewDocumentCategoryMasterServiceImpl(documentCategoryMasterRepo DocumentCategoryMasterRepo, commonFunctions CommonFunctionRepo) (*DocumentCategoryMasterServiceImpl, error) {
+func NewDocumentCategoryMasterServiceImpl(documentCategoryMasterRepo DocumentCategoryMasterRepo) (*DocumentCategoryMasterServiceImpl, error) {
 	return &DocumentCategoryMasterServiceImpl{
 		documentCategoryMasterRepo: documentCategoryMasterRepo,
-		commonFunctions:            commonFunctions,
 	}, nil
 }
 
 func (s *DocumentCategoryMasterServiceImpl) CreateDocumentCategoryMaster(ctx context.Context, documentCategoryMaster entity.DocumentCategoryMaster) (int, errors.Response) {
 	reqID, _ := qmsContext.GetRequestIDFromContext(ctx)
 	log.Info("core>service>documentCategoryMaster: create document category master started", reqID)
-
-	docuCategoryUUID, err := s.commonFunctions.GenerateUUID(ctx, "document_category_master")
-	if err != nil {
-		log.Error(err.Error(), reqID)
-		return 0, errors.ResponseInternalServerError("Unable to add document category. Please try again later.")
-	}
-
-	documentCategoryMaster.UUID = docuCategoryUUID
 
 	documentCategoryMasterID, errResp := s.documentCategoryMasterRepo.CreateDocumentCategoryMaster(ctx, documentCategoryMaster)
 	if errResp != nil {

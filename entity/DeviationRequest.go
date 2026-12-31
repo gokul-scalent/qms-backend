@@ -58,7 +58,11 @@ func (d DeviationRequest) SubmissionErrors(drawingCount int) []FieldError {
 	if d.Product.ID == 0 && d.Product.UUID == "" {
 		errs = append(errs, FieldError{Field: commonConstants.DEVIATION_FIELD_PRODUCT, Msg: fieldMsgRequired})
 	}
-	req(commonConstants.DEVIATION_FIELD_PART_NO, d.Product.PartNo)
+	partNo := ""
+	if d.Product.PartNo != nil {
+		partNo = *d.Product.PartNo
+	}
+	req(commonConstants.DEVIATION_FIELD_PART_NO, partNo)
 	req(commonConstants.DEVIATION_FIELD_SERIAL_NO, d.Product.ProductSerialNo)
 	req(commonConstants.DEVIATION_FIELD_AFFECTED_QUANTITY, d.AffectedQuantity)
 	req(commonConstants.DEVIATION_FIELD_REQUIRED_CONDITION, d.RequiredCondition)

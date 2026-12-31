@@ -1,12 +1,20 @@
 package converter
 
 import (
+	"database/sql"
 	"strings"
 	"time"
 
 	"github.com/scalent.io/qms-backend/entity"
 	"github.com/scalent.io/qms-backend/model"
 )
+
+func nullStringToPointer(value sql.NullString) *string {
+	if !value.Valid {
+		return nil
+	}
+	return &value.String
+}
 
 func UserModelToUserEntity(m model.User) entity.User {
 	return entity.User{
@@ -45,12 +53,6 @@ func RoleModelToRoleEntity(m model.Role) entity.Role {
 }
 
 func PlantModelToPlantEntity(m model.Plant) entity.Plant {
-	var updatedAt *time.Time
-
-	if m.UpdatedAt.Valid {
-		t := m.UpdatedAt.Time
-		updatedAt = &t
-	}
 
 	return entity.Plant{
 		ID:           m.ID,
@@ -67,7 +69,7 @@ func PlantModelToPlantEntity(m model.Plant) entity.Plant {
 		Pincode:      strings.TrimSpace(m.Pincode.String),
 		Status:       strings.TrimSpace(m.Status),
 		CreatedAt:    m.CreatedAt,
-		UpdatedAt:    updatedAt,
+		UpdatedAt:    m.UpdatedAt.Time,
 	}
 }
 
@@ -141,13 +143,28 @@ func ProductModelToProductEntity(m model.Product) entity.Product {
 		BuName:             m.BuName,
 		ProductName:        m.ProductName,
 		ProductSerialNo:    m.ProductSerialNo.String,
-		PartNo:             m.PartNo.String,
+		PartNo:             nullStringToPointer(m.PartNo),
 		ProductDescription: m.ProductDescription.String,
 		Status:             m.Status,
+		CreatedByName:      m.CreatedByName,
 		CreatedAt:          m.CreatedAt,
 		UpdatedAt:          m.UpdatedAt.Time,
 		DeletedAt:          m.DeletedAt.Time,
-		BatchNo:            m.BatchNo.String,
+		BatchNo:            nullStringToPointer(m.BatchNo),
+	}
+}
+
+func PpapLevelDocumentModelToPpapLevelDocumentEntity(m model.PpapLevelDocument) entity.PpapLevelDocument {
+	return entity.PpapLevelDocument{
+		ID:           m.ID,
+		UUID:         m.UUID.String,
+		DocumentName: m.DocumentName,
+		Level:        m.Level,
+		IsMandatory:  m.IsMandatory,
+		Status:       m.Status,
+		CreatedAt:    m.CreatedAt,
+		UpdatedAt:    m.UpdatedAt.Time,
+		DeletedAt:    m.DeletedAt.Time,
 	}
 }
 
@@ -205,6 +222,44 @@ func GaugeMaintenancePlanModelToGaugeMaintenancePlanEntity(m model.GaugeMaintena
 		CreatedAt:           m.CreatedAt,
 		UpdatedAt:           m.UpdatedAt.Time,
 		DeletedAt:           m.DeletedAt.Time,
+	}
+	return e
+}
+
+func CountryModelToCountryEntity(m model.Country) entity.Country {
+	e := entity.Country{
+
+		ID:        m.ID,
+		Name:      m.Name,
+		Status:    m.Status,
+		CreatedAt: m.CreatedAt,
+		UpdatedAt: m.UpdatedAt.Time,
+	}
+	return e
+}
+
+func StateModelToStateEntity(m model.State) entity.State {
+	e := entity.State{
+
+		ID:        m.ID,
+		Country:   entity.Country{ID: m.CountryID},
+		Name:      m.Name,
+		Status:    m.Status,
+		CreatedAt: m.CreatedAt,
+		UpdatedAt: m.UpdatedAt.Time,
+		DeletedAt: m.DeletedAt.Time,
+	}
+	return e
+}
+
+func CityModelToCityEntity(m model.City) entity.City {
+	e := entity.City{
+		ID:        m.ID,
+		State:     entity.State{ID: m.StateID},
+		Name:      m.Name,
+		Status:    m.Status,
+		CreatedAt: m.CreatedAt,
+		UpdatedAt: m.UpdatedAt.Time,
 	}
 	return e
 }

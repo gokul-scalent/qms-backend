@@ -125,7 +125,7 @@ func DeviationDetailRowsToDeviationDetail(
 		Plant:                entity.Plant{UUID: req.PlantUUID, PlantName: req.PlantName},
 		BuUUID:               req.BuUUID,
 		BuName:               req.BuName,
-		Product:              entity.Product{UUID: req.ProductUUID, ProductName: req.ProductName, PartNo: req.PartNo.String, ProductSerialNo: req.SerialNo.String},
+		Product:              entity.Product{UUID: req.ProductUUID, ProductName: req.ProductName, PartNo: nullStringToPointer(req.PartNo), ProductSerialNo: req.SerialNo.String},
 		AffectedQuantity:     req.AffectedQuantity,
 		RequiredCondition:    req.RequiredCondition.String,
 		ActualDeviation:      req.ActualDeviation.String,

@@ -49,16 +49,23 @@ func (r *ManufacturingLineRepoImpl) CreateManufacturingLine(ctx context.Context,
 	reqID, _ := qmsContext.GetRequestIDFromContext(ctx)
 	log.Info("core>repo>manufacturingLine: CreateManufacturingLine started", reqID)
 
-	query := "INSERT INTO manufacturing_lines (uuid, plant_id, business_unit_id, name, status) VALUES(?, (SELECT id FROM plants WHERE uuid=?), (SELECT id FROM business_units WHERE uuid=?), ?, ?)"
+	tx, err := r.db.BeginTx(ctx, nil)
+	if err != nil {
+		log.Error(err.Error(), reqID)
+		return 0, errors.ResponseInternalServerError(errors.INTERNAL_SERVER_ERROR)
+	}
+	defer tx.Rollback()
 
-	result, err := r.db.Exec(query, manufacturingLine.UUID, manufacturingLine.Plant.UUID, manufacturingLine.BuUUID, manufacturingLine.Name, manufacturingLine.Status)
+	query := `INSERT INTO manufacturing_lines (plant_id, business_unit_id, name, status)
+		VALUES ((SELECT id FROM plants WHERE uuid = ?), (SELECT id FROM business_units WHERE uuid = ?), ?, ?)`
+
+	result, err := tx.ExecContext(ctx, query, manufacturingLine.Plant.UUID, manufacturingLine.BuUUID, manufacturingLine.Name, manufacturingLine.Status)
 	if err != nil {
 		log.Error(err.Error(), reqID)
 		if mysqlErr, ok := err.(*mysql.MySQLError); ok {
 			if mysqlErr.Number == 1062 {
 				return 0, errors.ResponseBadRequestError(
-					fmt.Sprintf("Manufacturing line with name '%s' already exists", manufacturingLine.Name),
-				)
+					fmt.Sprintf("Manufacturing line with name '%s' already exists", manufacturingLine.Name))
 			}
 			if mysqlErr.Number == 1048 {
 				return 0, errors.ResponseBadRequestError("invalid plant or business unit")
@@ -69,6 +76,11 @@ func (r *ManufacturingLineRepoImpl) CreateManufacturingLine(ctx context.Context,
 
 	manufacturingLineID, err := result.LastInsertId()
 	if err != nil {
+		log.Error(err.Error(), reqID)
+		return 0, errors.ResponseInternalServerError(errors.INTERNAL_SERVER_ERROR)
+	}
+
+	if err := tx.Commit(); err != nil {
 		log.Error(err.Error(), reqID)
 		return 0, errors.ResponseInternalServerError(errors.INTERNAL_SERVER_ERROR)
 	}

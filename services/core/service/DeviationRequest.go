@@ -147,7 +147,8 @@ func submissionCheck(req entity.DeviationRequest, files []entity.AttachmentInput
 		check.BuID = 1 // placeholder: the real ID is resolved by the repo
 	}
 	// Stored part/serial are unknown here; the repo re-checks the final row.
-	check.Product.PartNo, check.Product.ProductSerialNo = "-", "-"
+	placeholder := "-"
+	check.Product.PartNo, check.Product.ProductSerialNo = &placeholder, placeholder
 	errs := check.SubmissionErrors(drawings)
 	if len(errs) == 0 {
 		return nil

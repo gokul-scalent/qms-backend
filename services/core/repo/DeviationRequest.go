@@ -1113,7 +1113,7 @@ func submitInTx(ctx context.Context, tx *sqlx.Tx, in submitInput) (entity.Deviat
 	partNo, fillPart := finalProductValue(refs.ProductPartNo.String, in.Request.PartNo)
 	serialNo, fillSerial := finalProductValue(refs.ProductSerialNo.String, in.Request.SerialNo)
 	final.Plant.ID, final.BuID = refs.PlantID, refs.BuID
-	final.Product = entity.Product{ID: refs.ProductID, PartNo: partNo, ProductSerialNo: serialNo}
+	final.Product = entity.Product{ID: refs.ProductID, PartNo: &partNo, ProductSerialNo: serialNo}
 
 	// 3. Re-run completeness on the final row.
 	if errs := final.SubmissionErrors(in.DrawingCount); len(errs) > 0 {

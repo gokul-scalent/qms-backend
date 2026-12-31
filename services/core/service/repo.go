@@ -129,6 +129,34 @@ type GaugeMaintenancePlanRepo interface {
 	GetGaugeMaintenancePlanDetails(ctx context.Context, selectColumns []string, table string, whereColumn []string, args []interface{}) (*entity.GaugeMaintenancePlan, errors.Response)
 }
 
+type PpapLevelDocumentRepo interface {
+	CreatePpapLevelDocument(ctx context.Context, ppapLevelDocument entity.PpapLevelDocument) (int, errors.Response)
+	PartialUpdatePpapLevelDocument(ctx context.Context, ppapLevelDocument entity.PpapLevelDocument) errors.Response
+	UpdatePpapLevelDocument(ctx context.Context, ppapLevelDocument entity.PpapLevelDocument) errors.Response
+	DeletePpapLevelDocument(ctx context.Context, ppapLevelDocumentID string) errors.Response
+	GetPpapLevelDocumentbyID(ctx context.Context, ppapLevelDocumentID string) (entity.PpapLevelDocument, errors.Response)
+	ListPpapLevelDocument(ctx context.Context, filter *filters.ListFilter) (int, int, []entity.PpapLevelDocument, errors.Response)
+	GetPpapLevelDocumentDetails(ctx context.Context, selectColumns []string, table string, whereColumn []string, args []interface{}) (*entity.PpapLevelDocument, errors.Response)
+}
+
+type CountryRepo interface {
+	ListCountry(ctx context.Context, filter *filters.ListFilter) (int, []entity.Country, errors.Response)
+	GetCountryDetails(ctx context.Context, selectColumns []string, table string, whereColumn []string, args []interface{}) (*entity.Country, errors.Response)
+}
+
+type StateRepo interface {
+	GetStatebyID(ctx context.Context, stateID int) (entity.State, errors.Response)
+	ListState(ctx context.Context, filter *filters.ListFilter) (int, []entity.State, errors.Response)
+	GetStateDetails(ctx context.Context, selectColumns []string, table string, whereColumn []string, args []interface{}) (*entity.State, errors.Response)
+}
+
+type CityRepo interface {
+	CreateCity(ctx context.Context, city *entity.City) (int, errors.Response)
+	GetCitybyID(ctx context.Context, cityID int) (entity.City, errors.Response)
+	ListCity(ctx context.Context, filter *filters.ListFilter) (int, []entity.City, errors.Response)
+	GetCityDetails(ctx context.Context, selectColumns []string, table string, whereColumn []string, args []interface{}) (*entity.City, errors.Response)
+}
+
 type DeviationRequestRepo interface {
 	CreateDeviationRequest(ctx context.Context, deviationRequest entity.DeviationRequest) (int, errors.Response)
 	// CreateDeviationRequestWithAttachments inserts the request and its attachment rows in one transaction.

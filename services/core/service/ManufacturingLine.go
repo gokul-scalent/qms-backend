@@ -13,27 +13,17 @@ import (
 
 type ManufacturingLineServiceImpl struct {
 	manufacturingLineRepo ManufacturingLineRepo
-	commonFunctions       CommonFunctionRepo
 }
 
-func NewManufacturingLineServiceImpl(manufacturingLineRepo ManufacturingLineRepo, commonFunctions CommonFunctionRepo) (*ManufacturingLineServiceImpl, error) {
+func NewManufacturingLineServiceImpl(manufacturingLineRepo ManufacturingLineRepo) (*ManufacturingLineServiceImpl, error) {
 	return &ManufacturingLineServiceImpl{
 		manufacturingLineRepo: manufacturingLineRepo,
-		commonFunctions:       commonFunctions,
 	}, nil
 }
 
 func (s *ManufacturingLineServiceImpl) CreateManufacturingLine(ctx context.Context, manufacturingLine entity.ManufacturingLine) (int, errors.Response) {
 	reqID, _ := qmsContext.GetRequestIDFromContext(ctx)
 	log.Info("core>service>manufacturingLine: create manufacturing line started", reqID)
-
-	manufacturingLineUUID, err := s.commonFunctions.GenerateUUID(ctx, "manufacturing_lines")
-	if err != nil {
-		log.Error(err.Error(), reqID)
-		return 0, errors.ResponseInternalServerError("Unable to add manufacturing line. Please try again later.")
-	}
-
-	manufacturingLine.UUID = manufacturingLineUUID
 
 	manufacturingLineID, errResp := s.manufacturingLineRepo.CreateManufacturingLine(ctx, manufacturingLine)
 	if errResp != nil {

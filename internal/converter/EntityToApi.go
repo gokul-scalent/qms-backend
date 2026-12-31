@@ -12,6 +12,13 @@ import (
 	"github.com/scalent.io/qms-backend/pkg/utils"
 )
 
+func stringValue(value *string) string {
+	if value == nil {
+		return ""
+	}
+	return *value
+}
+
 func UserEntityToUserAPIModelResponse(e entity.User) coreAPIModel.UserResponse {
 	roles := make([]coreAPIModel.RoleResponse, 0, len(e.Role))
 
@@ -63,8 +70,8 @@ func PlantEntityToPlantAPIModelResponse(e entity.Plant) coreAPIModel.PlantRespon
 		CityName:     e.CityName,
 		Pincode:      e.Pincode,
 		Status:       e.Status,
-		CreatedAt:    e.CreatedAt,
-		UpdatedAt:    e.UpdatedAt,
+		CreatedAt:    utils.ConvertDBDateTimeToHumanReadableIST(e.CreatedAt),
+		UpdatedAt:    utils.ConvertDBDateTimeToHumanReadableIST(e.UpdatedAt),
 	}
 }
 
@@ -76,8 +83,8 @@ func BUEntityToBUResponse(e entity.BusinessUnit) coreAPIModel.BUResponse {
 		Code:      e.Code,
 		Name:      e.Name,
 		Status:    e.Status,
-		CreatedAt: e.CreatedAt,
-		UpdatedAt: e.UpdatedAt,
+		CreatedAt: utils.ConvertDBDateTimeToHumanReadableIST(e.CreatedAt),
+		UpdatedAt: utils.ConvertDBDateTimeToHumanReadableIST(e.UpdatedAt),
 	}
 }
 
@@ -127,10 +134,23 @@ func ProductEntityToProductAPIModelResponse(e entity.Product) coreAPIModel.Produ
 		BuName:             e.BuName,
 		ProductName:        e.ProductName,
 		ProductSerialNo:    e.ProductSerialNo,
-		PartNo:             e.PartNo,
+		PartNo:             stringValue(e.PartNo),
 		ProductDescription: e.ProductDescription,
 		Status:             e.Status,
-		BatchNo:            e.BatchNo,
+		BatchNo:            stringValue(e.BatchNo),
+		CreatedByName:      e.CreatedByName,
+		CreatedAt:          utils.ConvertDBDateTimeToHumanReadableIST(e.CreatedAt),
+	}
+}
+
+func PpapLevelDocumentEntityToPpapLevelDocumentAPIModelResponse(e entity.PpapLevelDocument) coreAPIModel.PpapLevelDocumentResponse {
+	return coreAPIModel.PpapLevelDocumentResponse{
+		ID:           e.ID,
+		UUID:         e.UUID,
+		DocumentName: e.DocumentName,
+		Level:        e.Level,
+		IsMandatory:  e.IsMandatory,
+		Status:       e.Status,
 	}
 }
 
@@ -187,6 +207,46 @@ func GaugeMaintenancePlanEntityToGaugeMaintenancePlanAPIModelResponse(e entity.G
 		Remark:              e.Remark,
 		LastMaintenanceDate: e.LastMaintenanceDate,
 		CreatedBy:           e.CreatedBy,
+	}
+	return list
+}
+
+func CountryEntityToCountryAPIModelResponse(e entity.Country) coreAPIModel.CountryResponse {
+	list := coreAPIModel.CountryResponse{
+
+		ID:     e.ID,
+		Name:   e.Name,
+		Status: e.Status,
+	}
+	return list
+}
+
+func StateEntityToStateAPIModelResponse(e entity.State) coreAPIModel.StateResponse {
+	list := coreAPIModel.StateResponse{
+
+		ID:     e.ID,
+		Name:   e.Name,
+		Status: e.Status,
+		CountryResponse: coreAPIModel.CountryResponse{
+			ID:     e.Country.ID,
+			Name:   e.Country.Name,
+			Status: e.Country.Status,
+		},
+	}
+	return list
+}
+
+func CityEntityToCityAPIModelResponse(e entity.City) coreAPIModel.CityResponse {
+	list := coreAPIModel.CityResponse{
+
+		ID:     e.ID,
+		Name:   e.Name,
+		Status: e.Status,
+		StateResponse: coreAPIModel.StateResponse{
+			ID:     e.State.ID,
+			Name:   e.State.Name,
+			Status: e.State.Status,
+		},
 	}
 	return list
 }
@@ -503,7 +563,7 @@ func DeviationDetailEntityToDeviationDetailResponse(d entity.DeviationDetail) co
 			BusinessUnit: coreAPIModel.DeviationRef{UUID: r.BuUUID, Name: r.BuName},
 			Product: coreAPIModel.DeviationProductRef{
 				UUID: r.Product.UUID, Name: r.Product.ProductName,
-				PartNo: r.Product.PartNo, SerialNo: r.Product.ProductSerialNo,
+				PartNo: derefString(r.Product.PartNo), SerialNo: r.Product.ProductSerialNo,
 			},
 			Initiator: coreAPIModel.DeviationPersonRef{Name: d.InitiatorName},
 			Attachments: deviationAttachmentItems(r.UUID, d.Attachments,

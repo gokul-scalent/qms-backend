@@ -50,25 +50,46 @@ func (r *BURepoImpl) CreateBU(ctx context.Context, bu entity.BusinessUnit) (stri
 	reqID, _ := qmsContext.GetRequestIDFromContext(ctx)
 	log.Info("core>repo>bu: CreateBU started", reqID)
 
-	_, err := r.db.ExecContext(
+	tx, err := r.db.BeginTx(ctx, nil)
+	if err != nil {
+		log.Error("core>repo>bu: CreateBU begin tx failed: "+err.Error(), reqID)
+		return "", errors.ResponseInternalServerError(errors.INTERNAL_SERVER_ERROR)
+	}
+	defer tx.Rollback()
+
+	result, err := tx.ExecContext(
 		ctx,
-		`INSERT INTO business_units
-            (uuid, plant_id, code, name, status)
-         VALUES (?, ?, ?, ?, ?)`,
-		bu.UUID,
+		`INSERT INTO business_units (plant_id, code, name, status)
+		 VALUES (?, ?, ?, ?)`,
 		bu.PlantID,
 		bu.Code,
 		bu.Name,
 		buStatusOrDefault(bu.Status),
 	)
-
 	if err != nil {
 		log.Error("core>repo>bu: CreateBU failed: "+err.Error(), reqID)
 		return "", buMapWriteError(err)
 	}
 
+	buID, err := result.LastInsertId()
+	if err != nil {
+		log.Error("core>repo>bu: CreateBU last insert id failed: "+err.Error(), reqID)
+		return "", errors.ResponseInternalServerError(errors.INTERNAL_SERVER_ERROR)
+	}
+
+	var buUUID string
+	if err := tx.QueryRowContext(ctx, `SELECT uuid FROM business_units WHERE id = ?`, buID).Scan(&buUUID); err != nil {
+		log.Error("core>repo>bu: CreateBU fetch uuid failed: "+err.Error(), reqID)
+		return "", errors.ResponseInternalServerError(errors.INTERNAL_SERVER_ERROR)
+	}
+
+	if err := tx.Commit(); err != nil {
+		log.Error("core>repo>bu: CreateBU commit failed: "+err.Error(), reqID)
+		return "", errors.ResponseInternalServerError(errors.INTERNAL_SERVER_ERROR)
+	}
+
 	log.Info("core>repo>bu: CreateBU completed", reqID)
-	return bu.UUID, nil
+	return buUUID, nil
 }
 
 // GetBUByUUID returns a non-deleted business unit by its public uuid.
