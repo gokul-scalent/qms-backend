@@ -139,4 +139,22 @@ type PpapLevelDocumentRepo interface {
 	GetPpapLevelDocumentDetails(ctx context.Context, selectColumns []string, table string, whereColumn []string, args []interface{}) (*entity.PpapLevelDocument, errors.Response)
 }
 
+type CountryRepo interface {
+	ListCountry(ctx context.Context, filter *filters.ListFilter) (int, []entity.Country, errors.Response)
+	GetCountryDetails(ctx context.Context, selectColumns []string, table string, whereColumn []string, args []interface{}) (*entity.Country, errors.Response)
+}
+
+type StateRepo interface {
+	GetStatebyID(ctx context.Context, stateID int) (entity.State, errors.Response)
+	ListState(ctx context.Context, filter *filters.ListFilter) (int, []entity.State, errors.Response)
+	GetStateDetails(ctx context.Context, selectColumns []string, table string, whereColumn []string, args []interface{}) (*entity.State, errors.Response)
+}
+
+type CityRepo interface {
+	CreateCity(ctx context.Context, city *entity.City) (int, errors.Response)
+	GetCitybyID(ctx context.Context, cityID int) (entity.City, errors.Response)
+	ListCity(ctx context.Context, filter *filters.ListFilter) (int, []entity.City, errors.Response)
+	GetCityDetails(ctx context.Context, selectColumns []string, table string, whereColumn []string, args []interface{}) (*entity.City, errors.Response)
+}
+
 //-----==-----==DO NOT ADD CODE BELOW THIS LINE------

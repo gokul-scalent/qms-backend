@@ -207,4 +207,44 @@ func GaugeMaintenancePlanEntityToGaugeMaintenancePlanAPIModelResponse(e entity.G
 	return list
 }
 
+func CountryEntityToCountryAPIModelResponse(e entity.Country) coreAPIModel.CountryResponse {
+	list := coreAPIModel.CountryResponse{
+
+		ID:     e.ID,
+		Name:   e.Name,
+		Status: e.Status,
+	}
+	return list
+}
+
+func StateEntityToStateAPIModelResponse(e entity.State) coreAPIModel.StateResponse {
+	list := coreAPIModel.StateResponse{
+
+		ID:     e.ID,
+		Name:   e.Name,
+		Status: e.Status,
+		CountryResponse: coreAPIModel.CountryResponse{
+			ID:     e.Country.ID,
+			Name:   e.Country.Name,
+			Status: e.Country.Status,
+		},
+	}
+	return list
+}
+
+func CityEntityToCityAPIModelResponse(e entity.City) coreAPIModel.CityResponse {
+	list := coreAPIModel.CityResponse{
+
+		ID:     e.ID,
+		Name:   e.Name,
+		Status: e.Status,
+		StateResponse: coreAPIModel.StateResponse{
+			ID:     e.State.ID,
+			Name:   e.State.Name,
+			Status: e.State.Status,
+		},
+	}
+	return list
+}
+
 //-----==-----==DO NOT ADD CODE BELOW THIS LINE------

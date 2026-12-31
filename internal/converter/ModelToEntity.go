@@ -225,4 +225,42 @@ func GaugeMaintenancePlanModelToGaugeMaintenancePlanEntity(m model.GaugeMaintena
 	return e
 }
 
+func CountryModelToCountryEntity(m model.Country) entity.Country {
+	e := entity.Country{
+
+		ID:        m.ID,
+		Name:      m.Name,
+		Status:    m.Status,
+		CreatedAt: m.CreatedAt,
+		UpdatedAt: m.UpdatedAt.Time,
+	}
+	return e
+}
+
+func StateModelToStateEntity(m model.State) entity.State {
+	e := entity.State{
+
+		ID:        m.ID,
+		Country:   entity.Country{ID: m.CountryID},
+		Name:      m.Name,
+		Status:    m.Status,
+		CreatedAt: m.CreatedAt,
+		UpdatedAt: m.UpdatedAt.Time,
+		DeletedAt: m.DeletedAt.Time,
+	}
+	return e
+}
+
+func CityModelToCityEntity(m model.City) entity.City {
+	e := entity.City{
+		ID:        m.ID,
+		State:     entity.State{ID: m.StateID},
+		Name:      m.Name,
+		Status:    m.Status,
+		CreatedAt: m.CreatedAt,
+		UpdatedAt: m.UpdatedAt.Time,
+	}
+	return e
+}
+
 //-----==-----==DO NOT ADD CODE BELOW THIS LINE------

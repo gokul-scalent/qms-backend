@@ -124,4 +124,19 @@ type PpapLevelDocumentService interface {
 	ListPpapLevelDocument(ctx context.Context, filter *filters.ListFilter) (int, int, []entity.PpapLevelDocument, errors.Response)
 }
 
+type CountryService interface {
+	ListCountry(ctx context.Context, filter *filters.ListFilter) (int, []entity.Country, errors.Response)
+}
+
+type StateService interface {
+	GetStatebyID(ctx context.Context, stateID int) (entity.State, errors.Response)
+	ListState(ctx context.Context, filter *filters.ListFilter) (int, []entity.State, errors.Response)
+}
+
+type CityService interface {
+	CreateCity(ctx context.Context, city *entity.City) (int, errors.Response)
+	GetCitybyID(ctx context.Context, cityID int) (entity.City, errors.Response)
+	ListCity(ctx context.Context, filter *filters.ListFilter) (int, []entity.City, errors.Response)
+}
+
 //-----==-----==DO NOT ADD CODE BELOW THIS LINE------

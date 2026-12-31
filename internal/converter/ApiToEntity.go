@@ -374,4 +374,65 @@ func UpdatePpapLevelDocumentAPIRequestToPpapLevelDocumentEntity(request *coreAPI
 	return ppapLevelDocument
 }
 
+func CountryAPIToCountryEntity(request *coreAPIModel.Country) entity.Country {
+	e := entity.Country{
+
+		Name:   request.Name,
+		Status: request.Status,
+	}
+
+	return e
+}
+func UpdateCountryAPIRequestToCountryEntity(request *coreAPIModel.UpdateCountryRequest) entity.Country {
+	e := entity.Country{
+
+		Name:   request.Name,
+		Status: request.Status,
+	}
+
+	return e
+}
+
+func StateAPIToStateEntity(request *coreAPIModel.State) entity.State {
+	e := entity.State{
+
+		// CountryID: request.CountryID,
+		Name:   request.Name,
+		Status: request.Status,
+	}
+
+	return e
+}
+func UpdateStateAPIRequestToStateEntity(request *coreAPIModel.UpdateStateRequest) entity.State {
+	e := entity.State{
+
+		// CountryID: request.CountryID,
+		Name:   request.Name,
+		Status: request.Status,
+	}
+
+	return e
+}
+
+func CityAPIToCityEntity(request *coreAPIModel.City) entity.City {
+	e := entity.City{
+
+		State:  entity.State{ID: request.StateID},
+		Name:   request.Name,
+		Status: request.Status,
+	}
+
+	return e
+}
+func UpdateCityAPIRequestToCityEntity(request *coreAPIModel.UpdateCityRequest) entity.City {
+	e := entity.City{
+
+		State:  entity.State{ID: request.StateID},
+		Name:   request.Name,
+		Status: request.Status,
+	}
+
+	return e
+}
+
 //-----==-----==DO NOT ADD CODE BELOW THIS LINE------
