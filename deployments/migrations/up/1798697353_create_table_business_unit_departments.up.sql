@@ -1,0 +1,20 @@
+CREATE TABLE `business_unit_departments` (
+  `id` int unsigned NOT NULL AUTO_INCREMENT,
+  `uuid` char(36) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci NOT NULL DEFAULT (uuid()) COMMENT 'Unique UUID for external identification of the business unit department',
+  `plant_id` int unsigned NOT NULL,
+  `bu_id` int unsigned NOT NULL,
+  `department_id` int unsigned NOT NULL,
+  `created_at` datetime NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  `updated_at` datetime DEFAULT NULL ON UPDATE CURRENT_TIMESTAMP,
+  `deleted_at` datetime DEFAULT NULL,
+  PRIMARY KEY (`id`),
+  UNIQUE KEY `uq_business_unit_departments_uuid` (`uuid`),
+  UNIQUE KEY `uk_business_unit_departments_plant_bu_department` (`plant_id`,`bu_id`,`department_id`),
+  KEY `idx_business_unit_departments_plant_id` (`plant_id`),
+  KEY `idx_business_unit_departments_bu_id` (`bu_id`),
+  KEY `idx_business_unit_departments_department_id` (`department_id`),
+  KEY `idx_business_unit_departments_deleted_at` (`deleted_at`),
+  CONSTRAINT `fk_business_unit_departments_bu` FOREIGN KEY (`bu_id`) REFERENCES `business_units` (`id`) ON DELETE RESTRICT ON UPDATE CASCADE,
+  CONSTRAINT `fk_business_unit_departments_department` FOREIGN KEY (`department_id`) REFERENCES `departments` (`id`) ON DELETE RESTRICT ON UPDATE CASCADE,
+  CONSTRAINT `fk_business_unit_departments_plant` FOREIGN KEY (`plant_id`) REFERENCES `plants` (`id`) ON DELETE RESTRICT ON UPDATE CASCADE
+);
