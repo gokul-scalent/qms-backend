@@ -48,9 +48,13 @@ func (s *UserServiceImpl) CreateUser(ctx context.Context, user entity.User) (int
 	reqID, _ := qmsContext.GetRequestIDFromContext(ctx)
 	log.Info("core>service>user: create user started", reqID)
 
-	if errResp := validateUserRoles(user.Role); errResp != nil {
-		return 0, errResp
+	session, err := qmsContext.GetSessionFromContext(ctx)
+	if err != nil {
+		log.Error("core>service>user: failed to get session from context."+err.Error(), reqID)
+		return 0, errors.ResponseInternalServerError("User creation failed. Please try again.")
 	}
+
+	user.CreatedByID = session.UserID
 
 	userID, errResp := s.userRepo.CreateUser(ctx, user)
 	if errResp != nil {
@@ -64,67 +68,54 @@ func (s *UserServiceImpl) CreateUser(ctx context.Context, user entity.User) (int
 
 func (s *UserServiceImpl) PartialUpdateUser(ctx context.Context, user entity.User) errors.Response {
 	reqID, _ := qmsContext.GetRequestIDFromContext(ctx)
-	log.Info("core>service>user: partila update user started for user id "+strconv.Itoa(user.ID), reqID)
+	log.Info("core>service>user: partial update started for user "+user.UUID, reqID)
 
-	if errResp := validateUserRoles(user.Role); errResp != nil {
-		return errResp
+	if session, err := qmsContext.GetSessionFromContext(ctx); err == nil {
+		user.CreatedByID = session.UserID
 	}
 
-	errResp := s.userRepo.PartialUpdateUser(ctx, user)
-	if errResp != nil {
+	if errResp := s.userRepo.PartialUpdateUser(ctx, user); errResp != nil {
 		log.Error(errResp.Error(), reqID)
 		return errResp
 	}
-
-	log.Info("core>service>user: update user completed for user id "+strconv.Itoa(user.ID), reqID)
 	return nil
 }
 
 func (s *UserServiceImpl) UpdateUser(ctx context.Context, user entity.User) errors.Response {
 	reqID, _ := qmsContext.GetRequestIDFromContext(ctx)
-	log.Info("core>service>user: update user started for user id "+strconv.Itoa(user.ID), reqID)
+	log.Info("core>service>user: update started for user "+user.UUID, reqID)
 
-	if len(user.Role) > 0 {
-		if errResp := validateUserRoles(user.Role); errResp != nil {
-			return errResp
-		}
+	if session, err := qmsContext.GetSessionFromContext(ctx); err == nil {
+		user.CreatedByID = session.UserID
 	}
 
-	errResp := s.userRepo.UpdateUser(ctx, user)
-	if errResp != nil {
+	if errResp := s.userRepo.UpdateUser(ctx, user); errResp != nil {
 		log.Error(errResp.Error(), reqID)
 		return errResp
 	}
-
-	log.Info("core>service>user: update user completed for user id "+strconv.Itoa(user.ID), reqID)
 	return nil
 }
 
-func (s *UserServiceImpl) DeleteUser(ctx context.Context, userID int) errors.Response {
+func (s *UserServiceImpl) DeleteUser(ctx context.Context, userUUID string) errors.Response {
 	reqID, _ := qmsContext.GetRequestIDFromContext(ctx)
-	log.Info("core>service>user: delete user started for user id "+strconv.Itoa(userID), reqID)
+	log.Info("core>service>user: delete started for user "+userUUID, reqID)
 
-	errResp := s.userRepo.DeleteUser(ctx, userID)
-	if errResp != nil {
+	if errResp := s.userRepo.DeleteUser(ctx, userUUID); errResp != nil {
 		log.Error(errResp.Error(), reqID)
 		return errResp
 	}
-
-	log.Info("core>service>user: delete user completed for user id "+strconv.Itoa(userID), reqID)
 	return nil
 }
 
-func (s *UserServiceImpl) GetUserbyID(ctx context.Context, userID int) (entity.User, errors.Response) {
+func (s *UserServiceImpl) GetUserbyID(ctx context.Context, userUUID string) (entity.User, errors.Response) {
 	reqID, _ := qmsContext.GetRequestIDFromContext(ctx)
-	log.Info("core>service>user: get user started for user id "+strconv.Itoa(userID), reqID)
+	log.Info("core>service>user: get started for user "+userUUID, reqID)
 
-	user, errResp := s.userRepo.GetUserbyID(ctx, userID)
+	user, errResp := s.userRepo.GetUserbyID(ctx, userUUID)
 	if errResp != nil {
 		log.Error(errResp.Error(), reqID)
 		return entity.User{}, errResp
 	}
-
-	log.Info("core>service>user: user fetched successfully for user id "+strconv.Itoa(userID), reqID)
 	return user, nil
 }
 

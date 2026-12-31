@@ -10,6 +10,7 @@ import (
 	"strings"
 
 	"github.com/gin-gonic/gin"
+	"github.com/google/uuid"
 	"github.com/scalent.io/qms-backend/apimodel"
 	coreAPIModel "github.com/scalent.io/qms-backend/apimodel/core"
 	"github.com/scalent.io/qms-backend/entity"
@@ -23,6 +24,15 @@ import (
 	"golang.org/x/text/encoding/charmap"
 	"golang.org/x/text/transform"
 )
+
+func parseUserUUID(c *gin.Context) (string, bool) {
+	parsed, err := uuid.Parse(strings.TrimSpace(c.Param("id")))
+	if err != nil {
+		httpUtils.ErrorResponse(c, errors.ResponseBadRequestError("invalid user id"), nil)
+		return "", false
+	}
+	return parsed.String(), true
+}
 
 func (h CoreHandlerRegistry) CreateUserHandler(c *gin.Context) {
 	reqID, _ := context.GetRequestIDFromContext(c.Request.Context())
@@ -53,17 +63,10 @@ func (h CoreHandlerRegistry) PartialUpdateUserHandler(c *gin.Context) {
 	reqID, _ := context.GetRequestIDFromContext(c.Request.Context())
 	log.Info("core>web>user: partial update user started", reqID)
 
-	userIDStr := c.Param("id")
-	userIDStr = strings.TrimSpace(userIDStr)
-
-	userID, err := strconv.Atoi(userIDStr)
-	if err != nil {
-		log.Error("invalid user id", reqID)
-		httpUtils.ErrorResponse(c, errors.ResponseBadRequestError("invalid user id"), nil)
+	userUUID, ok := parseUserUUID(c)
+	if !ok {
 		return
 	}
-
-	log.Info("core>web>user: partial user update started for user id "+userIDStr, reqID)
 
 	userRequest := &coreAPIModel.UpdateUserRequest{}
 	validationErrors, err := validation.DecodeAndValidate(c.Request.Body, userRequest, c)
@@ -74,34 +77,25 @@ func (h CoreHandlerRegistry) PartialUpdateUserHandler(c *gin.Context) {
 	}
 
 	userEntity := converter.UpdateUserAPIRequestToUserEntity(userRequest)
-	userEntity.ID = userID
+	userEntity.UUID = userUUID
 
-	errResp := h.Options.UserService.PartialUpdateUser(c.Request.Context(), userEntity)
-	if errResp != nil {
+	if errResp := h.Options.UserService.PartialUpdateUser(c.Request.Context(), userEntity); errResp != nil {
 		log.Error(errResp.Error(), reqID)
 		httpUtils.ErrorResponse(c, errResp, nil)
 		return
 	}
 
-	log.Info("core>web>user: partial update user completed successfully for user id "+userIDStr, reqID)
 	httpUtils.DataResponse(c, http.StatusOK, "partial update user completed successfully", nil)
 }
 
 func (h CoreHandlerRegistry) UpdateUserHandler(c *gin.Context) {
 	reqID, _ := context.GetRequestIDFromContext(c.Request.Context())
-	log.Info("core>web>user: update user started ", reqID)
+	log.Info("core>web>user: update user started", reqID)
 
-	userIDStr := c.Param("id")
-	userIDStr = strings.TrimSpace(userIDStr)
-
-	userID, err := strconv.Atoi(userIDStr)
-	if err != nil {
-		log.Error("invalid user id", reqID)
-		httpUtils.ErrorResponse(c, errors.ResponseBadRequestError("invalid user id"), nil)
+	userUUID, ok := parseUserUUID(c)
+	if !ok {
 		return
 	}
-
-	log.Info("core>web>user: user update started for user id "+userIDStr, reqID)
 
 	userRequest := &coreAPIModel.User{}
 	validationErrors, err := validation.DecodeAndValidate(c.Request.Body, userRequest, c)
@@ -112,16 +106,14 @@ func (h CoreHandlerRegistry) UpdateUserHandler(c *gin.Context) {
 	}
 
 	userEntity := converter.UserAPIToUserEntity(userRequest)
-	userEntity.ID = userID
+	userEntity.UUID = userUUID
 
-	errResp := h.Options.UserService.UpdateUser(c.Request.Context(), userEntity)
-	if errResp != nil {
+	if errResp := h.Options.UserService.UpdateUser(c.Request.Context(), userEntity); errResp != nil {
 		log.Error(errResp.Error(), reqID)
 		httpUtils.ErrorResponse(c, errResp, nil)
 		return
 	}
 
-	log.Info("core>web>user: update user completed successfully for user id "+userIDStr, reqID)
 	httpUtils.DataResponse(c, http.StatusOK, "web: update user completed successfully", nil)
 }
 
@@ -129,26 +121,17 @@ func (h CoreHandlerRegistry) DeleteUserHandler(c *gin.Context) {
 	reqID, _ := context.GetRequestIDFromContext(c.Request.Context())
 	log.Info("core>web>user: delete user started", reqID)
 
-	userIDstr := c.Param("id")
-	userIDstr = strings.TrimSpace(userIDstr)
-
-	userID, err := strconv.Atoi(userIDstr)
-	if err != nil {
-		log.Error("invalid user id", reqID)
-		httpUtils.ErrorResponse(c, errors.ResponseBadRequestError("invalid user id"), nil)
+	userUUID, ok := parseUserUUID(c)
+	if !ok {
 		return
 	}
 
-	log.Info("core>web>user: delete user started for user id "+strconv.Itoa(userID), reqID)
-
-	errResp := h.Options.UserService.DeleteUser(c.Request.Context(), userID)
-	if errResp != nil {
+	if errResp := h.Options.UserService.DeleteUser(c.Request.Context(), userUUID); errResp != nil {
 		log.Error(errResp.Error(), reqID)
 		httpUtils.ErrorResponse(c, errResp, nil)
 		return
 	}
 
-	log.Info("core>web>user: delete user completed for user id "+strconv.Itoa(userID), reqID)
 	httpUtils.DataResponse(c, http.StatusOK, "user deleted successfully", nil)
 }
 
@@ -156,29 +139,19 @@ func (h CoreHandlerRegistry) GetUserbyIDHandler(c *gin.Context) {
 	reqID, _ := context.GetRequestIDFromContext(c.Request.Context())
 	log.Info("core>web>user: get user started", reqID)
 
-	userIDstr := c.Param("id")
-	userIDstr = strings.TrimSpace(userIDstr)
-
-	userID, err := strconv.Atoi(userIDstr)
-	if err != nil {
-		log.Error("invalid user id", reqID)
-		httpUtils.ErrorResponse(c, errors.ResponseBadRequestError("invalid user id"), nil)
+	userUUID, ok := parseUserUUID(c)
+	if !ok {
 		return
 	}
 
-	log.Info("core>web>user:get user started for user id "+userIDstr, reqID)
-
-	user, errResp := h.Options.UserService.GetUserbyID(c.Request.Context(), userID)
+	user, errResp := h.Options.UserService.GetUserbyID(c.Request.Context(), userUUID)
 	if errResp != nil {
 		log.Error(errResp.Error(), reqID)
 		httpUtils.ErrorResponse(c, errResp, nil)
 		return
 	}
 
-	userResponse := converter.UserEntityToUserAPIModelResponse(user)
-
-	log.Info("core>web>user: user fetched successfully for user id "+strconv.Itoa(userID), reqID)
-	httpUtils.DataResponse(c, http.StatusOK, "user fetched successfully", userResponse)
+	httpUtils.DataResponse(c, http.StatusOK, "user fetched successfully", converter.UserEntityToUserAPIModelResponse(user))
 }
 
 func (h CoreHandlerRegistry) ListUserHandler(c *gin.Context) {

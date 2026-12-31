@@ -105,6 +105,52 @@ func (r *UserRepoImpl) assignUserRoles(ctx context.Context, tx *sqlx.Tx, userID 
 	return err
 }
 
+const userDepartmentColumns = `
+	COALESCE(departments.uuid, '') AS department_uuid,
+	COALESCE(departments.department_name, '') AS department_name,
+	COALESCE(departments.status, '') AS department_status
+`
+
+const userDepartmentJoin = `
+	LEFT JOIN departments ON departments.id = users.department_id
+`
+
+func (r *UserRepoImpl) getUserID(ctx context.Context, tx *sqlx.Tx, userUUID string) (int, errors.Response) {
+	reqID, _ := qmsContext.GetRequestIDFromContext(ctx)
+
+	var userID int
+	err := tx.GetContext(ctx, &userID, `SELECT id FROM users WHERE uuid = ? AND deleted_at IS NULL`, userUUID)
+	if err != nil {
+		log.Error("failed to get user id: "+err.Error(), reqID)
+		if err == sql.ErrNoRows {
+			return 0, errors.ResponseNotFoundError(errors.NOT_FOUND_ERROR)
+		}
+		return 0, errors.ResponseInternalServerError(errors.INTERNAL_SERVER_ERROR)
+	}
+
+	return userID, nil
+}
+
+func (r *UserRepoImpl) getDepartmentID(ctx context.Context, tx *sqlx.Tx, departmentUUID string) (*int, errors.Response) {
+	if departmentUUID == "" {
+		return nil, nil
+	}
+
+	reqID, _ := qmsContext.GetRequestIDFromContext(ctx)
+
+	var departmentID int
+	err := tx.GetContext(ctx, &departmentID, `SELECT id FROM departments WHERE uuid = ? AND deleted_at IS NULL`, departmentUUID)
+	if err != nil {
+		log.Error("failed to get department id: "+err.Error(), reqID)
+		if err == sql.ErrNoRows {
+			return nil, errors.ResponseBadRequestError("invalid department")
+		}
+		return nil, errors.ResponseInternalServerError(errors.INTERNAL_SERVER_ERROR)
+	}
+
+	return &departmentID, nil
+}
+
 func (r *UserRepoImpl) CreateUser(ctx context.Context, user entity.User) (int, errors.Response) {
 	reqID, _ := qmsContext.GetRequestIDFromContext(ctx)
 	log.Info("core>repo>user: CreateUser started", reqID)
@@ -116,13 +162,18 @@ func (r *UserRepoImpl) CreateUser(ctx context.Context, user entity.User) (int, e
 	}
 	defer tx.Rollback()
 
+	departmentID, errResp := r.getDepartmentID(ctx, tx, user.Department.UUID)
+	if errResp != nil {
+		return 0, errResp
+	}
+
 	query := `
 		INSERT INTO users (
-			first_name, last_name, mobile, email, password, is_password_set,
-			profile_image_path, gender, status, last_login_at, session_token,
-			created_by_id
-		) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+			department_id, first_name, last_name, mobile, email, password,
+			profile_image_path, gender, status, created_by_id
+		) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
 		ON DUPLICATE KEY UPDATE
+			department_id = IF(deleted_at IS NOT NULL, VALUES(department_id), department_id),
 			first_name = IF(deleted_at IS NOT NULL, VALUES(first_name), first_name),
 			last_name = IF(deleted_at IS NOT NULL, VALUES(last_name), last_name),
 			mobile = IF(deleted_at IS NOT NULL, VALUES(mobile), mobile),
@@ -138,17 +189,15 @@ func (r *UserRepoImpl) CreateUser(ctx context.Context, user entity.User) (int, e
 	`
 
 	result, err := tx.ExecContext(ctx, query,
+		departmentID,
 		user.FirstName,
 		user.LastName,
 		user.Mobile,
 		user.Email,
 		user.Password,
-		user.IsPasswordSet,
 		user.ProfileImagePath,
 		user.Gender,
 		user.Status,
-		user.LastLoginAt,
-		user.SessionToken,
 		user.CreatedByID,
 	)
 	if err != nil {
@@ -167,34 +216,10 @@ func (r *UserRepoImpl) CreateUser(ctx context.Context, user entity.User) (int, e
 		return 0, errors.ResponseBadRequestError("User already exists")
 	}
 
-	// Get user ID (works for both new and restored users).
 	var userID int
-	err = tx.GetContext(ctx, &userID, `
-		SELECT id
-		FROM users
-		WHERE email = ?
-		  AND deleted_at IS NULL
-		LIMIT 1
-	`, user.Email)
+	err = tx.GetContext(ctx, &userID, `SELECT id FROM users WHERE email = ? AND deleted_at IS NULL LIMIT 1`, user.Email)
 	if err != nil {
 		log.Error("failed to get user id: "+err.Error(), reqID)
-		return 0, errors.ResponseInternalServerError(errors.INTERNAL_SERVER_ERROR)
-	}
-
-	// Assign or restore user roles.
-	roleIDs := r.getRoleIDs(user)
-
-	if len(roleIDs) == 0 {
-		return 0, errors.ResponseBadRequestError("At least one role is required")
-	}
-
-	if err := r.assignUserRoles(ctx, tx, userID, roleIDs); err != nil {
-		log.Error("failed to assign user roles: "+err.Error(), reqID)
-
-		if err == sql.ErrNoRows {
-			return 0, errors.ResponseBadRequestError("Invalid or inactive role")
-		}
-
 		return 0, errors.ResponseInternalServerError(errors.INTERNAL_SERVER_ERROR)
 	}
 
@@ -209,7 +234,7 @@ func (r *UserRepoImpl) CreateUser(ctx context.Context, user entity.User) (int, e
 
 func (r *UserRepoImpl) PartialUpdateUser(ctx context.Context, user entity.User) errors.Response {
 	reqID, _ := qmsContext.GetRequestIDFromContext(ctx)
-	log.Info("core>repo>user: PartialUpdateUser started for user id "+strconv.Itoa(user.ID), reqID)
+	log.Info("core>repo>user: PartialUpdateUser started for user "+user.UUID, reqID)
 
 	tx, err := r.readDB.BeginTxx(ctx, nil)
 	if err != nil {
@@ -218,9 +243,27 @@ func (r *UserRepoImpl) PartialUpdateUser(ctx context.Context, user entity.User) 
 	}
 	defer tx.Rollback()
 
+	userID := user.ID
+	if user.UUID != "" {
+		id, errResp := r.getUserID(ctx, tx, user.UUID)
+		if errResp != nil {
+			return errResp
+		}
+		userID = id
+	}
+
+	departmentID, errResp := r.getDepartmentID(ctx, tx, user.Department.UUID)
+	if errResp != nil {
+		return errResp
+	}
+
 	columns := []string{}
 	args := []interface{}{}
 
+	if departmentID != nil {
+		columns = append(columns, "department_id=?")
+		args = append(args, *departmentID)
+	}
 	if user.CreatedByID != 0 {
 		columns = append(columns, "created_by_id=?")
 		args = append(args, user.CreatedByID)
@@ -236,10 +279,6 @@ func (r *UserRepoImpl) PartialUpdateUser(ctx context.Context, user entity.User) 
 	if user.Gender != "" {
 		columns = append(columns, "gender=?")
 		args = append(args, user.Gender)
-	}
-	if user.IsPasswordSet != "" {
-		columns = append(columns, "is_password_set=?")
-		args = append(args, user.IsPasswordSet)
 	}
 	if user.LastName != "" {
 		columns = append(columns, "last_name=?")
@@ -257,39 +296,17 @@ func (r *UserRepoImpl) PartialUpdateUser(ctx context.Context, user entity.User) 
 		columns = append(columns, "profile_image_path=?")
 		args = append(args, user.ProfileImagePath)
 	}
-	if user.SessionToken != "" {
-		columns = append(columns, "session_token=?")
-		args = append(args, user.SessionToken)
-	}
 	if user.Status != "" {
 		columns = append(columns, "status=?")
 		args = append(args, user.Status)
 	}
 
 	if len(columns) > 0 {
-		args = append(args, user.ID)
+		args = append(args, userID)
+		query := "UPDATE users SET " + strings.Join(columns, ", ") + " WHERE id=? AND deleted_at IS NULL"
 
-		query := "UPDATE users SET " + strings.Join(columns, ", ") +
-			" WHERE id=? AND deleted_at IS NULL"
-
-		_, err = tx.ExecContext(ctx, query, args...)
-		if err != nil {
+		if _, err = tx.ExecContext(ctx, query, args...); err != nil {
 			log.Error("failed to update user: "+err.Error(), reqID)
-			return errors.ResponseInternalServerError(errors.INTERNAL_SERVER_ERROR)
-		}
-	}
-
-	if len(user.Role) > 0 {
-		roleIDs := r.getRoleIDs(user)
-
-		err = r.assignUserRoles(ctx, tx, user.ID, roleIDs)
-		if err != nil {
-			log.Error("failed to update user roles: "+err.Error(), reqID)
-
-			if err == sql.ErrNoRows {
-				return errors.ResponseBadRequestError("Invalid or inactive role")
-			}
-
 			return errors.ResponseInternalServerError(errors.INTERNAL_SERVER_ERROR)
 		}
 	}
@@ -299,13 +316,12 @@ func (r *UserRepoImpl) PartialUpdateUser(ctx context.Context, user entity.User) 
 		return errors.ResponseInternalServerError(errors.INTERNAL_SERVER_ERROR)
 	}
 
-	log.Info("core>repo>user: PartialUpdateUser completed for user id "+strconv.Itoa(user.ID), reqID)
 	return nil
 }
 
 func (r *UserRepoImpl) UpdateUser(ctx context.Context, user entity.User) errors.Response {
 	reqID, _ := qmsContext.GetRequestIDFromContext(ctx)
-	log.Info("core>repo>user: UpdateUser started for user id "+strconv.Itoa(user.ID), reqID)
+	log.Info("core>repo>user: UpdateUser started for user "+user.UUID, reqID)
 
 	tx, err := r.readDB.BeginTxx(ctx, nil)
 	if err != nil {
@@ -314,37 +330,35 @@ func (r *UserRepoImpl) UpdateUser(ctx context.Context, user entity.User) errors.
 	}
 	defer tx.Rollback()
 
+	userID := user.ID
+	if user.UUID != "" {
+		id, errResp := r.getUserID(ctx, tx, user.UUID)
+		if errResp != nil {
+			return errResp
+		}
+		userID = id
+	}
+
+	departmentID, errResp := r.getDepartmentID(ctx, tx, user.Department.UUID)
+	if errResp != nil {
+		return errResp
+	}
+
 	query := `UPDATE users SET
+		department_id=COALESCE(?, department_id),
 		first_name=?, last_name=?, mobile=?, email=?, password=?,
-		is_password_set=?, profile_image_path=?, gender=?, status=?,
-		last_login_at=?, session_token=?, created_by_id=?
+		profile_image_path=?, gender=?, status=?,
+		created_by_id=COALESCE(NULLIF(?, 0), created_by_id)
 		WHERE id=? AND deleted_at IS NULL`
 
 	_, err = tx.ExecContext(ctx, query,
+		departmentID,
 		user.FirstName, user.LastName, user.Mobile, user.Email,
-		user.Password, user.IsPasswordSet, user.ProfileImagePath,
-		user.Gender, user.Status, user.LastLoginAt,
-		user.SessionToken, user.CreatedByID, user.ID,
+		user.Password, user.ProfileImagePath, user.Gender,
+		user.Status, user.CreatedByID, userID,
 	)
 	if err != nil {
 		log.Error("failed to update user: "+err.Error(), reqID)
-		return errors.ResponseInternalServerError(errors.INTERNAL_SERVER_ERROR)
-	}
-
-	roleIDs := r.getRoleIDs(user)
-
-	if len(roleIDs) == 0 {
-		return errors.ResponseBadRequestError("At least one role is required")
-	}
-
-	err = r.assignUserRoles(ctx, tx, user.ID, roleIDs)
-	if err != nil {
-		log.Error("failed to update user roles: "+err.Error(), reqID)
-
-		if err == sql.ErrNoRows {
-			return errors.ResponseBadRequestError("Invalid or inactive role")
-		}
-
 		return errors.ResponseInternalServerError(errors.INTERNAL_SERVER_ERROR)
 	}
 
@@ -353,11 +367,10 @@ func (r *UserRepoImpl) UpdateUser(ctx context.Context, user entity.User) errors.
 		return errors.ResponseInternalServerError(errors.INTERNAL_SERVER_ERROR)
 	}
 
-	log.Info("core>repo>user: UpdateUser completed for user id "+strconv.Itoa(user.ID), reqID)
 	return nil
 }
 
-func (r *UserRepoImpl) DeleteUser(ctx context.Context, userID int) errors.Response {
+func (r *UserRepoImpl) DeleteUser(ctx context.Context, userUUID string) errors.Response {
 	reqID, _ := qmsContext.GetRequestIDFromContext(ctx)
 
 	tx, err := r.readDB.BeginTxx(ctx, nil)
@@ -366,16 +379,19 @@ func (r *UserRepoImpl) DeleteUser(ctx context.Context, userID int) errors.Respon
 	}
 	defer tx.Rollback()
 
+	userID, errResp := r.getUserID(ctx, tx, userUUID)
+	if errResp != nil {
+		return errResp
+	}
+
 	now := time.Now()
 
-	_, err = tx.ExecContext(ctx, ` UPDATE users SET deleted_at = ? WHERE id = ? AND deleted_at IS NULL `, now, userID)
-	if err != nil {
+	if _, err = tx.ExecContext(ctx, `UPDATE users SET deleted_at = ? WHERE id = ? AND deleted_at IS NULL`, now, userID); err != nil {
 		log.Error("failed to delete user: "+err.Error(), reqID)
 		return errors.ResponseInternalServerError(errors.INTERNAL_SERVER_ERROR)
 	}
 
-	_, err = tx.ExecContext(ctx, ` UPDATE user_roles SET deleted_at = ? WHERE user_id = ? AND deleted_at IS NULL `, now, userID)
-	if err != nil {
+	if _, err = tx.ExecContext(ctx, `UPDATE user_roles SET deleted_at = ? WHERE user_id = ? AND deleted_at IS NULL`, now, userID); err != nil {
 		log.Error("failed to delete user roles: "+err.Error(), reqID)
 		return errors.ResponseInternalServerError(errors.INTERNAL_SERVER_ERROR)
 	}
@@ -443,30 +459,28 @@ func (r *UserRepoImpl) getRolesByUserIDs(ctx context.Context, userIDs []int) (ma
 	return roleMap, nil
 }
 
-func (r *UserRepoImpl) GetUserbyID(ctx context.Context, userID int) (entity.User, errors.Response) {
+func (r *UserRepoImpl) GetUserbyID(ctx context.Context, userUUID string) (entity.User, errors.Response) {
 	reqID, _ := qmsContext.GetRequestIDFromContext(ctx)
-	log.Info("core>repo>user: GetUserbyID started for user id "+strconv.Itoa(userID), reqID)
+	log.Info("core>repo>user: GetUserbyID started for user "+userUUID, reqID)
 
 	query := `
 		SELECT
 			users.*,
 			CONCAT_WS(' ', creator.first_name, creator.last_name) AS created_by,
+	` + userDepartmentColumns + `
 		FROM users
 		LEFT JOIN users creator ON users.created_by_id = creator.id
-		WHERE users.id = ?
-		AND users.deleted_at IS NULL
+	` + userDepartmentJoin + `
+		WHERE users.uuid = ? AND users.deleted_at IS NULL
 	`
 
 	userModel := model.User{}
-	userEntity := entity.User{}
-
-	err := r.readDB.GetContext(ctx, &userModel, query, userID)
-	if err != nil {
+	if err := r.readDB.GetContext(ctx, &userModel, query, userUUID); err != nil {
 		log.Error("core>repo>user: failed to fetch user: "+err.Error(), reqID)
-		return userEntity, errors.ResponseNotFoundError(errors.NOT_FOUND_ERROR)
+		return entity.User{}, errors.ResponseNotFoundError(errors.NOT_FOUND_ERROR)
 	}
 
-	userEntity = converter.UserModelToUserEntity(userModel)
+	userEntity := converter.UserModelToUserEntity(userModel)
 	userEntity.CreatedBy = userModel.CreatedBy.String
 
 	roleMap, err := r.getRolesByUserIDs(ctx, []int{userEntity.ID})
@@ -474,10 +488,8 @@ func (r *UserRepoImpl) GetUserbyID(ctx context.Context, userID int) (entity.User
 		log.Error("failed to fetch user roles: "+err.Error(), reqID)
 		return entity.User{}, errors.ResponseInternalServerError(errors.INTERNAL_SERVER_ERROR)
 	}
-
 	userEntity.Role = roleMap[userEntity.ID]
 
-	log.Info("core>repo>user: GetUserbyID completed for user id "+strconv.Itoa(userID), reqID)
 	return userEntity, nil
 }
 
@@ -487,64 +499,37 @@ func (r *UserRepoImpl) ListUser(ctx context.Context, filter *filters.ListFilter)
 
 	modelmap := model.UserModelMap
 
-	// Join roles only for filtering.
-	// DISTINCT prevents duplicate users when a user has multiple roles.
 	fromQuery := `
 		FROM users
-		LEFT JOIN users creator
-			ON users.created_by_id = creator.id
-		LEFT JOIN user_roles ur
-			ON ur.user_id = users.id
-			AND ur.deleted_at IS NULL
-		LEFT JOIN roles r
-			ON r.id = ur.role_id
-			AND r.deleted_at IS NULL
-	`
-
-	// 1. Get total user count (without filters).
-	totalRecordQuery := `
-		SELECT COUNT(DISTINCT users.id)
-	` + fromQuery + `
-		WHERE users.deleted_at IS NULL
-	`
+		LEFT JOIN users creator ON users.created_by_id = creator.id
+		LEFT JOIN user_roles ur ON ur.user_id = users.id AND ur.deleted_at IS NULL
+		LEFT JOIN roles r ON r.id = ur.role_id AND r.deleted_at IS NULL
+	` + userDepartmentJoin
 
 	var totalRecords int
-
-	err := r.readDB.GetContext(ctx, &totalRecords, totalRecordQuery)
+	err := r.readDB.GetContext(ctx, &totalRecords, "SELECT COUNT(DISTINCT users.id) "+fromQuery+" WHERE users.deleted_at IS NULL")
 	if err != nil {
 		log.Error("failed to fetch total user count: "+err.Error(), reqID)
 		return 0, 0, nil, errors.ResponseInternalServerError(errors.INTERNAL_SERVER_ERROR)
 	}
 
-	// 2. Apply filters.
 	whereStr, args := filterPkg.CreateFilterStr(filter.Filters, modelmap)
 
-	whereString := ""
+	whereString := " WHERE users.deleted_at IS NULL "
 	if len(whereStr) > 0 {
-		whereString = " AND " + strings.Join(whereStr, " AND ")
+		whereString += " AND " + strings.Join(whereStr, " AND ")
 	}
 
-	// 3. Get filtered user count.
-	// COUNT(DISTINCT) avoids counting the same user multiple times.
-	filteredCountQuery := `
-		SELECT COUNT(DISTINCT users.id)
-	` + fromQuery + `
-		WHERE users.deleted_at IS NULL
-	` + whereString
-
 	var totalFilteredRecords int
-
-	err = r.readDB.GetContext(ctx, &totalFilteredRecords, filteredCountQuery, args...)
+	err = r.readDB.GetContext(ctx, &totalFilteredRecords, "SELECT COUNT(DISTINCT users.id) "+fromQuery+whereString, args...)
 	if err != nil {
 		log.Error("failed to fetch filtered user count: "+err.Error(), reqID)
 		return 0, 0, nil, errors.ResponseInternalServerError(errors.INTERNAL_SERVER_ERROR)
 	}
 
-	// 4. Apply pagination and sorting.
 	if filter.Page <= 0 {
 		filter.Page = 1
 	}
-
 	offset := commonConstants.NO_OF_RECORDS_PER_PAGE * (filter.Page - 1)
 
 	sortStr := filterPkg.CreateSortStr(filter.SortOption, modelmap)
@@ -552,63 +537,44 @@ func (r *UserRepoImpl) ListUser(ctx context.Context, filter *filters.ListFilter)
 		sortStr = " ORDER BY users.id DESC "
 	}
 
-	// DISTINCT ensures one row per user even if multiple roles exist.
 	userListQuery := `
 		SELECT DISTINCT
 			users.*,
-			CONCAT_WS(
-				' ',
-				creator.first_name,
-				creator.last_name
-			) AS created_by
-	` + fromQuery + `
-		WHERE users.deleted_at IS NULL
-	` + whereString + `
-	` + sortStr + `
-		LIMIT ?, ?
-	`
+			CONCAT_WS(' ', creator.first_name, creator.last_name) AS created_by,
+	` + userDepartmentColumns + fromQuery + whereString + sortStr + ` LIMIT ?, ?`
 
 	queryArgs := append([]interface{}{}, args...)
 	queryArgs = append(queryArgs, offset, commonConstants.NO_OF_RECORDS_PER_PAGE)
 
 	usersModel := []model.User{}
-
-	err = r.readDB.SelectContext(ctx, &usersModel, userListQuery, queryArgs...)
-	if err != nil {
+	if err = r.readDB.SelectContext(ctx, &usersModel, userListQuery, queryArgs...); err != nil {
 		log.Error("failed to fetch users: "+err.Error(), reqID)
-		return 0, 0, nil,
-			errors.ResponseInternalServerError(errors.INTERNAL_SERVER_ERROR)
+		return 0, 0, nil, errors.ResponseInternalServerError(errors.INTERNAL_SERVER_ERROR)
 	}
 
-	// 5. Convert user models into entities.
 	userEntities := make([]entity.User, 0, len(usersModel))
 	userIDs := make([]int, 0, len(usersModel))
 
 	for _, userModel := range usersModel {
 		userEntity := converter.UserModelToUserEntity(userModel)
 		userEntity.CreatedBy = userModel.CreatedBy.String
-
 		userEntities = append(userEntities, userEntity)
 		userIDs = append(userIDs, userEntity.ID)
 	}
 
-	// 6. Fetch all roles for the users on the current page.
 	roleMap, err := r.getRolesByUserIDs(ctx, userIDs)
 	if err != nil {
 		log.Error("failed to fetch user roles: "+err.Error(), reqID)
 		return 0, 0, nil, errors.ResponseInternalServerError(errors.INTERNAL_SERVER_ERROR)
 	}
 
-	// 7. Attach multiple roles to their respective users.
 	for i := range userEntities {
 		userEntities[i].Role = roleMap[userEntities[i].ID]
-
 		if userEntities[i].Role == nil {
 			userEntities[i].Role = []entity.Role{}
 		}
 	}
 
-	log.Info("core>repo>user: ListUser completed", reqID)
 	return totalRecords, totalFilteredRecords, userEntities, nil
 }
 

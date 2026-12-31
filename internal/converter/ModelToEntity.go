@@ -18,6 +18,7 @@ func nullStringToPointer(value sql.NullString) *string {
 func UserModelToUserEntity(m model.User) entity.User {
 	return entity.User{
 		ID:               m.ID,
+		UUID:             m.UUID.String,
 		FirstName:        m.FirstName,
 		LastName:         m.LastName.String,
 		Mobile:           m.Mobile.String,
@@ -34,6 +35,12 @@ func UserModelToUserEntity(m model.User) entity.User {
 		CreatedAt:        m.CreatedAt.Time,
 		UpdatedAt:        m.UpdatedAt.Time,
 		DeletedAt:        m.DeletedAt.Time,
+		Department: entity.Department{
+			ID:             int(m.DepartmentID.Int64),
+			UUID:           m.DepartmentUUID,
+			DepartmentName: m.DepartmentName,
+			Status:         m.DepartmentStatus,
+		},
 	}
 }
 
