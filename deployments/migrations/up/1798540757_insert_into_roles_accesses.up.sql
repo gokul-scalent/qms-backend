@@ -7,7 +7,7 @@ VALUES
 (24, '/qms-core/plant/{id}', 'DELETE'),
 (24, '/qms-core/plant', 'POST'),
 
-(24, '/qms-core/business-unit/', 'POST'),
+(24, '/qms-core/business-unit', 'POST'),
 (24, '/qms-core/business-unit/list', 'GET'),
 (24, '/qms-core/business-unit/{id}', 'GET'),
 (24, '/qms-core/business-unit/{id}', 'PATCH'),
