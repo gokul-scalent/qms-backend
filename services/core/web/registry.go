@@ -21,6 +21,8 @@ type CoreHandlerRegistryOptions struct {
 	DocumentCategoryMasterService coreService.DocumentCategoryMasterService
 	ManufacturingLineService      coreService.ManufacturingLineService
 	ProductService                coreService.ProductService
+	GaugeMasterService            coreService.GaugeMasterService
+	GaugeMaintenancePlanService   coreService.GaugeMaintenancePlanService
 	PpapLevelDocumentService      coreService.PpapLevelDocumentService
 
 	Webconfig        *Webconfig
@@ -123,6 +125,21 @@ func (h CoreHandlerRegistry) registerRoutes() (*gin.Engine, error) {
 	productRouter.DELETE("/:id", h.DeleteProductHandler)
 	productRouter.GET("/:id", h.GetProductbyIDHandler)
 	productRouter.GET("/list", h.ListProductHandler)
+
+	gaugeMasterRouter := coreRouter.Group("/gauge-master")
+	gaugeMasterRouter.POST("/", h.CreateGaugeMasterHandler)
+	gaugeMasterRouter.PATCH("/:uuid", h.PartialUpdateGaugeMasterHandler)
+	gaugeMasterRouter.DELETE("/:uuid", h.DeleteGaugeMasterHandler)
+	gaugeMasterRouter.GET("/:uuid", h.GetGaugeMasterbyUUIDHandler)
+	gaugeMasterRouter.GET("/list", h.ListGaugeMasterHandler)
+
+	// gaugeMaintenancePlanRouter := coreRouter.Group("/gauge-maintenance-plan")
+	// gaugeMaintenancePlanRouter.POST("/", h.CreateGaugeMaintenancePlanHandler)
+	// gaugeMaintenancePlanRouter.PATCH("/:id", h.PartialUpdateGaugeMaintenancePlanHandler)
+	// gaugeMaintenancePlanRouter.PUT("/:id", h.UpdateGaugeMaintenancePlanHandler)
+	// gaugeMaintenancePlanRouter.DELETE("/:id", h.DeleteGaugeMaintenancePlanHandler)
+	// gaugeMaintenancePlanRouter.GET("/:id", h.GetGaugeMaintenancePlanbyIDHandler)
+	// gaugeMaintenancePlanRouter.GET("/", h.ListGaugeMaintenancePlanHandler)
 
 	ppapLevelDocumentRouter := coreRouter.Group("/ppap-level-document")
 	ppapLevelDocumentRouter.POST("/", h.CreatePpapLevelDocumentHandler)

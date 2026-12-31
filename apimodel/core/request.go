@@ -151,4 +151,83 @@ type UpdatePpapLevelDocumentRequest struct {
 	Status       string `json:"status" binding:"omitempty,oneof=ACTIVE INACTIVE"`
 }
 
+type GaugeMaster struct {
+	//UUID string `json:"uUID" binding:"required"`
+	GaugeID                    string                 `json:"gaugeID" binding:"omitempty"`
+	GuageDesc                  string                 `json:"guageDesc" binding:"required"`
+	PlantID                    int                    `json:"plantID" binding:"required"`
+	BuID                       int                    `json:"buID" binding:"required"`
+	GaugeType                  string                 `json:"gaugeType" binding:"required"`
+	GoNogo                     string                 `json:"goNogo" binding:"required"`
+	GaugeLocation              string                 `json:"gaugeLocation" binding:"required"`
+	Make                       string                 `json:"make" binding:"omitempty"`
+	Model                      string                 `json:"model" binding:"omitempty"`
+	SrNo                       string                 `json:"srNo" binding:"omitempty"`
+	Sandards                   string                 `json:"sandards" binding:"omitempty"`
+	Range                      string                 `json:"range" binding:"omitempty"`
+	LC                         string                 `json:"lC" binding:"omitempty"`
+	DeptID                     int                    `json:"deptID" binding:"omitempty"`
+	PaymentConditions          string                 `json:"paymentConditions" binding:"omitempty"`
+	RegistrationDate           time.Time              `json:"registrationDate" binding:"required"`
+	GaugeStatus                string                 `json:"gaugeStatus" binding:"required"`
+	Remark                     string                 `json:"remark" binding:"omitempty"`
+	CalibrationFrequencyMonths int                    `json:"calibrationFrequencyMonths" binding:"required"`
+	LastCalibrationDate        time.Time              `json:"lastCalibrationDate" binding:"required"`
+	NextCalibrationDate        time.Time              `json:"nextCalibrationDate" binding:"required"`
+	MaintenanceRequired        string                 `json:"maintenanceRequired" binding:"required"`
+	NewlyPurchased             string                 `json:"newlyPurchased" binding:"required"`
+	PurchaseRemark             string                 `json:"purchaseRemark" binding:"omitempty"`
+	GaugeMaintenancePlan       []GaugeMaintenancePlan `json:"gaugeMaintenancePlan" binding:"omitempty"`
+}
+
+type UpdateGaugeMasterRequest struct {
+	GuageDesc                  string                 `json:"guageDesc" binding:"omitempty"`
+	PlantID                    int                    `json:"plantID" binding:"omitempty"`
+	BuID                       int                    `json:"buID" binding:"omitempty"`
+	GaugeType                  string                 `json:"gaugeType" binding:"omitempty"`
+	GoNogo                     string                 `json:"goNogo" binding:"omitempty"`
+	GaugeLocation              string                 `json:"gaugeLocation" binding:"omitempty"`
+	Make                       string                 `json:"make" binding:"omitempty"`
+	Model                      string                 `json:"model" binding:"omitempty"`
+	SrNo                       string                 `json:"srNo" binding:"omitempty"`
+	Sandards                   string                 `json:"sandards" binding:"omitempty"`
+	Range                      string                 `json:"range" binding:"omitempty"`
+	LC                         string                 `json:"lC" binding:"omitempty"`
+	DeptID                     int                    `json:"deptID" binding:"omitempty"`
+	PaymentConditions          string                 `json:"paymentConditions" binding:"omitempty"`
+	RegistrationDate           time.Time              `json:"registrationDate" binding:"omitempty"`
+	GaugeStatus                string                 `json:"gaugeStatus" binding:"omitempty"`
+	Remark                     string                 `json:"remark" binding:"omitempty"`
+	CalibrationFrequencyMonths int                    `json:"calibrationFrequencyMonths" binding:"omitempty"`
+	LastCalibrationDate        time.Time              `json:"lastCalibrationDate" binding:"omitempty"`
+	NextCalibrationDate        time.Time              `json:"nextCalibrationDate" binding:"omitempty"`
+	MaintenanceRequired        string                 `json:"maintenanceRequired" binding:"omitempty"`
+	NewlyPurchased             string                 `json:"newlyPurchased" binding:"omitempty"`
+	PurchaseRemark             string                 `json:"purchaseRemark" binding:"omitempty"`
+	UpdatedBy                  int                    `json:"updatedBy" binding:"omitempty"`
+	GaugeMaintenancePlan       []GaugeMaintenancePlan `json:"gaugeMaintenancePlan" binding:"omitempty"`
+}
+
+type GaugeMaintenancePlan struct {
+	Frequency           string `json:"frequency" binding:"omitempty"`
+	ByInternal          int    `json:"byInternal" binding:"omitempty"`
+	ByExternal          int    `json:"byExternal" binding:"omitempty"`
+	ChecksheetPath      string `json:"checksheetPath" binding:"omitempty"`
+	Remark              string `json:"remark" binding:"omitempty"`
+	LastMaintenanceDate string `json:"lastMaintenanceDate" binding:"omitempty"`
+	CreatedBy           int    `json:"createdBy" binding:"omitempty"`
+	UpdatedBy           int    `json:"updatedBy" binding:"omitempty"`
+}
+
+type UpdateGaugeMaintenancePlanRequest struct {
+	GaugeID             int    `json:"gaugeID" binding:"omitempty"`
+	Frequency           string `json:"frequency" binding:"omitempty"`
+	ByInternal          int    `json:"byInternal" binding:"omitempty"`
+	ByExternal          int    `json:"byExternal" binding:"omitempty"`
+	ChecksheetPath      string `json:"checksheetPath" binding:"omitempty"`
+	Remark              string `json:"remark" binding:"omitempty"`
+	LastMaintenanceDate string `json:"lastMaintenanceDate" binding:"omitempty"`
+	CreatedBy           int    `json:"createdBy" binding:"omitempty"`
+}
+
 //-----==-----==DO NOT ADD CODE BELOW THIS LINE------
