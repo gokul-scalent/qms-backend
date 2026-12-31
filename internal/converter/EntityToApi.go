@@ -23,7 +23,7 @@ func UserEntityToUserAPIModelResponse(e entity.User) coreAPIModel.UserResponse {
 	}
 
 	return coreAPIModel.UserResponse{
-		ID:               e.ID,
+		UUID:             e.UUID,
 		FirstName:        e.FirstName,
 		LastName:         e.LastName,
 		FullName:         strings.TrimSpace(e.FirstName + " " + e.LastName),
@@ -35,8 +35,13 @@ func UserEntityToUserAPIModelResponse(e entity.User) coreAPIModel.UserResponse {
 		Status:           e.Status,
 		Role:             roles,
 		LastLoginAt:      utils.ConvertDBDateTimeToHumanReadableIST(e.LastLoginAt),
-		CreatedByID:      e.CreatedByID,
 		CreatedBy:        e.CreatedBy,
+		Department: coreAPIModel.DepartmentResponse{
+			UUID:           e.Department.UUID,
+			DepartmentName: e.Department.DepartmentName,
+			Status:         e.Department.Status,
+		},
+		// CreatedByID:      e.CreatedByID,
 	}
 }
 

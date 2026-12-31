@@ -6,6 +6,7 @@ import (
 
 type User struct {
 	ID               int            `db:"id"`
+	UUID             sql.NullString `db:"uuid"`
 	FirstName        string         `db:"first_name"`
 	LastName         sql.NullString `db:"last_name"`
 	Mobile           sql.NullString `db:"mobile"`
@@ -27,27 +28,33 @@ type User struct {
 	RoleName   sql.NullString `db:"role_name"`
 	RoleCode   sql.NullString `db:"role_code"`
 	RoleStatus sql.NullString `db:"role_status"`
+
+	DepartmentID     sql.NullInt64 `db:"department_id"`
+	DepartmentUUID   string        `db:"department_uuid"`
+	DepartmentName   string        `db:"department_name"`
+	DepartmentStatus string        `db:"department_status"`
 }
 
 var UserModelMap = map[string]FieldStruct{
-	"ID":               {MySQLDatatype: "int", FieldName: "id"},
-	"FirstName":        {MySQLDatatype: "varchar", FieldName: "first_name"},
-	"LastName":         {MySQLDatatype: "varchar", FieldName: "last_name"},
+	"ID":               {MySQLDatatype: "int", FieldName: "users.id"},
+	"UUID":             {MySQLDatatype: "char", FieldName: "users.uuid"},
+	"FirstName":        {MySQLDatatype: "varchar", FieldName: "users.first_name"},
+	"LastName":         {MySQLDatatype: "varchar", FieldName: "users.last_name"},
 	"FullName":         {MySQLDatatype: "varchar", FieldName: "CONCAT_WS(' ', users.first_name, users.last_name)"},
-	"Mobile":           {MySQLDatatype: "varchar", FieldName: "mobile"},
-	"Email":            {MySQLDatatype: "varchar", FieldName: "email"},
-	"Password":         {MySQLDatatype: "varchar", FieldName: "password"},
-	"IsPasswordSet":    {MySQLDatatype: "enum", FieldName: "is_password_set"},
-	"ProfileImagePath": {MySQLDatatype: "varchar", FieldName: "profile_image_path"},
-	"Gender":           {MySQLDatatype: "enum", FieldName: "gender"},
-	"Status":           {MySQLDatatype: "enum", FieldName: "status"},
-	"LastLoginAt":      {MySQLDatatype: "datetime", FieldName: "last_login_at"},
-	"SessionToken":     {MySQLDatatype: "varchar", FieldName: "session_token"},
-	"CreatedByID":      {MySQLDatatype: "int", FieldName: "created_by_id"},
+	"Mobile":           {MySQLDatatype: "varchar", FieldName: "users.mobile"},
+	"Email":            {MySQLDatatype: "varchar", FieldName: "users.email"},
+	"Password":         {MySQLDatatype: "varchar", FieldName: "users.password"},
+	"IsPasswordSet":    {MySQLDatatype: "enum", FieldName: "users.is_password_set"},
+	"ProfileImagePath": {MySQLDatatype: "varchar", FieldName: "users.profile_image_path"},
+	"Gender":           {MySQLDatatype: "enum", FieldName: "users.gender"},
+	"Status":           {MySQLDatatype: "enum", FieldName: "users.status"},
+	"LastLoginAt":      {MySQLDatatype: "datetime", FieldName: "users.last_login_at"},
+	"SessionToken":     {MySQLDatatype: "varchar", FieldName: "users.session_token"},
+	"CreatedByID":      {MySQLDatatype: "int", FieldName: "users.created_by_id"},
 	"CreatedBy":        {MySQLDatatype: "varchar", FieldName: "CONCAT_WS(' ', creator.first_name, creator.last_name)"},
-	"CreatedAt":        {MySQLDatatype: "datetime", FieldName: "created_at"},
-	"UpdatedAt":        {MySQLDatatype: "datetime", FieldName: "updated_at"},
-	"DeletedAt":        {MySQLDatatype: "datetime", FieldName: "deleted_at"},
-	"RoleID":           {MySQLDatatype: "int", FieldName: "r.id"}, //  use for filter of role
-
+	"CreatedAt":        {MySQLDatatype: "datetime", FieldName: "users.created_at"},
+	"UpdatedAt":        {MySQLDatatype: "datetime", FieldName: "users.updated_at"},
+	"DeletedAt":        {MySQLDatatype: "datetime", FieldName: "users.deleted_at"},
+	"RoleID":           {MySQLDatatype: "int", FieldName: "r.id"},
+	"DepartmentName":   {MySQLDatatype: "varchar", FieldName: "departments.department_name"},
 }

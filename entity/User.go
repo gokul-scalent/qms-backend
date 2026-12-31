@@ -11,6 +11,7 @@ type PlantRoleAssignment struct {
 
 type User struct {
 	ID               int
+	UUID             string
 	FirstName        string
 	LastName         string
 	FullName         string
@@ -26,6 +27,7 @@ type User struct {
 	CreatedByID      int
 	CreatedBy        string
 	Role             []Role
+	Department       Department
 	CreatedAt        time.Time
 	UpdatedAt        time.Time
 	DeletedAt        time.Time

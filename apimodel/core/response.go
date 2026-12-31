@@ -9,20 +9,21 @@ type LoginResponse struct {
 }
 
 type UserResponse struct {
-	ID               int            `json:"ID"`
-	FirstName        string         `json:"firstName"`
-	LastName         string         `json:"lastName"`
-	FullName         string         `json:"fullName,omitempty"`
-	Mobile           string         `json:"mobile"`
-	Email            string         `json:"email"`
-	IsPasswordSet    string         `json:"isPasswordSet"`
-	ProfileImagePath string         `json:"profileImagePath"`
-	Gender           string         `json:"gender"`
-	Status           string         `json:"status"`
-	Role             []RoleResponse `json:"roles"`
-	LastLoginAt      string         `json:"lastLoginAt"`
-	CreatedByID      int            `json:"createdByID"`
-	CreatedBy        string         `json:"createdBy"`
+	UUID             string             `json:"uUID"`
+	FirstName        string             `json:"firstName"`
+	LastName         string             `json:"lastName"`
+	FullName         string             `json:"fullName,omitempty"`
+	Mobile           string             `json:"mobile"`
+	Email            string             `json:"email"`
+	IsPasswordSet    string             `json:"isPasswordSet"`
+	ProfileImagePath string             `json:"profileImagePath"`
+	Gender           string             `json:"gender"`
+	Status           string             `json:"status"`
+	Department       DepartmentResponse `json:"department"`
+	Role             []RoleResponse     `json:"roles"`
+	LastLoginAt      string             `json:"lastLoginAt"`
+	CreatedBy        string             `json:"createdBy"`
+	// CreatedByID      int                `json:"createdByID"`
 }
 
 type UserListResponse struct {

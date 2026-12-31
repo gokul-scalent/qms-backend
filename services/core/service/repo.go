@@ -20,8 +20,8 @@ type UserRepo interface {
 	CreateUser(ctx context.Context, user entity.User) (int, errors.Response)
 	PartialUpdateUser(ctx context.Context, user entity.User) errors.Response
 	UpdateUser(ctx context.Context, user entity.User) errors.Response
-	DeleteUser(ctx context.Context, userID int) errors.Response
-	GetUserbyID(ctx context.Context, userID int) (entity.User, errors.Response)
+	DeleteUser(ctx context.Context, userUUID string) errors.Response
+	GetUserbyID(ctx context.Context, userUUID string) (entity.User, errors.Response)
 	ListUser(ctx context.Context, filter *filters.ListFilter) (int, int, []entity.User, errors.Response)
 	GetUserDetails(ctx context.Context, selectColumns []string, table string, whereColumn []string, args []interface{}) (*entity.User, errors.Response)
 	IsEmailExists(ctx context.Context, email string) (bool, errors.Response)

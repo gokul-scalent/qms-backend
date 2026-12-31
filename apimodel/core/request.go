@@ -8,37 +8,31 @@ type LoginRequest struct {
 }
 
 type User struct {
-	FirstName        string    `json:"firstName" binding:"required"`
-	LastName         string    `json:"lastName" binding:"omitempty"`
-	Mobile           string    `json:"mobile" binding:"omitempty"`
-	Email            string    `json:"email" binding:"omitempty"`
-	Password         string    `json:"password" binding:"omitempty"`
-	IsPasswordSet    string    `json:"isPasswordSet" binding:"required"`
-	ProfileImagePath string    `json:"profileImagePath" binding:"omitempty"`
-	Gender           string    `json:"gender" binding:"omitempty"`
-	Status           string    `json:"status" binding:"omitempty"`
-	RoleID           int       `json:"roleID" binding:"omitempty"`
-	RoleIDs          []int64   `json:"roleIds" binding:"omitempty,dive,gt=0"`
-	LastLoginAt      time.Time `json:"lastLoginAt" binding:"omitempty"`
-	SessionToken     string    `json:"sessionToken" binding:"omitempty"`
-	CreatedByID      int       `json:"createdByID" binding:"omitempty"`
+	DepartmentUUID   string `json:"departmentUUID" binding:"omitempty,uuid"`
+	FirstName        string `json:"firstName" binding:"required"`
+	LastName         string `json:"lastName" binding:"omitempty"`
+	Mobile           string `json:"mobile" binding:"omitempty"`
+	Email            string `json:"email" binding:"omitempty"`
+	Password         string `json:"password" binding:"omitempty"`
+	ProfileImagePath string `json:"profileImagePath" binding:"omitempty"`
+	Gender           string `json:"gender" binding:"omitempty"`
+	Status           string `json:"status" binding:"omitempty"`
+	// RoleID           int       `json:"roleID" binding:"omitempty"`
+	// RoleIDs          []int64   `json:"roleIds" binding:"omitempty,dive,gt=0"`
 }
 
 type UpdateUserRequest struct {
-	FirstName        string    `json:"firstName" binding:"omitempty"`
-	LastName         string    `json:"lastName" binding:"omitempty"`
-	Mobile           string    `json:"mobile" binding:"omitempty"`
-	Email            string    `json:"email" binding:"omitempty"`
-	Password         string    `json:"password" binding:"omitempty"`
-	IsPasswordSet    string    `json:"isPasswordSet" binding:"omitempty"`
-	ProfileImagePath string    `json:"profileImagePath" binding:"omitempty"`
-	Gender           string    `json:"gender" binding:"omitempty"`
-	Status           string    `json:"status" binding:"omitempty"`
-	RoleID           int       `json:"roleID" binding:"omitempty"`
-	RoleIDs          []int64   `json:"roleIds" binding:"omitempty,dive,gt=0"`
-	LastLoginAt      time.Time `json:"lastLoginAt" binding:"omitempty"`
-	SessionToken     string    `json:"sessionToken" binding:"omitempty"`
-	CreatedByID      int       `json:"createdByID" binding:"omitempty"`
+	DepartmentUUID   string `json:"departmentUUID" binding:"omitempty,uuid"`
+	FirstName        string `json:"firstName" binding:"omitempty"`
+	LastName         string `json:"lastName" binding:"omitempty"`
+	Mobile           string `json:"mobile" binding:"omitempty"`
+	Email            string `json:"email" binding:"omitempty"`
+	Password         string `json:"password" binding:"omitempty"`
+	ProfileImagePath string `json:"profileImagePath" binding:"omitempty"`
+	Gender           string `json:"gender" binding:"omitempty"`
+	Status           string `json:"status" binding:"omitempty"`
+	// RoleID           int       `json:"roleID" binding:"omitempty"`
+	// RoleIDs          []int64   `json:"roleIds" binding:"omitempty,dive,gt=0"`
 }
 
 type Role struct {

@@ -71,14 +71,11 @@ func UserAPIToUserEntity(request *coreAPIModel.User) entity.User {
 		Mobile:           request.Mobile,
 		Email:            request.Email,
 		Password:         request.Password,
-		IsPasswordSet:    request.IsPasswordSet,
 		ProfileImagePath: request.ProfileImagePath,
 		Gender:           request.Gender,
 		Status:           request.Status,
-		Role:             buildUserRoles(request.RoleID, request.RoleIDs),
-		LastLoginAt:      request.LastLoginAt,
-		SessionToken:     request.SessionToken,
-		CreatedByID:      request.CreatedByID,
+		Department:       entity.Department{UUID: request.DepartmentUUID},
+		// Role:             buildUserRoles(request.RoleID, request.RoleIDs),
 	}
 }
 
@@ -89,14 +86,11 @@ func UpdateUserAPIRequestToUserEntity(request *coreAPIModel.UpdateUserRequest) e
 		Mobile:           request.Mobile,
 		Email:            request.Email,
 		Password:         request.Password,
-		IsPasswordSet:    request.IsPasswordSet,
 		ProfileImagePath: request.ProfileImagePath,
 		Gender:           request.Gender,
 		Status:           request.Status,
-		Role:             buildUserRoles(request.RoleID, request.RoleIDs),
-		LastLoginAt:      request.LastLoginAt,
-		SessionToken:     request.SessionToken,
-		CreatedByID:      request.CreatedByID,
+		Department:       entity.Department{UUID: request.DepartmentUUID},
+		// Role:             buildUserRoles(request.RoleID, request.RoleIDs),
 	}
 }
 
