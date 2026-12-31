@@ -114,7 +114,19 @@ var CoreModuleSet = wire.NewSet(
 	service.NewPpapLevelDocumentServiceImpl,
 	wire.Bind(new(service.PpapLevelDocumentService), new(*service.PpapLevelDocumentServiceImpl)),
 
-	// -----==-----==DO NOT ADD CODE BELOW THIS LINE------
+	repo.NewModuleRepoImpl,
+	wire.Bind(new(service.ModuleRepo), new(*repo.ModuleRepoImpl)),
+
+	service.NewModuleServiceImpl,
+	wire.Bind(new(service.ModuleService), new(*service.ModuleServiceImpl)),
+
+	repo.NewFunctionalityRepoImpl,
+	wire.Bind(new(service.FunctionalityRepo), new(*repo.FunctionalityRepoImpl)),
+
+	service.NewFunctionalityServiceImpl,
+	wire.Bind(new(service.FunctionalityService), new(*service.FunctionalityServiceImpl)),
+
+	//-----==-----==DO NOT ADD CODE BELOW THIS LINE------
 )
 
 func initServer(config *CoreConfig) (*web.CoreHandlerRegistry, error) {

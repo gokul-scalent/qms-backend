@@ -25,8 +25,10 @@ type CoreHandlerRegistryOptions struct {
 	GaugeMaintenancePlanService   coreService.GaugeMaintenancePlanService
 	PpapLevelDocumentService      coreService.PpapLevelDocumentService
 
-	Webconfig        *Webconfig
-	MicrosoftService coreService.MicrosoftService
+	Webconfig            *Webconfig
+	MicrosoftService     coreService.MicrosoftService
+	ModuleService        coreService.ModuleService
+	FunctionalityService coreService.FunctionalityService
 }
 
 type CoreHandlerRegistry struct {
@@ -149,6 +151,19 @@ func (h CoreHandlerRegistry) registerRoutes() (*gin.Engine, error) {
 	ppapLevelDocumentRouter.PUT("/:id", h.UpdatePpapLevelDocumentHandler)
 	ppapLevelDocumentRouter.DELETE("/:id", h.DeletePpapLevelDocumentHandler)
 
-	//-----==-----==DO NOT ADD CODE BELOW THIS LINE------
+	moduleRouter := coreRouter.Group("/module")
+	moduleRouter.POST("/", h.CreateModuleHandler)
+	moduleRouter.PATCH("/:id", h.PartialUpdateModuleHandler)
+	moduleRouter.GET("/:id", h.GetModulebyIDHandler)
+	moduleRouter.GET("/", h.ListModuleHandler)
+
+	functionalityRouter := coreRouter.Group("/functionality")
+	functionalityRouter.POST("/", h.CreateFunctionalityHandler)
+	functionalityRouter.PATCH("/:id", h.PartialUpdateFunctionalityHandler)
+	functionalityRouter.GET("/:id", h.GetFunctionalitybyIDHandler)
+	functionalityRouter.GET("/", h.ListFunctionalityHandler)
+
 	return router, nil
+	//-----==-----==DO NOT ADD CODE BELOW THIS LINE------
+
 }

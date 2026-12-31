@@ -207,4 +207,31 @@ func GaugeMaintenancePlanEntityToGaugeMaintenancePlanAPIModelResponse(e entity.G
 	return list
 }
 
+	func ModuleEntityToModuleAPIModelResponse(e entity.Module) coreAPIModel.ModuleResponse {
+	list := coreAPIModel.ModuleResponse{
+		
+ ID : e.ID, 
+ UUID : e.UUID, 
+ ModuleName : e.ModuleName, 
+ Status : e.Status, 
+ CreatedBy : e.CreatedBy, 
+ UpdatedBy : e.UpdatedBy, 
+	}
+	return list
+}
+	func FunctionalityEntityToFunctionalityAPIModelResponse(e entity.Functionality) coreAPIModel.FunctionalityResponse {
+	list := coreAPIModel.FunctionalityResponse{
+		
+ ID : e.ID, 
+ UUID : e.UUID, 
+ FunctionalityName : e.FunctionalityName, 
+ ModuleID : e.Module.ID,
+ ApiEndpoint : e.ApiEndpoint, 
+ ApiMethod : e.ApiMethod, 
+ Status : e.Status, 
+ CreatedBy : e.CreatedBy, 
+ UpdatedBy : e.UpdatedBy, 
+	}
+	return list
+}
 //-----==-----==DO NOT ADD CODE BELOW THIS LINE------

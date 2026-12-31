@@ -374,4 +374,60 @@ func UpdatePpapLevelDocumentAPIRequestToPpapLevelDocumentEntity(request *coreAPI
 	return ppapLevelDocument
 }
 
+func ModuleAPIToModuleEntity(request *coreAPIModel.Module) entity.Module {
+	e := entity.Module{
+
+		UUID:       request.UUID,
+		ModuleName: request.ModuleName,
+		Status:     request.Status,
+		CreatedBy:  request.CreatedBy,
+		UpdatedBy:  request.UpdatedBy,
+	}
+
+	return e
+}
+func UpdateModuleAPIRequestToModuleEntity(request *coreAPIModel.UpdateModuleRequest) entity.Module {
+	e := entity.Module{
+
+		UUID:       request.UUID,
+		ModuleName: request.ModuleName,
+		Status:     request.Status,
+		CreatedBy:  request.CreatedBy,
+		UpdatedBy:  request.UpdatedBy,
+	}
+
+	return e
+}
+
+func FunctionalityAPIToFunctionalityEntity(request *coreAPIModel.Functionality) entity.Functionality {
+	e := entity.Functionality{
+
+		UUID:              request.UUID,
+		FunctionalityName: request.FunctionalityName,
+		Module:            entity.Module{ID: request.ModuleID},
+		ApiEndpoint:       request.ApiEndpoint,
+		ApiMethod:         request.ApiMethod,
+		Status:            request.Status,
+		CreatedBy:         request.CreatedBy,
+		UpdatedBy:         request.UpdatedBy,
+	}
+
+	return e
+}
+func UpdateFunctionalityAPIRequestToFunctionalityEntity(request *coreAPIModel.UpdateFunctionalityRequest) entity.Functionality {
+	e := entity.Functionality{
+
+		UUID:              request.UUID,
+		FunctionalityName: request.FunctionalityName,
+		Module:            entity.Module{ID: request.ModuleID},
+		ApiEndpoint:       request.ApiEndpoint,
+		ApiMethod:         request.ApiMethod,
+		Status:            request.Status,
+		CreatedBy:         request.CreatedBy,
+		UpdatedBy:         request.UpdatedBy,
+	}
+
+	return e
+}
+
 //-----==-----==DO NOT ADD CODE BELOW THIS LINE------

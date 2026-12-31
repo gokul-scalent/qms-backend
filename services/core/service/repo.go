@@ -139,4 +139,20 @@ type PpapLevelDocumentRepo interface {
 	GetPpapLevelDocumentDetails(ctx context.Context, selectColumns []string, table string, whereColumn []string, args []interface{}) (*entity.PpapLevelDocument, errors.Response)
 }
 
+type ModuleRepo interface {
+	CreateModule(ctx context.Context, module entity.Module) (int, errors.Response)
+	PartialUpdateModule(ctx context.Context, module entity.Module) errors.Response
+	GetModulebyID(ctx context.Context, moduleID int) (entity.Module, errors.Response)
+	ListModule(ctx context.Context, filter *filters.ListFilter) (int, []entity.Module, errors.Response)
+	GetModuleDetails(ctx context.Context, selectColumns []string, table string, whereColumn []string, args []interface{}) (*entity.Module, errors.Response)
+}
+
+type FunctionalityRepo interface {
+	CreateFunctionality(ctx context.Context, functionality entity.Functionality) (int, errors.Response)
+	PartialUpdateFunctionality(ctx context.Context, functionality entity.Functionality) errors.Response
+	GetFunctionalitybyID(ctx context.Context, functionalityID int) (entity.Functionality, errors.Response)
+	ListFunctionality(ctx context.Context, filter *filters.ListFilter) (int, []entity.Functionality, errors.Response)
+	GetFunctionalityDetails(ctx context.Context, selectColumns []string, table string, whereColumn []string, args []interface{}) (*entity.Functionality, errors.Response)
+}
+
 //-----==-----==DO NOT ADD CODE BELOW THIS LINE------

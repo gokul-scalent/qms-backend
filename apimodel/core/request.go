@@ -230,4 +230,42 @@ type UpdateGaugeMaintenancePlanRequest struct {
 	CreatedBy           int    `json:"createdBy" binding:"omitempty"`
 }
 
+type Module struct {
+	UUID       string `json:"uUID" binding:"required"`
+	ModuleName string `json:"moduleName" binding:"required"`
+	Status     string `json:"status" binding:"required"`
+	CreatedBy  int    `json:"createdBy" binding:"omitempty"`
+	UpdatedBy  int    `json:"updatedBy" binding:"omitempty"`
+}
+
+type UpdateModuleRequest struct {
+	UUID       string `json:"uUID" binding:"omitempty"`
+	ModuleName string `json:"moduleName" binding:"omitempty"`
+	Status     string `json:"status" binding:"omitempty"`
+	CreatedBy  int    `json:"createdBy" binding:"omitempty"`
+	UpdatedBy  int    `json:"updatedBy" binding:"omitempty"`
+}
+
+type Functionality struct {
+	UUID              string `json:"uUID" binding:"required"`
+	FunctionalityName string `json:"functionalityName" binding:"required"`
+	ModuleID          int    `json:"moduleID" binding:"required"`
+	ApiEndpoint       string `json:"apiEndpoint" binding:"required"`
+	ApiMethod         string `json:"apiMethod" binding:"required"`
+	Status            string `json:"status" binding:"required"`
+	CreatedBy         int    `json:"createdBy" binding:"omitempty"`
+	UpdatedBy         int    `json:"updatedBy" binding:"omitempty"`
+}
+
+type UpdateFunctionalityRequest struct {
+	UUID              string `json:"uUID" binding:"omitempty"`
+	FunctionalityName string `json:"functionalityName" binding:"omitempty"`
+	ModuleID          int    `json:"moduleID" binding:"omitempty"`
+	ApiEndpoint       string `json:"apiEndpoint" binding:"omitempty"`
+	ApiMethod         string `json:"apiMethod" binding:"omitempty"`
+	Status            string `json:"status" binding:"omitempty"`
+	CreatedBy         int    `json:"createdBy" binding:"omitempty"`
+	UpdatedBy         int    `json:"updatedBy" binding:"omitempty"`
+}
+
 //-----==-----==DO NOT ADD CODE BELOW THIS LINE------

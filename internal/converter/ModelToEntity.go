@@ -225,4 +225,30 @@ func GaugeMaintenancePlanModelToGaugeMaintenancePlanEntity(m model.GaugeMaintena
 	return e
 }
 
+func ModuleModelToModuleEntity(m model.Module) entity.Module {
+	e := entity.Module{
+		ID:         m.ID,
+		UUID:       m.UUID.String,
+		ModuleName: m.ModuleName,
+		Status:     m.Status,
+	}
+	return e
+}
+
+func FunctionalityModelToFunctionalityEntity(m model.Functionality) entity.Functionality {
+	e := entity.Functionality{
+
+		ID:                m.ID,
+		UUID:              m.UUID.String,
+		FunctionalityName: m.FunctionalityName,
+		Module:            entity.Module{ID: m.ModuleID},
+		ApiEndpoint:       m.ApiEndpoint,
+		ApiMethod:         m.ApiMethod,
+		Status:            m.Status,
+		CreatedBy:         int(m.CreatedBy.Int64),
+		UpdatedBy:         int(m.UpdatedBy.Int64),
+	}
+	return e
+}
+
 //-----==-----==DO NOT ADD CODE BELOW THIS LINE------

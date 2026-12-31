@@ -237,4 +237,41 @@ type PpapLevelDocumentListResponse struct {
 	PpapLevelDocument    []PpapLevelDocumentResponse `json:"ppapLevelDocument"`
 }
 
+
+
+type ModuleResponse struct {
+	ID int `json:"ID"`
+	UUID string `json:"uUID"`
+	ModuleName string `json:"moduleName"`
+	Status string `json:"status"`
+	CreatedBy int `json:"createdBy"`
+	UpdatedBy int `json:"updatedBy"`
+}
+
+type ModuleListResponse struct {
+	TotalRecords      	 int        	            `json:"totalRecords"`
+	NoOfRecordsPerPage 	 int               	     `json:"noOfRecordsPerPage"`
+	Module 	[]ModuleResponse
+}
+
+
+
+type FunctionalityResponse struct {
+	ID int `json:"ID"`
+	UUID string `json:"uUID"`
+	FunctionalityName string `json:"functionalityName"`
+	ModuleID int `json:"moduleID"`
+	ApiEndpoint string `json:"apiEndpoint"`
+	ApiMethod string `json:"apiMethod"`
+	Status string `json:"status"`
+	CreatedBy int `json:"createdBy"`
+	UpdatedBy int `json:"updatedBy"`
+}
+
+type FunctionalityListResponse struct {
+	TotalRecords      	 int        	            `json:"totalRecords"`
+	NoOfRecordsPerPage 	 int               	     `json:"noOfRecordsPerPage"`
+	Functionality 	[]FunctionalityResponse
+}
+
 //-----==-----==DO NOT ADD CODE BELOW THIS LINE------

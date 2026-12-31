@@ -103,15 +103,10 @@ type GaugeMasterService interface {
 
 type GaugeMaintenancePlanService interface {
 	CreateGaugeMaintenancePlan(ctx context.Context, gaugeMaintenancePlan entity.GaugeMaintenancePlan) (int, errors.Response)
-
 	PartialUpdateGaugeMaintenancePlan(ctx context.Context, gaugeMaintenancePlan entity.GaugeMaintenancePlan) errors.Response
-
 	UpdateGaugeMaintenancePlan(ctx context.Context, gaugeMaintenancePlan entity.GaugeMaintenancePlan) errors.Response
-
 	DeleteGaugeMaintenancePlan(ctx context.Context, gaugeMaintenancePlanID int) errors.Response
-
 	GetGaugeMaintenancePlanbyID(ctx context.Context, gaugeMaintenancePlanID int) (entity.GaugeMaintenancePlan, errors.Response)
-
 	ListGaugeMaintenancePlan(ctx context.Context, filter *filters.ListFilter) (int, []entity.GaugeMaintenancePlan, errors.Response)
 }
 
@@ -122,6 +117,20 @@ type PpapLevelDocumentService interface {
 	DeletePpapLevelDocument(ctx context.Context, ppapLevelDocumentUUID string) errors.Response
 	GetPpapLevelDocumentbyID(ctx context.Context, ppapLevelDocumentUUID string) (entity.PpapLevelDocument, errors.Response)
 	ListPpapLevelDocument(ctx context.Context, filter *filters.ListFilter) (int, int, []entity.PpapLevelDocument, errors.Response)
+}
+
+type ModuleService interface {
+	CreateModule(ctx context.Context, module entity.Module) (int, errors.Response)
+	PartialUpdateModule(ctx context.Context, module entity.Module) errors.Response
+	GetModulebyID(ctx context.Context, moduleID int) (entity.Module, errors.Response)
+	ListModule(ctx context.Context, filter *filters.ListFilter) (int, []entity.Module, errors.Response)
+}
+
+type FunctionalityService interface {
+	CreateFunctionality(ctx context.Context, functionality entity.Functionality) (int, errors.Response)
+	PartialUpdateFunctionality(ctx context.Context, functionality entity.Functionality) errors.Response
+	GetFunctionalitybyID(ctx context.Context, functionalityID int) (entity.Functionality, errors.Response)
+	ListFunctionality(ctx context.Context, filter *filters.ListFilter) (int, []entity.Functionality, errors.Response)
 }
 
 //-----==-----==DO NOT ADD CODE BELOW THIS LINE------
