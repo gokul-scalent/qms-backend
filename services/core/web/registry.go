@@ -22,6 +22,7 @@ type CoreHandlerRegistryOptions struct {
 	ManufacturingLineService      coreService.ManufacturingLineService
 	ProductService                coreService.ProductService
 	PpapLevelDocumentService      coreService.PpapLevelDocumentService
+	BusinessUnitDepartmentService coreService.BusinessUnitDepartmentService
 
 	Webconfig        *Webconfig
 	MicrosoftService coreService.MicrosoftService
@@ -131,6 +132,14 @@ func (h CoreHandlerRegistry) registerRoutes() (*gin.Engine, error) {
 	ppapLevelDocumentRouter.PATCH("/:id", h.PartialUpdatePpapLevelDocumentHandler)
 	ppapLevelDocumentRouter.PUT("/:id", h.UpdatePpapLevelDocumentHandler)
 	ppapLevelDocumentRouter.DELETE("/:id", h.DeletePpapLevelDocumentHandler)
+
+	businessUnitDepartmentRouter := coreRouter.Group("/business-unit-department")
+	businessUnitDepartmentRouter.POST("/", h.CreateBusinessUnitDepartmentHandler)
+	businessUnitDepartmentRouter.PATCH("/:id", h.PartialUpdateBusinessUnitDepartmentHandler)
+	businessUnitDepartmentRouter.PUT("/:id", h.UpdateBusinessUnitDepartmentHandler)
+	businessUnitDepartmentRouter.DELETE("/:id", h.DeleteBusinessUnitDepartmentHandler)
+	businessUnitDepartmentRouter.GET("/:id", h.GetBusinessUnitDepartmentbyIDHandler)
+	businessUnitDepartmentRouter.GET("/list", h.ListBusinessUnitDepartmentHandler)
 
 	//-----==-----==DO NOT ADD CODE BELOW THIS LINE------
 	return router, nil

@@ -274,4 +274,25 @@ func UpdatePpapLevelDocumentAPIRequestToPpapLevelDocumentEntity(request *coreAPI
 	return ppapLevelDocument
 }
 
+func BusinessUnitDepartmentAPIToBusinessUnitDepartmentEntity(request *coreAPIModel.BusinessUnitDepartment) entity.BusinessUnitDepartment {
+	e := entity.BusinessUnitDepartment{
+
+		Plant:      entity.Plant{UUID: request.PlantUUID},
+		Bu:         entity.BusinessUnit{UUID: request.BuUUID},
+		Department: entity.Department{UUID: request.DepartmentUUID},
+	}
+
+	return e
+}
+func UpdateBusinessUnitDepartmentAPIRequestToBusinessUnitDepartmentEntity(request *coreAPIModel.UpdateBusinessUnitDepartmentRequest) entity.BusinessUnitDepartment {
+	e := entity.BusinessUnitDepartment{
+
+		Plant:      entity.Plant{UUID: request.PlantUUID},
+		Bu:         entity.BusinessUnit{UUID: request.BuUUID},
+		Department: entity.Department{UUID: request.DepartmentUUID},
+	}
+
+	return e
+}
+
 //-----==-----==DO NOT ADD CODE BELOW THIS LINE------

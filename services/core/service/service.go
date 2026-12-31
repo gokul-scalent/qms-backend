@@ -102,4 +102,13 @@ type PpapLevelDocumentService interface {
 	ListPpapLevelDocument(ctx context.Context, filter *filters.ListFilter) (int, int, []entity.PpapLevelDocument, errors.Response)
 }
 
+type BusinessUnitDepartmentService interface {
+	CreateBusinessUnitDepartment(ctx context.Context, businessUnitDepartment entity.BusinessUnitDepartment) (int, errors.Response)
+	PartialUpdateBusinessUnitDepartment(ctx context.Context, businessUnitDepartment entity.BusinessUnitDepartment) errors.Response
+	UpdateBusinessUnitDepartment(ctx context.Context, businessUnitDepartment entity.BusinessUnitDepartment) errors.Response
+	DeleteBusinessUnitDepartment(ctx context.Context, businessUnitDepartmentUUID string) errors.Response
+	GetBusinessUnitDepartmentbyID(ctx context.Context, businessUnitDepartmentUUID string) (entity.BusinessUnitDepartment, errors.Response)
+	ListBusinessUnitDepartment(ctx context.Context, filter *filters.ListFilter) (int, int, []entity.BusinessUnitDepartment, errors.Response)
+}
+
 //-----==-----==DO NOT ADD CODE BELOW THIS LINE------

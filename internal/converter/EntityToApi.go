@@ -150,4 +150,27 @@ func PpapLevelDocumentEntityToPpapLevelDocumentAPIModelResponse(e entity.PpapLev
 	}
 }
 
+func BusinessUnitDepartmentEntityToBusinessUnitDepartmentAPIModelResponse(e entity.BusinessUnitDepartment) coreAPIModel.BusinessUnitDepartmentResponse {
+	return coreAPIModel.BusinessUnitDepartmentResponse{
+		UUID: e.UUID,
+		Plant: coreAPIModel.BUDPlantResponse{
+			UUID:      e.Plant.UUID,
+			PlantName: e.Plant.PlantName,
+			Address:   e.Plant.AddressLine1,
+			Status:    e.Plant.Status,
+		},
+		Bu: coreAPIModel.BUDBusinessUnitResponse{ 
+			UUID:   e.Bu.UUID,
+			Code:   e.Bu.Code,
+			Name:   e.Bu.Name,
+			Status: e.Bu.Status,
+		},
+		Department: coreAPIModel.BUDDepartmentResponse{
+			UUID:           e.Department.UUID,
+			DepartmentName: e.Department.DepartmentName,
+			Status:         e.Department.Status,
+		},
+	}
+}
+
 //-----==-----==DO NOT ADD CODE BELOW THIS LINE------

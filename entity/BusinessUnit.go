@@ -3,7 +3,7 @@ package entity
 import "time"
 
 type BusinessUnit struct {
-	ID        int64
+	ID        int
 	UUID      string
 	PlantID   int
 	PlantUUID string

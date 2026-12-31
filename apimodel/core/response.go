@@ -178,4 +178,38 @@ type PpapLevelDocumentListResponse struct {
 	PpapLevelDocument    []PpapLevelDocumentResponse `json:"ppapLevelDocument"`
 }
 
+type BUDPlantResponse struct {
+	UUID      string `json:"uuid"`
+	PlantName string `json:"plantName"`
+	Address   string `json:"address"`
+	Status    string `json:"status"`
+}
+
+type BUDBusinessUnitResponse struct {
+	UUID   string `json:"uuid"`
+	Code   string `json:"code"`
+	Name   string `json:"name"`
+	Status string `json:"status"`
+}
+
+type BUDDepartmentResponse struct {
+	UUID           string `json:"uUID"`
+	DepartmentName string `json:"departmentName"`
+	Status         string `json:"status"`
+}
+
+type BusinessUnitDepartmentResponse struct {
+	UUID       string                  `json:"uUID"`
+	Plant      BUDPlantResponse        `json:"plant"`
+	Bu         BUDBusinessUnitResponse `json:"bu"`
+	Department BUDDepartmentResponse   `json:"department"`
+}
+
+type BusinessUnitDepartmentListResponse struct {
+	TotalRecords           int                              `json:"totalRecords"`
+	TotalFilteredRecords   int                              `json:"totalFilteredRecords"`
+	NoOfRecordsPerPage     int                              `json:"noOfRecordsPerPage"`
+	BusinessUnitDepartment []BusinessUnitDepartmentResponse `json:"businessUnitDepartments"`
+}
+
 //-----==-----==DO NOT ADD CODE BELOW THIS LINE------

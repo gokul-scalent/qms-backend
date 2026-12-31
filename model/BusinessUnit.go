@@ -6,7 +6,7 @@ import (
 )
 
 type BusinessUnit struct {
-	ID        int64        `db:"id"`
+	ID        int          `db:"id"`
 	UUID      string       `db:"uuid"`
 	PlantID   int          `db:"plant_id"`
 	Code      string       `db:"code"`
