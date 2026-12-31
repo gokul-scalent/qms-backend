@@ -12,7 +12,6 @@ type City struct {
 	Status    string       `db:"status"`
 	CreatedAt time.Time    `db:"created_at"`
 	UpdatedAt sql.NullTime `db:"updated_at"`
-	DeletedAt sql.NullTime `db:"deleted_at"`
 }
 
 var CityModelMap = map[string]FieldStruct{
@@ -22,5 +21,4 @@ var CityModelMap = map[string]FieldStruct{
 	"Status":    {MySQLDatatype: "enum", FieldName: "status"},
 	"CreatedAt": {MySQLDatatype: "datetime", FieldName: "created_at"},
 	"UpdatedAt": {MySQLDatatype: "datetime", FieldName: "updated_at"},
-	"DeletedAt": {MySQLDatatype: "datetime", FieldName: "deleted_at"},
 }

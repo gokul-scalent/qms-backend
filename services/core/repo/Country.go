@@ -32,22 +32,16 @@ func (r *CountryRepoImpl) ListCountry(ctx context.Context, filter *filters.ListF
 	reqID, _ := tmsContext.GetRequestIDFromContext(ctx)
 	log.Info("core>repo>country: ListCountry started", reqID)
 
-	queryStatement := "SELECT * FROM countries "
+	queryStatement := "SELECT * FROM countries"
 
 	modelmap := model.CountryModelMap
 
 	whereStr, args := filterPkg.CreateFilterStr(filter.Filters, modelmap)
 
-	nullString := " AND countries.deleted_at IS NULL "
-
-	if len(whereStr) == 0 {
-		nullString = "  countries.deleted_at IS NULL "
-	}
-
 	whereString := strings.Join(whereStr, " AND ")
-	whereString = "WHERE " + whereString
-
-	queryStatement = queryStatement + whereString + nullString
+	if whereString != "" {
+		queryStatement += " WHERE " + whereString
+	}
 
 	sortStr := filterPkg.CreateSortStr(filter.SortOption, modelmap)
 	queryStatement = queryStatement + sortStr

@@ -233,7 +233,6 @@ func CountryModelToCountryEntity(m model.Country) entity.Country {
 		Status:    m.Status,
 		CreatedAt: m.CreatedAt,
 		UpdatedAt: m.UpdatedAt.Time,
-		DeletedAt: m.DeletedAt.Time,
 	}
 	return e
 }
@@ -260,7 +259,6 @@ func CityModelToCityEntity(m model.City) entity.City {
 		Status:    m.Status,
 		CreatedAt: m.CreatedAt,
 		UpdatedAt: m.UpdatedAt.Time,
-		DeletedAt: m.DeletedAt.Time,
 	}
 	return e
 }

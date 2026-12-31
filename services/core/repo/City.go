@@ -32,7 +32,7 @@ func (r *CityRepoImpl) GetCitybyID(ctx context.Context, cityID int) (entity.City
 	reqID, _ := tmsContext.GetRequestIDFromContext(ctx)
 	log.Info("core>repo>city: GetCitybyID started for city id "+strconv.Itoa(cityID), reqID)
 
-	query := "SELECT * FROM cities WHERE cities.id=? AND cities.deleted_at IS NULL"
+	query := "SELECT * FROM cities WHERE cities.id=?"
 
 	cityModel := model.City{}
 	cityEntity := entity.City{}
@@ -70,12 +70,9 @@ func (r *CityRepoImpl) ListCity(ctx context.Context, filter *filters.ListFilter)
 
 	whereStr, args := filterPkg.CreateFilterStr(filter.Filters, tempCityModelMap)
 	whereString := strings.Join(whereStr, " AND ")
-	whereString = "WHERE " + whereString
-
-	nullString := " AND cities.deleted_at IS NULL "
-
-	if len(whereStr) == 0 {
-		nullString = "  cities.deleted_at IS NULL "
+	whereClause := ""
+	if whereString != "" {
+		whereClause = " WHERE " + whereString
 	}
 
 	selectQuery := `SELECT DISTINCT
@@ -87,10 +84,10 @@ func (r *CityRepoImpl) ListCity(ctx context.Context, filter *filters.ListFilter)
 	fromQuery := ` FROM cities
 						LEFT JOIN states ON cities.state_id = states.id `
 
-	queryStatement := selectQuery + fromQuery + whereString + nullString
+	queryStatement := selectQuery + fromQuery + whereClause
 
 	var filterCount int
-	totalFilteredRecordQueryStatement := "SELECT COUNT(DISTINCT cities.id) " + fromQuery + whereString + nullString
+	totalFilteredRecordQueryStatement := "SELECT COUNT(DISTINCT cities.id) " + fromQuery + whereClause
 	err := r.db.Get(&filterCount, totalFilteredRecordQueryStatement, args...)
 	if err != nil {
 		log.Error(err.Error(), reqID)

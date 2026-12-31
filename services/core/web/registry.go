@@ -153,7 +153,7 @@ func (h CoreHandlerRegistry) registerRoutes() (*gin.Engine, error) {
 	ppapLevelDocumentRouter.DELETE("/:id", h.DeletePpapLevelDocumentHandler)
 
 	countryRouter := coreRouter.Group("/country")
-	countryRouter.GET("/", h.ListCountryHandler)
+	countryRouter.GET("/list", h.ListCountryHandler)
 
 	stateRouter := coreRouter.Group("/state")
 	stateRouter.GET("/:id", h.GetStatebyIDHandler)
